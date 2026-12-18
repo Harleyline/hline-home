@@ -13,8 +13,8 @@ import java.io.File
  * pictures of apps installed here are downloaded, into files/library. Off the main thread.
  */
 object IconLibrary {
-    private const val TAG = "AerialLite"
-    private const val BASE = "https://harleyline.github.io/hline-tv/icons/"
+    private const val TAG = "HLineLite"
+    private const val BASE = "https://harleyline.github.io/hline-home/icons/"
     private const val CHECK_EVERY_MS = 12 * 60 * 60 * 1000L
     private const val RETRY_MS = 10 * 60 * 1000L
 

@@ -24,18 +24,18 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * What a maintainer without the reporter's TV needs to adapt Aerial to it, as Markdown to paste
+ * What a maintainer without the reporter's TV needs to adapt HLine to it, as Markdown to paste
  * into a GitHub issue (.github/ISSUE_TEMPLATE/device.yml). Shown on the phone page and printed by
  *   adb shell dumpsys activity app.orchard.tv/.MainActivity report
  * which tools/report.sh adds to what only a shell can read.
  *
  * Nothing personal: no account, serial number, Wi-Fi name, address, phone page token, weather city
- * or list of installed apps (only whether the packages Aerial treats specially are there). Log lines
+ * or list of installed apps (only whether the packages HLine treats specially are there). Log lines
  * have addresses masked, since a film URL or a peer can turn up in them.
  */
 object Diagnostics {
 
-    /** Packages Aerial looks for somewhere, by what they mean for it. */
+    /** Packages HLine looks for somewhere, by what they mean for it. */
     private val VENDOR_PACKAGES = listOf(
         "com.mitv.tvhome", "com.xiaomi.mitv.settings", "com.xiaomi.mitv.tvplayer", "com.xiaomi.mitv.hyper.screensaver",
         "com.tcl.settings", "com.tcl.tv", "com.tcl.MultiScreenInteraction_TV", "com.tcl.appmarket2",
@@ -51,8 +51,8 @@ object Diagnostics {
     private val LOG_TAGS = listOf("HLineGuard", "HLineUpdates", "HLineStream", "HLineWallpaper", "HLineKonkaSources", "AndroidRuntime")
 
     /**
-     * Whether ART has compiled Aerial with its profile yet. Installed without install.sh (which runs
-     * `compile -m speed`), Aerial runs interpreted until the system's background job compiles it,
+     * Whether ART has compiled HLine with its profile yet. Installed without install.sh (which runs
+     * `compile -m speed`), HLine runs interpreted until the system's background job compiles it,
      * and Home's start takes about twice as long (Xiaomi MiTV-MFTR0: tiles at 0.8 s against 0.4 s).
      */
     private fun compiled(context: Context): String {
@@ -75,10 +75,20 @@ object Diagnostics {
 
     fun report(context: Context): String = buildString {
         val pm = context.packageManager
-        appendLine("### HLine TV diagnostics")
+        // A set whose Home cannot start has no other way to say so. DiagLog writes this on every
+        // build, so Send Feedback Log carries the crash without anyone having to reach for a cable.
+        DiagLog.lastCrash(context)?.let { crash ->
+            appendLine("### Last crash")
+            appendLine()
+            appendLine("```")
+            appendLine(crash)
+            appendLine("```")
+            appendLine()
+        }
+        appendLine("### HLine diagnostics")
         appendLine()
         appendLine("```")
-        appendLine("HLine TV    ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) ${BuildConfig.FLAVOR}, package ${context.packageName}, installer ${installer(context) ?: "-"}")
+        appendLine("HLine      ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) ${BuildConfig.FLAVOR}, package ${context.packageName}, installer ${installer(context) ?: "-"}")
         appendLine("Device      ${Build.MANUFACTURER} / ${Build.BRAND} / ${Build.MODEL} (device ${Build.DEVICE}, product ${Build.PRODUCT}, hardware ${Build.HARDWARE}, board ${Build.BOARD})")
         appendLine("Android     ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})" + if (Build.VERSION.SDK_INT >= 23) ", patch ${Build.VERSION.SECURITY_PATCH}" else "")
         appendLine("Build       ${Build.DISPLAY}")
@@ -116,19 +126,19 @@ object Diagnostics {
             " location=${granted(context, Manifest.permission.ACCESS_FINE_LOCATION)}" +
             " usage=${HomeGuardService.usageStatsAllowed(context)}" + restrictedSettings(context))
         appendLine("ADB         adb_enabled=${global(context, Settings.Global.ADB_ENABLED)} keep_adb=${GuardSetup.keepAdb(context)} guard_off_in_standby=${GuardSetup.offInStandby(context)}")
-        appendLine("Screensaver enabled=${secure(context, "screensaver_enabled")} components=${secure(context, "screensaver_components")} Aerial's=${Wallpapers.screensaver}")
+        appendLine("Screensaver enabled=${secure(context, "screensaver_enabled")} components=${secure(context, "screensaver_components")} HLine's=${Wallpapers.screensaver}")
         appendLine("Sounds      sound_effects_enabled=${system(context, Settings.System.SOUND_EFFECTS_ENABLED)}")
         appendLine("Effects     ${HLineSettings.effects.key}, lite=${HLineSettings.lite}; ${DeviceClass.describe(context)}")
         appendLine("Compiled    ${compiled(context)}")
         appendLine("Frames      ${FrameStats.summary()}")
         appendLine("Settings    focus=${HLineSettings.focusStyle.key} one_row=${HLineSettings.oneRowHome} columns=${HLineSettings.homeColumns} peek=${HLineSettings.peekNextRow} names=${HLineSettings.showAllNames} boot_source=${HLineSettings.bootSource != null} boot_app=${HLineSettings.bootApp}")
-        appendLine("            wallpaper=${app.orchard.tv.wallpaper.Wallpapers.selectedId.substringBefore('/')} always_moves=${HLineSettings.wallpaperAlwaysMoves} quality=${HLineSettings.aerialQuality.key} weather=${HLineSettings.showWeather} saver_clock=${HLineSettings.screensaverClock}")
+        appendLine("            wallpaper=${app.orchard.tv.wallpaper.Wallpapers.selectedId.substringBefore('/')} always_moves=${HLineSettings.wallpaperAlwaysMoves} quality=${HLineSettings.filmQuality.key} weather=${HLineSettings.showWeather} saver_clock=${HLineSettings.screensaverClock}")
         appendLine("```")
 
         appendLine()
         appendLine("**Brightness**")
         appendLine("```")
-        appendLine("Aerial can set it: ${Brightness.level(context) != null}")
+        appendLine("HLine can set it: ${Brightness.level(context) != null}")
         appendLine("  global picture_backlight=${global(context, "picture_backlight")}  system screen_brightness=${system(context, Settings.System.SCREEN_BRIGHTNESS)} mode=${system(context, Settings.System.SCREEN_BRIGHTNESS_MODE)}")
         appendLine("```")
 
@@ -219,7 +229,7 @@ object Diagnostics {
 
     /**
      * Android 13+: where Android says the APK came from. 3 is a local file (a USB stick, a file
-     * manager, Aerial's own update before 1.63): such an app gets ACCESS_RESTRICTED_SETTINGS denied
+     * manager, HLine's own update before 1.63): such an app gets ACCESS_RESTRICTED_SETTINGS denied
      * and may not switch its accessibility service on, and Home Guard kept going off on two Android 14
      * TVs installed that way (issues #811 #829); install.sh allows it. An app cannot read that op
      * itself (it came out unknown on Xiaomi MiTV-MFTR0), so `adb shell appops get` tells.
@@ -242,7 +252,7 @@ object Diagnostics {
         Class.forName("android.os.SystemProperties").getMethod("get", String::class.java).invoke(null, key) as String
     }.getOrNull()
 
-    /** This process's own lines (all an app may read), from Aerial's tags and crashes. */
+    /** This process's own lines (all an app may read), from HLine's tags and crashes. */
     private fun logcat(): List<String> = runCatching {
         val args = listOf("logcat", "-d", "-v", "time", "-t", "400") + LOG_TAGS.map { "$it:V" } + "*:S"
         val p = ProcessBuilder(args).redirectErrorStream(true).start()

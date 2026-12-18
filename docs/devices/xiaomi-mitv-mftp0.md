@@ -36,7 +36,7 @@ W PackageManager: Failure retrieving resources for app.orchard.tv
 $ adb shell settings get secure enabled_accessibility_services
 ...:app.orchard.tv/app.orchard.tv.guard.HomeGuardService        ← 设置里在
 
-$ adb shell dumpsys accessibility | grep -iE "label=Aerial"
+$ adb shell dumpsys accessibility | grep -iE "label=HLine"
 （空）                                                           ← 系统里没有
 ```
 
@@ -50,7 +50,7 @@ sleep 3
 adb shell am start -W -n app.orchard.tv/.MainActivity
 ```
 
-执行后守护立刻绑定，前台回到 Aerial。`force-stop` 让系统重新走一遍资源加载，路径就对了。也不需要重启电视。
+执行后守护立刻绑定，前台回到 HLine。`force-stop` 让系统重新走一遍资源加载，路径就对了。也不需要重启电视。
 
 ## 通知监听绑不上（Android 9 的第二个坑）
 
@@ -87,12 +87,12 @@ $ adb shell dumpsys notification | grep -A4 "Notification listeners:"
 
 ## 待机强停后的复活：同步适配器（1.21）
 
-改用 Android 的同步框架拉起 Aerial（`guard/RevivalSync.kt`）：
+改用 Android 的同步框架拉起 HLine（`guard/RevivalSync.kt`）：
 
-- Aerial 自己建一个账号（类型 `app.orchard.tv`，设置 → 账号里能看到「Aerial 桌面守护」），在 `settings` 这个 authority 上注册同步适配器，`supportsUploading=true`。
+- HLine 自己建一个账号（类型 `app.orchard.tv`，设置 → 账号里能看到「HLine 桌面守护」），在 `settings` 这个 authority 上注册同步适配器，`supportsUploading=true`。
 - `SettingsProvider` 每次写设置都 `notifyChange(uri, null, syncToNetwork=true)`，`ContentService` 因此对 `settings` 安排一次本地同步，延迟 `sync.local_sync_delay`（默认 30 秒）。
-- 强停本身就会触发它：`AccessibilityManagerService.onHandleForceStop` 把 Aerial 从 `enabled_accessibility_services` 里删掉，这就是一次设置写入。小米唤醒时把 `adb_enabled` 改成 0 也是。
-- 同步任务的 JobScheduler 任务属于系统 uid，`cancelJobsForPackageAndUid` 只取消 Aerial 自己 uid 的任务，所以强停不会把它取消；`SyncManager` 绑定适配器服务时，系统会为已强停的包启动进程。
+- 强停本身就会触发它：`AccessibilityManagerService.onHandleForceStop` 把 HLine 从 `enabled_accessibility_services` 里删掉，这就是一次设置写入。小米唤醒时把 `adb_enabled` 改成 0 也是。
+- 同步任务的 JobScheduler 任务属于系统 uid，`cancelJobsForPackageAndUid` 只取消 HLine 自己 uid 的任务，所以强停不会把它取消；`SyncManager` 绑定适配器服务时，系统会为已强停的包启动进程。
 - 适配器只在守护没在运行、且守护确实被删掉需要写回时才算「复活」，否则什么都不做（每次改设置都会跑一次）。熄屏时的复活不计入 LeTV 的「频繁被杀」判断（`GuardSetup.noteRevival`）。
 - 需要联网（同步任务要求有网络）和系统的自动同步开着（默认开）。
 
@@ -101,8 +101,8 @@ $ adb shell dumpsys notification | grep -A4 "Notification listeners:"
 | 环境 | 结果 |
 | --- | --- |
 | Android 9 模拟器（`system-images;android-28;default;arm64-v8a`，`setprop ro.config.low_ram true` 后重启框架，`meminfo` 显示 `low-ram`） | `allow_listener` 静默失败，复现了这台的现象。原生桌面在前台时 `am force-stop`：进程一直不在，49 秒后 `Start proc … for service app.orchard.tv/.guard.RevivalSyncService`，守护写回并接管桌面 |
-| 同上，熄屏 → 强停 → 待机 60 秒 → 唤醒，连做 3 轮 | 每轮强停后约 30 秒复活，唤醒后 2 秒前台是 Aerial |
-| 同上，只待机 15 秒，做 2 轮 | 唤醒后 22–25 秒才回到 Aerial（等同步的 30 秒延迟） |
+| 同上，熄屏 → 强停 → 待机 60 秒 → 唤醒，连做 3 轮 | 每轮强停后约 30 秒复活，唤醒后 2 秒前台是 HLine |
+| 同上，只待机 15 秒，做 2 轮 | 唤醒后 22–25 秒才回到 HLine（等同步的 30 秒延迟） |
 | 小米 MFTR0（Android 14，固件同样有 `MitvActivityManagerService`），临时 `disallow_listener` 后 `am force-stop` | 46 秒后 `Start proc … for service RevivalSyncService`，**小米固件放行了同步框架拉起已强停的应用**。测完已 `allow_listener` 恢复 |
 | 小米 MFTR0，通知监听开着时强停 | 照旧 0.3 秒由通知监听复活，同步适配器之后看到守护在运行，不重复动作 |
 
@@ -117,13 +117,13 @@ $ adb shell dumpsys notification | grep -A4 "Notification listeners:"
 | 升级后 APK 路径失效 → 守护绑不上 | HOME 退回 PatchWall | 重启 App 即可恢复 |
 | 通知监听绑不上 | 被杀后无法立刻复活 | 1.21 起：同步适配器约 30–60 秒后复活 |
 
-所以 1.20 及以前的症状是「装完正常、升级或待机后桌面消失、且再也回不来」。**`KEEP_ADB` 同样会丢**——它依赖 Aerial 的进程存活。1.21 起同步适配器复活后会先把 ADB 打开。
+所以 1.20 及以前的症状是「装完正常、升级或待机后桌面消失、且再也回不来」。**`KEEP_ADB` 同样会丢**——它依赖 HLine 的进程存活。1.21 起同步适配器复活后会先把 ADB 打开。
 
-2026-10-21 一位用户在 1.18 上用实体遥控器测到了待机后的结果：唤醒后停在 PatchWall，ADB 被关（`Connection refused`），手动开 ADB 后 `stopped=true`、`enabled_accessibility_services` 里没有 Aerial、守护没在运行。这说明**这台的遥控器待机确实会强停 Aerial**（下文「待机与唤醒」那次没进入待机的测试不算数）。
+2026-10-21 一位用户在 1.18 上用实体遥控器测到了待机后的结果：唤醒后停在 PatchWall，ADB 被关（`Connection refused`），手动开 ADB 后 `stopped=true`、`enabled_accessibility_services` 里没有 HLine、守护没在运行。这说明**这台的遥控器待机确实会强停 HLine**（下文「待机与唤醒」那次没进入待机的测试不算数）。
 
 ## HOME 与守护
 
-- 和 MFTR0 一样 HOME 被锁给 `com.mitv.tvhome`，靠桌面守护（无障碍）接管。绑定正常时日志是 `Service[label=Aerial 桌面守护, capabilities=8, eventTypes=TYPE_WINDOW_STATE_CHANGED]`。
+- 和 MFTR0 一样 HOME 被锁给 `com.mitv.tvhome`，靠桌面守护（无障碍）接管。绑定正常时日志是 `Service[label=HLine 桌面守护, capabilities=8, eventTypes=TYPE_WINDOW_STATE_CHANGED]`。
 - `enabled_accessibility_services` 用追加写入，原有的 `com.xiaomi.mitv.karaoke.service/...PuremicKeyService` 和 `com.xiaomi.voicecontrol/...VoiceAccessibilityService` 都要保留（这台有两个 voicecontrol 条目，写入时不要去重）。
 - 用 `adb shell input keyevent KEYCODE_HOME` 注入的 HOME 不经过无障碍，**不能用来判断守护是否生效**，必须用实体遥控器。
 
@@ -148,7 +148,7 @@ adb shell input keyevent KEYCODE_POWER   # 唤醒
 
 ## 出厂就停用的两个包（不是安装造成的）
 
-这台上 `pm list packages -d` 有两个包，**先于 Aerial 安装就已停用**，和 `install.sh` 无关（脚本全文没有 `pm disable` / `uninstall`，两个包名在 `install.sh` 和 `restore.sh` 里都搜不到）：
+这台上 `pm list packages -d` 有两个包，**先于 HLine 安装就已停用**，和 `install.sh` 无关（脚本全文没有 `pm disable` / `uninstall`，两个包名在 `install.sh` 和 `restore.sh` 里都搜不到）：
 
 | 包 | 状态 | 依据 |
 | --- | --- | --- |
@@ -159,7 +159,7 @@ adb shell input keyevent KEYCODE_POWER   # 唤醒
 
 ## 屏保
 
-- `screensaver_components` 写成 `app.orchard.tv/app.orchard.tv.dream.AerialDream` 有效，重启后仍然保持。
+- `screensaver_components` 写成 `app.orchard.tv/app.orchard.tv.dream.HLineDream` 有效，重启后仍然保持。
 - 小米不用 Android 标准 Dream（同 MFTR0），注意不要依赖 `screensaver_enabled`。
 
 ## 其他
@@ -172,17 +172,17 @@ adb shell input keyevent KEYCODE_POWER   # 唤醒
 
 ```bash
 adb connect <电视IP>:5555
-curl -fsSL https://raw.githubusercontent.com/Harleyline/hline-home/main/tools/get.sh | KEEP_ADB=1 TV=<电视IP> bash
+curl -fsSL https://raw.githubusercontent.com/Harleyline/hline-tv/main/tools/get.sh | KEEP_ADB=1 TV=<电视IP> bash
 ```
 
 输出：
 
 ```text
-Downloading aerial-standard.apk from the latest release
-Installing /var/folders/.../aerial-standard.apk
-Aerial's screensaver is now the TV's screensaver.
-Aerial will switch ADB debugging back on whenever the TV turns it off.
-The firmware still sends Home to com.mitv.tvhome/.MainActivityUserMode; turning on Aerial Home Guard.
+Downloading HLine-TV.apk from the latest release
+Installing /var/folders/.../HLine-TV.apk
+HLine's screensaver is now the TV's screensaver.
+HLine will switch ADB debugging back on whenever the TV turns it off.
+The firmware still sends Home to com.mitv.tvhome/.MainActivityUserMode; turning on HLine Home Guard.
 Home Guard is running. Press Home on the remote.
 ```
 

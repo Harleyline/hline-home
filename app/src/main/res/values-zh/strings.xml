@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HLine TV</string>
-    <string name="guard_name">HLine TV 桌面守护</string>
+    <string name="app_name">HLine Home</string>
+    <string name="guard_name">HLine Home 桌面守护</string>
     <string name="guard_description">在不允许更换默认桌面的电视上，把桌面留在前台。不读取任何屏幕内容。</string>
 
     <string name="greeting_morning">早上好</string>
@@ -107,7 +107,7 @@
     <string name="wp_auto_note">取当前选中 App 画面的主色。</string>
     <string name="wp_screensaver">屏幕保护</string>
     <string name="ss_follow_hint">还没选过，跟随壁纸：航拍壁纸配航拍影片，静态壁纸配壁纸图片。选一个就固定下来。</string>
-    <string name="ss_aerial">航拍</string>
+    <string name="ss_films">航拍</string>
     <string name="ss_photos">壁纸</string>
     <string name="ss_clock">时钟</string>
     <string name="wp_phone_title">扫码，用手机设置</string>
@@ -302,11 +302,11 @@
     <string name="st_city_no_city">这个省份下没有城市记录</string>
     <string name="st_standby">自动睡眠</string>
     <string name="st_standby_hint">多久不按遥控器就自动待机。左右键调节，1 到 30 分钟。</string>
-    <string name="st_aerial_kind">航拍片源</string>
-    <string name="st_aerial_space">宇宙</string>
-    <string name="st_aerial_cities">城市</string>
-    <string name="st_aerial_landscapes">风景</string>
-    <string name="st_aerial_underwater">水下</string>
+    <string name="st_films_kind">航拍片源</string>
+    <string name="st_films_space">宇宙</string>
+    <string name="st_films_cities">城市</string>
+    <string name="st_films_landscapes">风景</string>
+    <string name="st_films_underwater">水下</string>
     <string name="wp_name_dunes_gilded">沙丘 · 流金</string>
     <string name="wp_name_dunes_edge">沙丘 · 一线</string>
     <string name="wp_name_waves_tide">浪 · 潮痕</string>
@@ -333,9 +333,9 @@
     <string name="st_weather_off_hint">关掉后顶部只剩时钟。</string>
     <string name="st_clock_place">时钟位置</string>
     <string name="st_stats">匿名统计</string>
-    <string name="st_stats_hint">只发送这台电视的品牌、型号、安卓版本和 HLine TV 版本，不含账号、照片和应用列表。</string>
+    <string name="st_stats_hint">只发送这台电视的品牌、型号、安卓版本和 HLine Home 版本，不含账号、照片和应用列表。</string>
     <string name="st_stats_title">帮忙统计装机量？</string>
-    <string name="st_stats_body">只上传这台电视的品牌、型号、安卓版本和 HLine TV 版本，不含账号、照片、应用列表，也不含任何能认出你的信息。随时可以在这里关掉。</string>
+    <string name="st_stats_body">只上传这台电视的品牌、型号、安卓版本和 HLine Home 版本，不含账号、照片、应用列表，也不含任何能认出你的信息。随时可以在这里关掉。</string>
     <string name="st_stats_allow">允许</string>
     <string name="st_stats_deny">暂不</string>
     <string name="st_feedback">反馈日志</string>
@@ -348,7 +348,7 @@
     <string name="st_feedback_sent_hint">日志已送达开发者，谢谢。</string>
     <string name="st_feedback_retry">重试</string>
     <string name="st_feedback_failed_hint">没有上传成功，检查网络后再试一次。</string>
-    <string name="st_version_footer">HLine TV %1$s（%2$d）</string>
+    <string name="st_version_footer">HLine Home %1$s（%2$d）</string>
     <string name="st_check_update">检查更新</string>
     <string name="st_update_version">版本</string>
     <string name="st_update_hint">看看有没有新版本。有的话会打开更新页，在那里下载安装。</string>
@@ -359,4 +359,44 @@
     <string name="st_cities_auto_busy">定位中…</string>
     <string name="st_cities_auto_done">已定位</string>
     <string name="st_cities_auto_failed">没能取到位置，请用手机扫码设置城市。</string>
+
+    <!-- 1.65: Home status bar, calendar and weather semantics -->
+    <string name="weather_updated_at"> · 更新于 %1$s</string>
+
+    <!-- 1.65: clock, temperature and calendar settings -->
+    <string name="st_clock_hours">时间格式</string>
+    <string name="st_clock_hours_hint">默认跟随系统区域，也可在此固定 12 或 24 小时制。</string>
+    <string name="st_clock_hours_auto">跟随系统</string>
+    <string name="st_clock_hours_12">12 小时制</string>
+    <string name="st_clock_hours_24">24 小时制</string>
+    <string name="st_temp_unit">温度单位</string>
+    <string name="st_temp_unit_hint">默认摄氏度；华氏度只换算同一读数。</string>
+    <string name="st_temp_c">°C</string>
+    <string name="st_temp_f">°F</string>
+    <string-array name="solar_terms">
+        <item>小寒</item>
+        <item>大寒</item>
+        <item>立春</item>
+        <item>雨水</item>
+        <item>惊蛰</item>
+        <item>春分</item>
+        <item>清明</item>
+        <item>谷雨</item>
+        <item>立夏</item>
+        <item>小满</item>
+        <item>芒种</item>
+        <item>夏至</item>
+        <item>小暑</item>
+        <item>大暑</item>
+        <item>立秋</item>
+        <item>处暑</item>
+        <item>白露</item>
+        <item>秋分</item>
+        <item>寒露</item>
+        <item>霜降</item>
+        <item>立冬</item>
+        <item>小雪</item>
+        <item>大雪</item>
+        <item>冬至</item>
+    </string-array>
 </resources>

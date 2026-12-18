@@ -1,6 +1,6 @@
 blank_issues_enabled: false
 contact_links:
-  - name: 帮 Aerial 适配你的电视（交给 AI Agent）/ Adapt Aerial to your TV with an AI agent
+  - name: 帮 HLine 适配你的电视（交给 AI Agent）/ Adapt HLine to your TV with an AI agent
     url: https://github.com/Harleyline/hline-tv
     about: "复制一段提示词给电脑版 Agent，它会自检、当场改好能改的，再整理成报告给你提交 / A prompt for a desktop agent: it tests, fixes what it can, and writes the report for you to post"
   - name: 安装说明 / Install guide

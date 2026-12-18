@@ -39,24 +39,24 @@ import app.orchard.tv.system.DiagLog
 import app.orchard.tv.system.SystemProbe
 
 /**
- * Keeps Aerial as the home screen on firmwares that will not let a third-party app own HOME
+ * Keeps HLine as the home screen on firmwares that will not let a third-party app own HOME
  * (Xiaomi PatchWall, some TCL and Hisense builds), without disabling any system app:
  *
  * 1. When the stock launcher's home activity comes to the front (the Home key, an app exiting to
- *    it, the TV booting into it), Aerial is brought back on top.
- * 2. The viewer can still open the stock launcher on purpose (its tile in Aerial's grid, for the
- *    maker's own content). While it is in front the Home key is answered with Aerial, since
+ *    it, the TV booting into it), HLine is brought back on top.
+ * 2. The viewer can still open the stock launcher on purpose (its tile in HLine's grid, for the
+ *    maker's own content). While it is in front the Home key is answered with HLine, since
  *    pressing Home there would otherwise just stay put.
  *
  * Keys are filtered only up to Android 11 (see updateKeyFilter). With the filter on, every key
  * press on the TV detours through this service; some apps then see a press as held and move twice
- * (云视听小电视 on Xiaomi MiTV-MFTR0, reported by a user and gone once Aerial was uninstalled).
+ * (云视听小电视 on Xiaomi MiTV-MFTR0, reported by a user and gone once HLine was uninstalled).
  *
  * Where the stock launcher raises no accessibility event at all (Xiaomi's PatchWall up to Android
  * 6, Hisense VIDAA's 聚好看), the app in front is also read from usage stats once a second (see
  * foregroundCheck).
  *
- * Both only act while Aerial is not the resolved HOME app; once it is, the system does the work.
+ * Both only act while HLine is not the resolved HOME app; once it is, the system does the work.
  * The service reads window-change events and, on those TVs, which app is in front; it never reads
  * screen content.
  */
@@ -74,12 +74,12 @@ class HomeGuardService : AccessibilityService() {
      */
     private var fallbackHomes: Set<Pair<String, String>> = emptySet()
 
-    /** Set when the user opens the stock launcher on purpose from Aerial's grid. */
+    /** Set when the user opens the stock launcher on purpose from HLine's grid. */
     private var allowStockUntil = 0L
 
     /**
      * When the guard itself pressed Home to open the stock launcher from its tile. The system sends
-     * "homekey" for that press as for one on the remote; taken for the viewer's, it brought Aerial
+     * "homekey" for that press as for one on the remote; taken for the viewer's, it brought HLine
      * back at once (MiTV-MFFU0, Android 14, issue #680).
      */
     private var ownHomeAt = Long.MIN_VALUE / 2
@@ -94,10 +94,10 @@ class HomeGuardService : AccessibilityService() {
 
     private var takeOverReason = ""
     private var takeOverOnWake = false
-    // On a wake, also ask usage stats whether a stock home silently covered Aerial: Tencent's Aurora
+    // On a wake, also ask usage stats whether a stock home silently covered HLine: Tencent's Aurora
     // box 4 Pro (A4111, Android 11) puts com.ktcp.launcher in front while it goes to sleep, with no
-    // window change, so the last window seen was still Aerial's and the launcher stayed after the
-    // wake (issue #928, the reporter's log). coveredAerial needs Aerial's Home not resumed and a
+    // window change, so the last window seen was still HLine's and the launcher stayed after the
+    // wake (issue #928, the reporter's log). coveredHLine needs HLine's Home not resumed and a
     // stock home as the newest move to the front.
     private val takeOver = Runnable { takeOverIfStockHomeInFront(takeOverReason, takeOverOnWake, coveredSilently = takeOverOnWake) }
 
@@ -116,9 +116,9 @@ class HomeGuardService : AccessibilityService() {
     }
 
     /**
-     * Mi TV 4 (MiTV4-ANSM0, Android 6.0.1) covers Aerial some 20 s into a boot with PatchWall's
+     * Mi TV 4 (MiTV4-ANSM0, Android 6.0.1) covers HLine some 20 s into a boot with PatchWall's
      * BootActivity, which is not its home activity. When that closes, the home activity under it is
-     * only uncovered and no window change follows, so Aerial stayed behind for good (issue #318,
+     * only uncovered and no window change follows, so HLine stayed behind for good (issue #318,
      * the reporter's boot timings). Looks again twice in the first minute after a boot take-over.
      */
     private val bootRecheck = Runnable {
@@ -134,7 +134,7 @@ class HomeGuardService : AccessibilityService() {
      * to the front, no Home key in the filter (MitvPhoneWindowManager takes it first), while other
      * apps' events arrive (MiTV4-ANSM0, Android 6.0.1, issue #81; also #209, #220, #355, #413 on
      * MiTV4A, MiTV4X and MiBOX4). Usage stats still say what is in front, so look there once a
-     * second. Each take-over answers one move to the front: Aerial takes seconds to open on those
+     * second. Each take-over answers one move to the front: HLine takes seconds to open on those
      * TVs, and the stock launcher's event stays the newest meanwhile. Found and checked on a
      * MiTV4-ANSM0 by a user, with a local build (issue #81). Needs GET_USAGE_STATS, granted over
      * ADB by the install command; without it nothing is polled.
@@ -142,7 +142,7 @@ class HomeGuardService : AccessibilityService() {
     private val foregroundCheck = object : Runnable {
         override fun run() {
             handler.postDelayed(this, FOREGROUND_POLL_MS)
-            // Not skipped where Aerial is the default Home, for the same reason as the Home key:
+            // Not skipped where HLine is the default Home, for the same reason as the Home key:
             // Panasonic DX01C (Skyworth-made, Tianci, Android 6) shows its own launcher at power-on
             // and on the Home key whatever Home resolves to.
             if (screenOff || !GuardSetup.isUserUnlocked(this@HomeGuardService)) return
@@ -158,7 +158,7 @@ class HomeGuardService : AccessibilityService() {
             foregroundTakenAt = at
             if (SystemClock.uptimeMillis() - broughtBackAt < 1_000) return
             // PatchWall's boot screen comes up seconds after what the TV starts on was opened (DTV,
-            // 5 s later, MiTV4A, Android 6.0.1, issue #963's log): back to that, not Aerial's Home.
+            // 5 s later, MiTV4A, Android 6.0.1, issue #963's log): back to that, not HLine's Home.
             // Not keyed to BootActivity: its home activity can come first (see bootTargetCovered).
             if (bootTargetCovered()) {
                 Log.i(TAG, "stock launcher's screen over what the TV starts on; opening that again")
@@ -167,9 +167,9 @@ class HomeGuardService : AccessibilityService() {
                 goHome(reopenBoot = true)
                 return
             }
-            Log.i(TAG, "stock launcher $pkg in front by usage stats; bringing Aerial back")
+            Log.i(TAG, "stock launcher $pkg in front by usage stats; bringing HLine back")
             val woke = SystemClock.elapsedRealtime() - screenOnAt < WAKE_WINDOW_MS
-            if (!woke && homeKeyReachesAerial && isDefaultHome() && pressHomeForStock()) {
+            if (!woke && homeKeyReachesHLine && isDefaultHome() && pressHomeForStock()) {
                 broughtBackAt = SystemClock.uptimeMillis()
                 handler.removeCallbacks(homeKeyCheck)
                 handler.postDelayed(homeKeyCheck, HOME_KEY_CHECK_MS)
@@ -180,23 +180,23 @@ class HomeGuardService : AccessibilityService() {
     }
 
     /**
-     * Where Aerial is the default Home, the guard answers the stock launcher with a Home press of
-     * its own, which the system answers with Aerial. Mi Home's remote starts PatchWall by component
+     * Where HLine is the default Home, the guard answers the stock launcher with a Home press of
+     * its own, which the system answers with HLine. Mi Home's remote starts PatchWall by component
      * from the system, and an activity start from here was then held back as an app switch for
      * about 5 s ("Activity start request from 10028 stopped", MiTV4 pulpfiction, Android 6.0.1,
-     * the reporter's log in issue #933). Where that press did not bring Aerial (a firmware that
-     * answers Home with its own launcher, as Panasonic DX01C does), the guard starts Aerial as
+     * the reporter's log in issue #933). Where that press did not bring HLine (a firmware that
+     * answers Home with its own launcher, as Panasonic DX01C does), the guard starts HLine as
      * before, and from then on in this process.
      */
-    private var homeKeyReachesAerial = true
+    private var homeKeyReachesHLine = true
     private val homeKeyCheck = Runnable {
-        if (aerialResumed) return@Runnable
-        Log.i(TAG, "a Home press did not bring Aerial back; starting it instead from now on")
-        homeKeyReachesAerial = false
+        if (homeResumed) return@Runnable
+        Log.i(TAG, "a Home press did not bring HLine back; starting it instead from now on")
+        homeKeyReachesHLine = false
         goHome()
     }
 
-    /** Whether usage stats, where Aerial may read them, show a stock launcher in front now. */
+    /** Whether usage stats, where HLine may read them, show a stock launcher in front now. */
     private fun stockLauncherByUsageStats(): Boolean {
         if (!usageStatsAllowed(this)) return false
         val pkg = foreground()?.first?.first ?: return false
@@ -225,7 +225,7 @@ class HomeGuardService : AccessibilityService() {
 
 
 
-    /** The activity that last moved to the front, from usage stats, unless it is Aerial's; see takeOverIfStockHomeInFront. */
+    /** The activity that last moved to the front, from usage stats, unless it is HLine's; see takeOverIfStockHomeInFront. */
     private fun frontByUsage(): Pair<String, String>? {
         if (!usageStatsAllowed(this)) return null
         val front = usageFront(UNKNOWN_FRONT_LOOKBACK_MS)?.takeIf { !it.closed } ?: return null
@@ -250,17 +250,17 @@ class HomeGuardService : AccessibilityService() {
 
     /**
      * The stock home that usage stats say moved to the front last, when the last window seen is
-     * Aerial's yet its Home is not resumed; null otherwise. Xiaomi MiTV-MTEQ0 (Android 10) puts
-     * PatchWall over Aerial's Home some 15 s into a boot with no window change, so both boot
-     * rechecks found Aerial in front and left PatchWall there (issue #704: Home created and
-     * paused, never shown). Only a stock home counts, so Aerial's own screensaver or settings stay;
-     * only at the boot rechecks, when Aerial is not in the middle of opening.
+     * HLine's yet its Home is not resumed; null otherwise. Xiaomi MiTV-MTEQ0 (Android 10) puts
+     * PatchWall over HLine's Home some 15 s into a boot with no window change, so both boot
+     * rechecks found HLine in front and left PatchWall there (issue #704: Home created and
+     * paused, never shown). Only a stock home counts, so HLine's own screensaver or settings stay;
+     * only at the boot rechecks, when HLine is not in the middle of opening.
      */
-    private fun coveredAerial(window: Pair<String, String>): Pair<String, String>? {
-        if (window.first != packageName || aerialResumed || !usageStatsAllowed(this)) return null
+    private fun coveredHLineFilm(window: Pair<String, String>): Pair<String, String>? {
+        if (window.first != packageName || homeResumed || !usageStatsAllowed(this)) return null
         val (front, _) = foreground(UNKNOWN_FRONT_LOOKBACK_MS) ?: return null
         if (front.second !in stockHomes[front.first].orEmpty()) return null
-        Log.i(TAG, "Aerial's Home is not resumed and usage stats say ${front.first} is in front")
+        Log.i(TAG, "HLine's Home is not resumed and usage stats say ${front.first} is in front")
         return front
     }
 
@@ -304,14 +304,14 @@ class HomeGuardService : AccessibilityService() {
      * Bound before unlock (Direct Boot), the guard takes over as soon as credential storage is
      * available, from a process that is already running: on TCL 75S365C (Amlogic t982) starting a
      * process right after unlock waits several seconds behind TCL's boot-time scheduling (PR #45:
-     * unlock to Aerial 7.6 s -> 0.9 s). It looks at what is in front first, like every take-over, so
+     * unlock to HLine 7.6 s -> 0.9 s). It looks at what is in front first, like every take-over, so
      * an input that HDMI-CEC switched to at power-on is left alone.
      */
     private val userUnlocked = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             // Before unlock only Direct Boot aware launchers resolve, and only Direct Boot aware
             // activities are found: PatchWall's home screen was cached as missing while locked, so
-            // FIRMWARE_HOMES_WITHOUT_FILTER lost it until Aerial restarted (MiTV-MOOQ0, Android 11).
+            // FIRMWARE_HOMES_WITHOUT_FILTER lost it until HLine restarted (MiTV-MOOQ0, Android 11).
             activityCache.clear()
             refreshStockHomes()
             watchCecInput()
@@ -346,7 +346,7 @@ class HomeGuardService : AccessibilityService() {
 
     /**
      * In standby the guard filters no keys, so the power key that wakes the TV goes to the system
-     * alone rather than through Aerial's process, which the firmware may have frozen by then. A TCL
+     * alone rather than through HLine's process, which the firmware may have frozen by then. A TCL
      * tc8000_ay30a2 (Android 11) with the guard running never came back from standby and had to be
      * unplugged; without the guard it woke every time (issue #371). Back on at SCREEN_ON.
      */
@@ -354,14 +354,14 @@ class HomeGuardService : AccessibilityService() {
 
     /**
      * The Home key where keys are not filtered (see updateKeyFilter): the system closes its dialogs
-     * with reason "homekey" for it. In the stock launcher, opened on purpose from Aerial or simply
+     * with reason "homekey" for it. In the stock launcher, opened on purpose from HLine or simply
      * in front, Home starts the launcher over itself and no window change follows. With the front
-     * unknown too: the guard leaves an unknown front alone when Aerial keeps being stopped, but a
+     * unknown too: the guard leaves an unknown front alone when HLine keeps being stopped, but a
      * Home press says what the viewer wants. Elsewhere the window change does it.
      */
     private val homeKey = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            // Not skipped where Aerial is the default Home: Panasonic DX01C (Skyworth-made, Tianci,
+            // Not skipped where HLine is the default Home: Panasonic DX01C (Skyworth-made, Tianci,
             // Android 6) answers the Home key by starting its own launcher by component, and Home
             // resolution never happens.
             if (intent.getStringExtra("reason") != "homekey") return
@@ -370,7 +370,7 @@ class HomeGuardService : AccessibilityService() {
             // On disk as well: in the boot window, answering Home here can end with accessibility
             // restarted (frontAfterHome), and the guard that starts then has to know of it too.
             if (SystemClock.elapsedRealtime() < BOOT_WINDOW_MS) BootOpen.noteHomeKey(this@HomeGuardService)
-            if (backOnPause) noteHomeInAerial()
+            if (backOnPause) noteHomeInHLineFilm()
             val front = lastWindow?.first
             if (front != null && front !in stockHomes) {
                 windowsAtHome = windowsSeen
@@ -380,10 +380,10 @@ class HomeGuardService : AccessibilityService() {
                 handler.postDelayed(frontAfterHome, if (deafAfterHome) DEAF_LOOK_MS else FRONT_AFTER_HOME_MS)
                 return
             }
-            // The stock launcher's window change usually comes first and already brought Aerial
+            // The stock launcher's window change usually comes first and already brought HLine
             // back; starting it again redid Home's resume (MiTV-MFTR0: 0.2 s apart).
             if (SystemClock.uptimeMillis() - broughtBackAt < 1_000) return
-            Log.i(TAG, "Home pressed with ${front ?: "an unknown app"} in front; bringing Aerial back")
+            Log.i(TAG, "Home pressed with ${front ?: "an unknown app"} in front; bringing HLine back")
             allowStockUntil = 0L
             goHome()
         }
@@ -398,8 +398,8 @@ class HomeGuardService : AccessibilityService() {
      * Xiaomi Box 5 Max (MiTV-AZFU0, Android 14) it did after Xiaomi Weather or Mi Home had been
      * open, and stayed so: the last window it had seen was the app's, so Home in it left PatchWall
      * in front, and so did Home in every app after (issue #651). Usage stats still see PatchWall
-     * come to the front; then Aerial comes back, and accessibility is switched off and on once per
-     * process, which is what brought the events back there (Aerial started by hand did too).
+     * come to the front; then HLine comes back, and accessibility is switched off and on once per
+     * process, which is what brought the events back there (HLine started by hand did too).
      * Where that did not bring them back, each Home after it waited the full 1.5 s with PatchWall
      * on screen (1.61, the reporter's log: 1.98 s every time). Once deaf, usage stats are read
      * every DEAF_LOOK_MS from the press on instead, until a window change is seen again.
@@ -409,7 +409,7 @@ class HomeGuardService : AccessibilityService() {
         // not take; it was never drawn and the remote went dead over it (issue #44). Only right
         // after Home: the same chooser also serves apps' "open with".
         lastWindow?.takeIf { it.first == XGIMI_FRAMEWORK && it.second.endsWith(".resolver.ResolverActivity") }?.let {
-            Log.i(TAG, "Home pressed and XGIMI's Home chooser came up; bringing Aerial back")
+            Log.i(TAG, "Home pressed and XGIMI's Home chooser came up; bringing HLine back")
             goHome()
             return@Runnable
         }
@@ -422,7 +422,7 @@ class HomeGuardService : AccessibilityService() {
             }
             return@Runnable
         }
-        Log.i(TAG, "Home pressed, no window change since, and usage stats say ${front.first} is in front; bringing Aerial back")
+        Log.i(TAG, "Home pressed, no window change since, and usage stats say ${front.first} is in front; bringing HLine back")
         lastWindow = front
         allowStockUntil = 0L
         goHome()
@@ -435,7 +435,7 @@ class HomeGuardService : AccessibilityService() {
     }
     private val frontAfterHomeAgain: Runnable = Runnable { frontAfterHome.run() }
 
-    /** The firmware putting its own screensaver back while Aerial's is chosen (GuardSetup). */
+    /** The firmware putting its own screensaver back while HLine's is chosen (GuardSetup). */
     private val screensaverObserver by lazy {
         object : ContentObserver(handler) {
             override fun onChange(selfChange: Boolean) = GuardSetup.screensaverSettingChanged(this@HomeGuardService)
@@ -451,7 +451,7 @@ class HomeGuardService : AccessibilityService() {
     /**
      * At power-on the guard's process starts well before Android connects the service: on Xiaomi
      * MiTV-MFTR0 (Android 14) 4.7 s and 5 s in two boots, with PatchWall on screen meanwhile
-     * (11-13 s from the screen lighting to Aerial). Within the boot window the take-over starts
+     * (11-13 s from the screen lighting to HLine). Within the boot window the take-over starts
      * here; it treats the front as unknown, as onServiceConnected does when nothing has been seen.
      * Only with something chosen to open at power-on, which goes over whatever is in front anyway.
      * Otherwise an input PatchWall plays at power-on (the last one used) or an HDMI-CEC device
@@ -520,16 +520,16 @@ class HomeGuardService : AccessibilityService() {
         // stock home is still in front when it fires, so an input the firmware has already switched
         // to is left alone; the input-switch pass-through below keeps its own longer settle.
         // Killed by the firmware in the first minutes after boot while the viewer was in an app,
-        // and bound again in a new process: the boot take-over pulled Aerial over the video (OPPO
-        // K9, Android 9, low RAM: com.heytap.tvapiservice stopped Aerial 4 s after an app opened,
-        // the sync revival brought it back 15 s later; issue #989, the reporter's log). Aerial's
+        // and bound again in a new process: the boot take-over pulled HLine over the video (OPPO
+        // K9, Android 9, low RAM: com.heytap.tvapiservice stopped HLine 4 s after an app opened,
+        // the sync revival brought it back 15 s later; issue #989, the reporter's log). HLine's
         // own record of this boot says an app was in front; usage stats, where they show the stock
         // launcher, still win.
         val appLeftInFront = GuardSetup.isUserUnlocked(this) && SystemClock.elapsedRealtime() < BOOT_WINDOW_MS && !justUpdated() &&
             GuardSetup.homeInFrontThisBoot(this) == false &&
             (Build.VERSION.SDK_INT < 24 || SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime() < 60_000) &&
             !stockLauncherByUsageStats()
-        if (appLeftInFront) DiagLog.i("guard: bound again soon after boot with an app in front when Aerial died; leaving it")
+        if (appLeftInFront) DiagLog.i("guard: bound again soon after boot with an app in front when HLine died; leaving it")
         val fastBootTakeOver = !appLeftInFront && GuardSetup.isUserUnlocked(this) &&
             SystemClock.elapsedRealtime() < BOOT_WINDOW_MS &&
             getSystemService<PowerManager>()?.isInteractive == true
@@ -546,7 +546,7 @@ class HomeGuardService : AccessibilityService() {
         })
         screenOff = getSystemService<PowerManager>()?.isInteractive == false
         // On every version: a gamepad only matters up to Android 11, but a mouse also hangs the
-        // filter Android 12+ keeps on while Aerial is in front (issue #988).
+        // filter Android 12+ keeps on while HLine is in front (issue #988).
         runCatching { getSystemService<InputManager>()?.registerInputDeviceListener(gamepadListener, handler) }
         lookForGamepads()
         updateKeyFilter()
@@ -558,7 +558,7 @@ class HomeGuardService : AccessibilityService() {
         contentResolver.registerContentObserver(Settings.Global.getUriFor(Settings.Global.ADB_ENABLED), false, adbObserver)
         contentResolver.registerContentObserver(Settings.Secure.getUriFor("screensaver_components"), false, screensaverObserver)
         GuardSetup.ensureAdb(this)
-        // Not only at boot: a guard switched on later was just as deaf, for good, until Aerial was
+        // Not only at boot: a guard switched on later was just as deaf, for good, until HLine was
         // stopped or accessibility switched off and on (MiTV4-ANSM0, issue #381).
         if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.M) handler.postDelayed(deafCheck, DEAF_AFTER_MS)
         // Hisense VIDAA's own launcher (聚好看, com.jamdeo.tv.vod) raises no window change to
@@ -578,32 +578,32 @@ class HomeGuardService : AccessibilityService() {
             Log.i(TAG, "bound while user locked; deferred takeover until unlock")
             return
         }
-        // Bound a little after boot, or brought back after the firmware killed Aerial: either way
+        // Bound a little after boot, or brought back after the firmware killed HLine: either way
         // the stock launcher is what's in front, and the window change that showed it is long gone.
-        // Not after an update, though: installing over Aerial also kills it, and whoever is watching
+        // Not after an update, though: installing over HLine also kills it, and whoever is watching
         // an input or another app at that moment must not be pulled back to Home.
         val revived = SystemClock.elapsedRealtime() - GuardSetup.lastRevivedAt < 60_000 && !justUpdated()
-        // Aerial died with its home screen in front (it crashed, was updated, or was killed) and the
+        // HLine died with its home screen in front (it crashed, was updated, or was killed) and the
         // stock launcher was uncovered; pressing Home there changes nothing the guard could see
-        // (TCL MT5879, after the screensaver crash of 1.14). Updates count too: Aerial was in front.
+        // (TCL MT5879, after the screensaver crash of 1.14). Updates count too: HLine was in front.
         val diedInFront = GuardSetup.wasHomeInFront(this) &&
             (Build.VERSION.SDK_INT < 24 || SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime() < 60_000)
         // Killed in the background while the viewer was in an app, and taken off the accessibility
         // list with it, so that putting it back counts as revived: with no usage stats to ask, the
-        // unknown front was taken for the stock launcher, and Aerial came up over the video every
-        // few minutes (XGIMI MT9660, Android 13, fongmi; issue #845, from Aerial's own log). Aerial
+        // unknown front was taken for the stock launcher, and HLine came up over the video every
+        // few minutes (XGIMI MT9660, Android 13, fongmi; issue #845, from HLine's own log). HLine
         // was not on screen when it died, so an app is what is in front.
         if (revived && !diedInFront && !GuardSetup.wasHomeInFront(this) && !usageStatsAllowed(this) &&
             SystemClock.elapsedRealtime() >= BOOT_WINDOW_MS && !fastBootTakeOver
         ) {
-            // In Aerial's own diagnostics too: on these TVs the owner often cannot read logcat.
-            DiagLog.i("guard: re-enabled after being switched off, with an app in front when Aerial died; leaving it")
+            // In HLine's own diagnostics too: on these TVs the owner often cannot read logcat.
+            DiagLog.i("guard: re-enabled after being switched off, with an app in front when HLine died; leaving it")
             return
         }
         // Revived with the screen off (standby): the screen-on check takes over at wake.
         // Not gated on being the default Home: Skyworth/Coolita (8R145, Android 11) starts its own
         // launcher at boot whatever Home resolves to (issue #43). The take-over looks first, and
-        // bringing Aerial back over itself changes nothing.
+        // bringing HLine back over itself changes nothing.
         if (!fastBootTakeOver && !appLeftInFront &&
             (SystemClock.elapsedRealtime() < BOOT_WINDOW_MS || revived || diedInFront) &&
             getSystemService<PowerManager>()?.isInteractive == true
@@ -611,7 +611,7 @@ class HomeGuardService : AccessibilityService() {
             takeOverOnceSettled(
                 when {
                     revived -> "re-enabled after being switched off"
-                    diedInFront -> "back after Aerial died in front"
+                    diedInFront -> "back after HLine died in front"
                     else -> "bound shortly after boot"
                 },
                 // Back from standby or a boot, not from a crash: the moment to open the input
@@ -643,15 +643,15 @@ class HomeGuardService : AccessibilityService() {
 
     /**
      * Whether the stock launcher came over what the TV starts on a moment after that opened, rather
-     * than the viewer leaving it with Home: then the target is opened again instead of Aerial's Home.
+     * than the viewer leaving it with Home: then the target is opened again instead of HLine's Home.
      *
      * Which screen of the launcher it is must not matter. On MiTV4-ANSM0 (Android 6.0.1, firmware
      * 22.10.20.3352, issue #963) the input opened at 8.4 s into the boot, PatchWall's home activity
      * resumed at 30.6 s and its BootActivity started at 31.5 s; the usage-stats poll at 32.7 s still
-     * had only the home activity, so a check keyed to BootActivity missed it and Aerial's Home
+     * had only the home activity, so a check keyed to BootActivity missed it and HLine's Home
      * covered the input. Answered at the first poll after the launcher appears, as before.
      *
-     * Not after Home: pressing it there means Aerial, and on a wake the target is opened again in
+     * Not after Home: pressing it there means HLine, and on a wake the target is opened again in
      * the same boot window, where every such press would otherwise reopen it. Kept on disk as well
      * (BootOpen.noteHomeKey): answering that Home can end with accessibility restarted and the
      * guard in a new process, which would otherwise reopen what the viewer just left.
@@ -668,52 +668,52 @@ class HomeGuardService : AccessibilityService() {
     }.getOrDefault(false)
 
     /**
-     * Also when Aerial is the default Home: that only steers the HOME intent. Xiaomi MiTV-ANSP0
-     * (Android 9) accepts set-home-activity, yet when standby force-stops Aerial, PatchWall's old
+     * Also when HLine is the default Home: that only steers the HOME intent. Xiaomi MiTV-ANSP0
+     * (Android 9) accepts set-home-activity, yet when standby force-stops HLine, PatchWall's old
      * task is simply uncovered and stays in front after wake (issue #6).
      */
     private fun takeOverIfStockHomeInFront(reason: String, woke: Boolean, coveredSilently: Boolean = false) {
         if (!GuardSetup.isUserUnlocked(this)) return
         // No window seen since bound: ask usage stats what moved to the front last. Revived after
-        // the firmware killed Aerial in the background, an unknown front was taken for the stock
-        // launcher and Aerial was pulled over the video the viewer was watching (Toshiba
+        // the firmware killed HLine in the background, an unknown front was taken for the stock
+        // launcher and HLine was pulled over the video the viewer was watching (Toshiba
         // tsbU6800C, Android 8, and XGIMI Z6X, Android 11, issue #497, with the logs). The same at
         // the boot rechecks, on firmwares that raise no window change for the app the viewer
-        // opened (Skyworth 9S52_Q4A, Android 6, issue #489). Aerial itself says nothing about what
+        // opened (Skyworth 9S52_Q4A, Android 6, issue #489). HLine itself says nothing about what
         // it uncovered when it died, so it stays unknown.
-        val seen = lastWindow?.takeIf { it !in fallbackHomes }?.let { (if (coveredSilently) coveredAerial(it) else null) ?: it }
+        val seen = lastWindow?.takeIf { it !in fallbackHomes }?.let { (if (coveredSilently) coveredHLineFilm(it) else null) ?: it }
         // The app in front was backed out of and nothing came up: a black screen with no window on
         // LeTV X4-50 (eUI, Android 6.0, issue #1023). That is the stock launcher's place.
         val empty = seen == null && nothingInFrontByUsage()
         if (empty) Log.i(TAG, "$reason; usage stats say the app in front went to the back and nothing came up")
         val last = seen ?: if (empty) null else frontByUsage()?.also { Log.i(TAG, "$reason; usage stats say ${it.first} is in front") }
         // Unknown means we were only just bound, which happens after a standby kill. Any screen of
-        // the stock launcher counts: when Aerial is killed, whatever was on top of the launcher's
+        // the stock launcher counts: when HLine is killed, whatever was on top of the launcher's
         // task is uncovered, not always its home activity (PatchWall's StrategicLayerActivity).
-        // Unless the firmware keeps stopping Aerial: then an unknown front is most likely the app
+        // Unless the firmware keeps stopping HLine: then an unknown front is most likely the app
         // the viewer is in, and Home stays with the Home key (LeTV eUI, issue #63).
         if (last == null && !empty && GuardSetup.revivedOften(this)) {
-            Log.i(TAG, "$reason, but Aerial keeps being stopped and the front is unknown; leaving it")
+            Log.i(TAG, "$reason, but HLine keeps being stopped and the front is unknown; leaving it")
             return
         }
-        // Brought back a moment ago and nothing seen since: what is in front is Aerial. The boot
+        // Brought back a moment ago and nothing seen since: what is in front is HLine. The boot
         // take-over in onCreate and the one at the connection are a few seconds apart, and the
         // second redid Home's resume (MiTV-MFTR0).
         if (last == null && SystemClock.uptimeMillis() - broughtBackAt < 30_000) return
         val stockInFront = last == null || last.first in stockHomes
-        // Aerial is in front after a wake because the guard already brought it back when the stock
+        // HLine is in front after a wake because the guard already brought it back when the stock
         // launcher showed, or because it survived standby; either way the input the TV starts on
-        // still has to open. Only with one chosen: bringing Aerial back also resets its focus.
+        // still has to open. Only with one chosen: bringing HLine back also resets its focus.
         // Xiaomi MiTV-MTEQ0, where the guard is revived after the screen lights (issue #111).
         if (woke && last?.first == packageName && hasBootSource()) {
-            Log.i(TAG, "$reason with Aerial itself in front; flagging the wake")
+            Log.i(TAG, "$reason with HLine itself in front; flagging the wake")
             goHome(woke = true)
             return
         }
         if (!stockInFront && last != null) Log.i(TAG, "$reason with ${last.first} in front; leaving it there")
         if (!stockInFront || SystemClock.uptimeMillis() < allowStockUntil) return
         // What the TV starts on was opened and then covered: it is what the viewer is waiting for,
-        // not Aerial's Home. Reached at the boot rechecks and by a process started again in the boot
+        // not HLine's Home. Reached at the boot rechecks and by a process started again in the boot
         // window, where usage stats still have the stock launcher's move to the front from before
         // the target opened (MiTV4-ANSM0, Android 6.0.1, issue #963's log: 38 s after the target).
         if (bootTargetCovered()) {
@@ -723,8 +723,8 @@ class HomeGuardService : AccessibilityService() {
             goHome(reopenBoot = true)
             return
         }
-        Log.i(TAG, "$reason with the stock launcher in front; bringing Aerial back")
-        DiagLog.i("guard: $reason, front ${last?.first ?: "unknown"}; bringing Aerial back")
+        Log.i(TAG, "$reason with the stock launcher in front; bringing HLine back")
+        DiagLog.i("guard: $reason, front ${last?.first ?: "unknown"}; bringing HLine back")
         goHome(woke)
     }
 
@@ -757,15 +757,15 @@ class HomeGuardService : AccessibilityService() {
 
     /**
      * Filters keys up to Android 11: there, once Home reaches the system, it holds every
-     * background activity start for five seconds, so Aerial came back only after five seconds of
+     * background activity start for five seconds, so HLine came back only after five seconds of
      * the TCL launcher (TCL MT5879, since 1.11 stopped filtering by default). Later versions take
      * Home in the stock launcher and other apps from the "homekey" broadcast instead (homeKey).
      * They used to filter there too, and the stock launcher then moved two or three places per
-     * press (Xiaomi S Pro mini-LED 2026, issue #293). With Aerial itself in front they filter
+     * press (Xiaomi S Pro mini-LED 2026, issue #293). With HLine itself in front they filter
      * again (1.42): Home there showed PatchWall for a moment first.
      *
      * With the opt-in X7 CEC transport, filter only while its configured HDMI input is in front,
-     * even when Aerial is the default Home. Otherwise leave a default Home's keys to the system;
+     * even when HLine is the default Home. Otherwise leave a default Home's keys to the system;
      * the filter only costs. On Xiaomi MiTV-ASTP0 (Android 9) it crashed the system: every filtered
      * volume key reached Xiaomi's MitvFreezer with no window, which threw in system_server and
      * restarted the TV (issue #249).
@@ -773,28 +773,28 @@ class HomeGuardService : AccessibilityService() {
     private fun updateKeyFilter() {
         val info = serviceInfo ?: return
         val flag = AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS
-        // Later versions filter while Aerial itself is in front, so Home there never reaches the
+        // Later versions filter while HLine itself is in front, so Home there never reaches the
         // system, which would start PatchWall and show it for a moment before the guard brought
-        // Aerial back (MiTV-MFTR0, Android 14). Elsewhere they leave keys alone: #293's
+        // HLine back (MiTV-MFTR0, Android 14). Elsewhere they leave keys alone: #293's
         // repeating keys were in the stock launcher, and in other apps Home goes as above.
         // In front means resumed, not the last window change: an app brought back to its task
         // sends none the guard takes for an activity, and keys stayed filtered in it, two or three
         // places a press again (云视听极光 on MiTV-MFTR0, Android 14; issue #475).
-        // Not on Xiaomi, which answers Home in Aerial another way: see backOnPause.
-        val aerialInFront = aerialResumed && !backOnPause
+        // Not on Xiaomi, which answers Home in HLine another way: see backOnPause.
+        val homeInFront = homeResumed && !backOnPause
         // A game played with a gamepad: with the filter on, every event of the pad goes through
         // system_server's main thread and is injected again. On Xiaomi MiTV-MFTR0 (Android 11)
         // streaming with Moonlight and a pad, that thread hung in AccessibilityInputFilter's
         // nativeInjectInputEvent holding InputManagerService's lock, and the watchdog restarted the
         // TV every 5-20 minutes (issue #774, eight dropbox records). Home in that app then goes to
-        // the system, and Aerial comes back after Android's 5 s hold.
-        val padGame = gamepadAttached && !aerialResumed && lastWindow?.first.let { it != null && it != packageName && it !in stockHomes }
-        // A mouse hangs it the same way anywhere it moves, Aerial's Home included (issue #988), so
+        // the system, and HLine comes back after Android's 5 s hold.
+        val padGame = gamepadAttached && !homeResumed && lastWindow?.first.let { it != null && it != packageName && it !in stockHomes }
+        // A mouse hangs it the same way anywhere it moves, HLine's Home included (issue #988), so
         // with one connected nothing is filtered: Home goes to the system, and the guard brings
-        // Aerial back from the stock launcher.
+        // HLine back from the stock launcher.
         val wanted = !keysPassThrough && !screenOff && !padGame && !mouseAttached &&
-            (Build.VERSION.SDK_INT <= Build.VERSION_CODES.R || aerialInFront || filterHomeAlways)
-        val homeWanted = wanted && (!isDefaultHome() || filterHomeAlways)
+            (Build.VERSION.SDK_INT <= Build.VERSION_CODES.R || homeInFront)
+        val homeWanted = wanted && !isDefaultHome()
         val cecWanted = !screenOff && !mouseAttached && CecHome.active(this, lastWindow?.first)
         filteringForCecOnly = cecWanted && !homeWanted
         var want = if (homeWanted || cecWanted) info.flags or flag else info.flags and flag.inv()
@@ -869,15 +869,10 @@ class HomeGuardService : AccessibilityService() {
      * Hisense VIDAA handles volume in its own firmware, which never sees keys that went through an
      * accessibility filter: with the filter on, the volume keys did nothing anywhere, though this
      * service passes them on (VIDAA_TV, RTD2851D, Android 10, issue #7). Home is no help there
-     * either: VIDAA starts its launcher by component, or Aerial through persist.vt.use_home_pkg.
+     * either: VIDAA starts its launcher by component, or HLine through persist.vt.use_home_pkg.
      */
     private val keysPassThrough by lazy {
         VIDAA_PACKAGES.any { runCatching { packageManager.getPackageInfo(it, 0) }.isSuccess }
-    }
-
-    /** Coocaa / Skyworth firmwares intercept Home before broadcasts; keep filtering Home continuously. */
-    private val filterHomeAlways by lazy {
-        COOCAA_HOME_PACKAGES.any { runCatching { packageManager.getPackageInfo(it, 0) }.isSuccess }
     }
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
@@ -887,7 +882,7 @@ class HomeGuardService : AccessibilityService() {
         if (event.action == KeyEvent.ACTION_UP) volumeSeen = volumeNow()
         if (event.keyCode != KeyEvent.KEYCODE_HOME) return false
         if (takeCecHome(event)) return true
-        if (isDefaultHome() && !filterHomeAlways) return false
+        if (isDefaultHome()) return false
         // Held, Home is the firmware's task center, which taking the key hid (Xiaomi, issue #185):
         // open the recent apps instead, and leave Home alone when the key comes up. Timed here:
         // the filter sees keys before Android makes the repeats that would say the key is held.
@@ -895,7 +890,7 @@ class HomeGuardService : AccessibilityService() {
             homeHeld = false
             handler.removeCallbacks(homeHold)
             // Pressed twice, Home is the task center on Xiaomi too (MiTV-MFTP0, issue #335). The
-            // first press already brought Aerial back; the second opens the recent apps.
+            // first press already brought HLine back; the second opens the recent apps.
             if (event.eventTime - lastHomeUpAt < DOUBLE_HOME_MS) {
                 homeHeld = true
                 lastHomeUpAt = Long.MIN_VALUE / 2
@@ -909,7 +904,7 @@ class HomeGuardService : AccessibilityService() {
             handler.removeCallbacks(homeHold)
             if (!event.isCanceled && !homeHeld) {
                 Log.i(TAG, "Home key taken before the system saw it")
-                // Over Aerial's screensaver, Home closes it. Not counted toward a double press: an IR
+                // Over HLine's screensaver, Home closes it. Not counted toward a double press: an IR
                 // remote's press can come twice (TCL MT5879), and the second opened the recent apps.
                 lastHomeUpAt = if (HLineDream.endForHome()) Long.MIN_VALUE / 2 else event.eventTime
                 goHome()
@@ -926,7 +921,7 @@ class HomeGuardService : AccessibilityService() {
         if (cecHomeDown && CecHome.active(this, lastWindow?.first)) {
             cecHomeHeld = true
             lastCecHomeUp = Long.MIN_VALUE / 2
-            Log.i(TAG, "HDMI Home held; returning to Aerial")
+            Log.i(TAG, "HDMI Home held; returning to HLine")
             goHome()
         }
     }
@@ -941,7 +936,7 @@ class HomeGuardService : AccessibilityService() {
             handler.removeCallbacks(cecHomeHold)
             if (!cecHomeDouble) {
                 // A single press is Home on the Apple TV, sent on key-down: never wait for the
-                // key-up or the double-press window. Held or pressed twice, Home is Aerial's.
+                // key-up or the double-press window. Held or pressed twice, Home is HLine's.
                 Log.i(TAG, "HDMI Home down; sending CEC Home")
                 CecHome.send(this, lastWindow?.first)
                 handler.postDelayed(cecHomeHold, ViewConfiguration.getLongPressTimeout().toLong())
@@ -954,7 +949,7 @@ class HomeGuardService : AccessibilityService() {
             if (!event.isCanceled && !cecHomeHeld) {
                 if (cecHomeDouble) {
                     lastCecHomeUp = Long.MIN_VALUE / 2
-                    Log.i(TAG, "HDMI Home pressed twice; returning to Aerial")
+                    Log.i(TAG, "HDMI Home pressed twice; returning to HLine")
                     goHome()
                 } else {
                     lastCecHomeUp = event.eventTime
@@ -986,7 +981,7 @@ class HomeGuardService : AccessibilityService() {
      * the guard steps the volume itself at Android's key repeat pace until the key comes up.
      *
      * That stepping is TCL's only (com.tcl.settings), where it was checked. Skyworth's firmware also
-     * acts on the key before the filter, but the key's lift never reached the guard while Aerial
+     * acts on the key before the filter, but the key's lift never reached the guard while HLine
      * was in front, and one press ran the volume to 100 or 0 (7AA46_H5D and 8A002_H5D, Android 9,
      * issues #448 #451). There the firmware has the held key. Never longer than VOLUME_REPEAT_MAX_MS.
      *
@@ -1053,12 +1048,12 @@ class HomeGuardService : AccessibilityService() {
 
     /**
      * What Android does for a Home press it sees, and so does not for one the filter took: Xiaomi's
-     * settings panel (a system dialog window over the activity) stayed over Aerial, which was in
+     * settings panel (a system dialog window over the activity) stayed over HLine, which was in
      * front under it (MiTV4-ANSM0, Android 6.0.1; the reporter closed it with this broadcast, issue
-     * #471). Apps may send it up to Android 11 only; from 12 keys are filtered only in Aerial.
-     * The guard's own homeKey receiver ignores it: Aerial was brought back just before.
+     * #471). Apps may send it up to Android 11 only; from 12 keys are filtered only in HLine.
+     * The guard's own homeKey receiver ignores it: HLine was brought back just before.
      * Only where Xiaomi's settings app is: firmwares that clear apps on a Home press listen for
-     * it, and Dangbei H3S (RK3566, Android 11) stopped Aerial itself on it, so its Home press
+     * it, and Dangbei H3S (RK3566, Android 11) stopped HLine itself on it, so its Home press
      * ended on Dangbei's launcher (issue #849, the broadcast alone sent from adb did it).
      */
     private val closesXiaomiPanel by lazy {
@@ -1129,7 +1124,7 @@ class HomeGuardService : AccessibilityService() {
         if (pkg in stockHomes) {
             // Any of its screens, uncovered once the installer of an update from Control Center closed.
             if (!allowed && isActivity(pkg, cls) && GuardSetup.installerJustClosed(this)) {
-                Log.i(TAG, "stock launcher $pkg in front after an update; bringing Aerial back")
+                Log.i(TAG, "stock launcher $pkg in front after an update; bringing HLine back")
                 goHome()
                 return
             }
@@ -1153,7 +1148,7 @@ class HomeGuardService : AccessibilityService() {
             }
             // One Home press shows two window changes 0.2 s apart (MiTV-MFTR0); one start will do.
             // Yet a second press can come that soon, and then no window changes again: look once
-            // more after the second (Coocaa C10, Android 9: Home pressed 0.39 s after Aerial was
+            // more after the second (Coocaa C10, Android 9: Home pressed 0.39 s after HLine was
             // back left the stock launcher in front for good, issue #487).
             val since = SystemClock.uptimeMillis() - broughtBackAt
             if (since < 1_000) {
@@ -1161,13 +1156,13 @@ class HomeGuardService : AccessibilityService() {
                 handler.postDelayed(stockHomeRecheck, 1_000 - since + 300)
                 return
             }
-            Log.i(TAG, "stock home $pkg came to the front; bringing Aerial back")
+            Log.i(TAG, "stock home $pkg came to the front; bringing HLine back")
             // Shortly after the screen lit, this is the wake itself (issue #111).
             goHome(woke = SystemClock.elapsedRealtime() - screenOnAt < WAKE_WINDOW_MS)
             return
         }
         updateKeyFilter()
-        // Leaving the stock launcher for a real app ends the visit: Home goes to Aerial again.
+        // Leaving the stock launcher for a real app ends the visit: Home goes to HLine again.
         if (allowed && pkg != packageName && isApp(pkg)) allowStockUntil = 0L
     }
 
@@ -1221,7 +1216,7 @@ class HomeGuardService : AccessibilityService() {
         }.getOrDefault(emptyList())
         // The TV player is where inputs play, even where it also declares a Home filter: TCL
         // 85G60E (Android 11) lists com.tcl.tv as a Home next to com.tcl.cyberui, and every input
-        // switch, from Aerial or the remote, was taken back at once (issue #223). It stays one
+        // switch, from HLine or the remote, was taken back at once (issue #223). It stays one
         // only where it is the Home the system resolves.
         val resolved = resolvedHome()
         fallbackHomes = runCatching {
@@ -1261,18 +1256,18 @@ class HomeGuardService : AccessibilityService() {
             (category.endsWith(VENDOR_HOME_SUFFIX) && category != "android.intent.category.SECONDARY_HOME")
 
     /**
-     * Brings Aerial's one task to the front. No CATEGORY_HOME: on firmwares where Aerial is not the
+     * Brings HLine's one task to the front. No CATEGORY_HOME: on firmwares where HLine is not the
      * system Home, that category made the system open a second, home-type task with a fresh
      * MainActivity every time, which lost the focused tile (Xiaomi MiTV-MFTR0, 1.11).
      */
-    /** When goHome last started Aerial. */
+    /** When goHome last started HLine. */
     private var broughtBackAt = Long.MIN_VALUE / 2
 
-    /** The stock launcher's home screen came up just after Aerial was brought back; is it still there? */
+    /** The stock launcher's home screen came up just after HLine was brought back; is it still there? */
     private val stockHomeRecheck: Runnable = Runnable {
-        // Whether Aerial is in front, from Aerial itself: the window changes of the two starts can
-        // arrive in either order, and Aerial's came last with PatchWall on top (MiTV-MFTR0).
-        if (aerialResumed || SystemClock.uptimeMillis() < allowStockUntil) return@Runnable
+        // Whether HLine is in front, from HLine itself: the window changes of the two starts can
+        // arrive in either order, and HLine's came last with PatchWall on top (MiTV-MFTR0).
+        if (homeResumed || SystemClock.uptimeMillis() < allowStockUntil) return@Runnable
         val since = SystemClock.uptimeMillis() - broughtBackAt
         if (since < 1_000) return@Runnable
         // Unless the viewer has opened an app since.
@@ -1280,25 +1275,25 @@ class HomeGuardService : AccessibilityService() {
         if (front != null && front != packageName && front !in stockHomes) return@Runnable
         // Up to Android 11, a Home the system handled itself holds app starts back for 5 s, and the
         // start is still to come (TCL MT5879): look once more after that rather than start twice.
-        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.R && aerialResumedAt < broughtBackAt && since < APP_SWITCH_HOLD_MS) {
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.R && homeResumedAt < broughtBackAt && since < APP_SWITCH_HOLD_MS) {
             handler.postDelayed(stockHomeRecheck, APP_SWITCH_HOLD_MS - since)
             return@Runnable
         }
-        Log.i(TAG, "the stock launcher came back just after Aerial did; bringing Aerial back again")
+        Log.i(TAG, "the stock launcher came back just after HLine did; bringing HLine back again")
         goHome()
     }
 
     /**
-     * Xiaomi from Android 12: Aerial in front filters no keys either, and Home there is answered
-     * when Aerial pauses for it. The filter took Home before the system saw it, so PatchWall never
+     * Xiaomi from Android 12: HLine in front filters no keys either, and Home there is answered
+     * when HLine pauses for it. The filter took Home before the system saw it, so PatchWall never
      * came up (1.42), but Xiaomi then made no repeats for a held volume key: the filter drops a key
      * the firmware has already acted on, and repeats are made only after it (MiTV-MFTR0, Android 14,
-     * issue #632). Unfiltered, Home starts PatchWall and pauses Aerial 30-80 ms after the key comes
-     * up, before PatchWall's task is put over Aerial's; starting Aerial again right then kept
-     * PatchWall from the screen in five presses out of five, and Aerial was back in 120-290 ms.
+     * issue #632). Unfiltered, Home starts PatchWall and pauses HLine 30-80 ms after the key comes
+     * up, before PatchWall's task is put over HLine's; starting HLine again right then kept
+     * PatchWall from the screen in five presses out of five, and HLine was back in 120-290 ms.
      * Waiting for PatchWall's window instead showed it for 220-370 ms. A timer after the "homekey"
      * broadcast is no good: one that fires before PatchWall starts leaves PatchWall on top.
-     * An overlay hiding the bounce is no good either: Xiaomi force-stopped Aerial whenever one was
+     * An overlay hiding the bounce is no good either: Xiaomi force-stopped HLine whenever one was
      * up as PatchWall came. Up to Android 11 Home holds app starts back for five seconds, so the
      * filter stays there (MiTV-MFTP0, issue #460).
      */
@@ -1307,31 +1302,31 @@ class HomeGuardService : AccessibilityService() {
             runCatching { packageManager.getPackageInfo("com.mitv.tvhome", 0) }.isSuccess
     }
 
-    /** When a "homekey" broadcast came with Aerial in front; see backOnPause. */
-    private var homeInAerialAt = Long.MIN_VALUE / 2
+    /** When a "homekey" broadcast came with HLine in front; see backOnPause. */
+    private var homeInHLineAt = Long.MIN_VALUE / 2
 
-    /** The Home before it, for a second press: the recent apps once Aerial is back. */
-    private var lastHomeInAerialAt = Long.MIN_VALUE / 2
+    /** The Home before it, for a second press: the recent apps once HLine is back. */
+    private var lastHomeInHLineAt = Long.MIN_VALUE / 2
     private var recentsWhenBackAt = Long.MIN_VALUE / 2
 
     /**
-     * Also just after Aerial was brought back for the press before, still on its way to the front:
+     * Also just after HLine was brought back for the press before, still on its way to the front:
      * a quick second press pauses it again. Pressed twice, Home opens the recent apps, as the
      * filter did here up to 1.52 (issue #335); MiTV-MFTR0 has no double press of its own, and
      * holding Home is still Xiaomi's task center. Timed by the broadcasts, which come later than
-     * the keys while Aerial is on its way back: presses 120 ms apart came 350 ms apart or more.
+     * the keys while HLine is on its way back: presses 120 ms apart came 350 ms apart or more.
      */
-    private fun noteHomeInAerial() {
+    private fun noteHomeInHLineFilm() {
         val now = SystemClock.uptimeMillis()
-        if (!aerialResumed && now - broughtBackAt > 1_000) return
-        if (now - lastHomeInAerialAt < DOUBLE_HOME_BROADCAST_MS) {
-            lastHomeInAerialAt = Long.MIN_VALUE / 2
+        if (!homeResumed && now - broughtBackAt > 1_000) return
+        if (now - lastHomeInHLineAt < DOUBLE_HOME_BROADCAST_MS) {
+            lastHomeInHLineAt = Long.MIN_VALUE / 2
             recentsWhenBackAt = now
-            Log.i(TAG, "Home pressed twice; recent apps once Aerial is back")
+            Log.i(TAG, "Home pressed twice; recent apps once HLine is back")
         } else {
-            lastHomeInAerialAt = now
+            lastHomeInHLineAt = now
         }
-        homeInAerialAt = now
+        homeInHLineAt = now
     }
 
     private fun pressHomeForStock(): Boolean {
@@ -1348,7 +1343,7 @@ class HomeGuardService : AccessibilityService() {
             return
         }
         // ColorOS TV's quick standby keeps Android awake behind a black screen and shows the stock
-        // launcher on the way down; starting Aerial then lit the TV again (OPPO S1 OPPOCNM950,
+        // launcher on the way down; starting HLine then lit the TV again (OPPO S1 OPPOCNM950,
         // Android 9, found by a user in issue #22). Only that setting tells.
         if (runCatching { Settings.Global.getString(contentResolver, "tv_power_mode") }.getOrNull() == "QUICK") {
             Log.i(TAG, "quick standby; leaving Home alone")
@@ -1360,7 +1355,7 @@ class HomeGuardService : AccessibilityService() {
                 MainActivity.bringBackIntent(this).putExtra(MainActivity.EXTRA_WOKE, woke)
                     .putExtra(MainActivity.EXTRA_REOPEN_BOOT, reopenBoot),
             )
-        }.onFailure { Log.w(TAG, "could not bring Aerial Home to the front", it) }
+        }.onFailure { Log.w(TAG, "could not bring HLine Home to the front", it) }
     }
 
     companion object {
@@ -1397,7 +1392,7 @@ class HomeGuardService : AccessibilityService() {
         private const val PACKAGE_SETTLE_MS = 1000L
         private const val PATCHWALL = "com.mitv.tvhome"
         /**
-         * PatchWall's boot cover, which comes up over Aerial some 20 s into a boot and is no home
+         * PatchWall's boot cover, which comes up over HLine some 20 s into a boot and is no home
          * activity. Taken over from usage stats in the boot window, at the next poll instead of at
          * the boot recheck: 19.7 s of it before, 1.0 s with this (MiTV4 pulpfiction, Android 6.0.1;
          * the class is the one usage stats record at every boot there).
@@ -1407,18 +1402,12 @@ class HomeGuardService : AccessibilityService() {
         private const val VIDAA_LAUNCHER = "com.jamdeo.tv.vod"
 
         /** Stock launchers that come to the front with no window change; see foregroundCheck. */
-        private val INVISIBLE_LAUNCHERS = setOf(VIDAA_LAUNCHER, "com.ktcp.launcher", PATCHWALL)
-        private val COOCAA_HOME_PACKAGES = setOf(
-            "com.tianci.movieplatform",
-            "com.coocaa.aigc.home",
-            "com.skyworth.officehomepage",
-            "com.skyworth.panasonichome",
-        )
+        private val INVISIBLE_LAUNCHERS = setOf(VIDAA_LAUNCHER, "com.ktcp.launcher")
         /** Actions the firmware's own task centre answers, tried in order before SystemUI's recents. */
         private val TASK_CENTRE_ACTIONS = listOf("com.dangbei.recentstask.action.SHOW_RECENTS_FOR_USER")
         private const val VOLUME_REPEAT_MAX_MS = 8_000L
         private const val HOME_PAUSE_MS = 400L
-        /** "homekey" came 350 ms or more after the key while Aerial was busy (see noteHomeInAerial). */
+        /** "homekey" came 350 ms or more after the key while HLine was busy (see noteHomeInHLine). */
         private const val OWN_HOME_MS = 1_500L
         private const val DOUBLE_HOME_BROADCAST_MS = 600L
         private val VOLUME_KEYS = setOf(KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE)
@@ -1486,7 +1475,7 @@ class HomeGuardService : AccessibilityService() {
             // firmware starts LeJia's DesktopActivity by component at power-on and on the Home
             // key. It declares CATEGORY_HOME, but queryIntentActivities(HOME) from a third-party
             // process returns nothing (the firmware filters Home candidates by signature), so
-            // resolve-activity stays on FallbackHome and set-home-activity rejects Aerial with
+            // resolve-activity stays on FallbackHome and set-home-activity rejects HLine with
             // "cannot be home". Verified on device; dumpsys and logs in the linked issue.
             "com.mylejia.launcher" to listOf("com.mylejia.launcher.activity.DesktopActivity"),
             // Hisense VIDAA's 聚好看 on VIDAA_TV V7N_Ultra (MT9653, Android 11): Home showed it, the
@@ -1495,23 +1484,16 @@ class HomeGuardService : AccessibilityService() {
             // seen on a TV here; named so it counts wherever the activity exists.
             "com.jamdeo.tv.vod" to listOf("com.ju.main.launcher.LauncherActivity"),
             // Xiaomi's office mode (办公模式) home on Mi TV 4 (MiTV4-ANSM0, Android 6.0.1): with it
-            // on, Aerial stopped from the task list never came back, as the guard did not count
+            // on, HLine stopped from the task list never came back, as the guard did not count
             // it (issue #861, the reporter's mResumedActivity). The elderly mode's home is
             // PatchWall's MainActivityUserMode, which already counts.
             "com.xiaomi.eetv.litehome" to listOf("com.xiaomi.eetv.litehome.Launcher"),
             // PatchWall on Xiaomi's Android TV firmware is its own package, and its home screen
             // declares no Home: the Mi key (KEYCODE_BUTTON_5) makes partnercustomizer's
             // GlobalKeyReceiver start it by component (the owner saw it at power-on too), and it
-            // stayed over Aerial (MiTV-MOOQ0, Android 11; dumpsys window on device). Its input
+            // stayed over HLine (MiTV-MOOQ0, Android 11; dumpsys window on device). Its input
             // source popup is another activity in the package, and stays.
             "com.mitv.tvhome.atv" to listOf("com.mitv.tvhome.atv.app.PatchWallActivity"),
-            // Xiaomi PatchWall main screens returned to when exiting Kids Mode or system pages.
-            "com.mitv.tvhome" to listOf(
-                "com.mitv.tvhome.MainActivity",
-                "com.mitv.tvhome.MainActivityUserMode",
-                "com.mitv.tvhome.ui.MainActivity",
-            ),
-            "com.xiaomi.mitv.tvhome" to listOf("com.xiaomi.mitv.tvhome.MainActivity"),
         )
 
         /**
@@ -1529,9 +1511,9 @@ class HomeGuardService : AccessibilityService() {
         val isRunning: Boolean get() = instance != null
 
         fun diagnosticState(): String {
-            val s = instance ?: return "Home Guard bound=false resumed=$aerialResumed"
+            val s = instance ?: return "Home Guard bound=false resumed=$homeResumed"
             val flag = AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS
-            return "Home Guard bound=true resumed=$aerialResumed filter=${s.serviceInfo?.flags?.and(flag) != 0} " +
+            return "Home Guard bound=true resumed=$homeResumed filter=${s.serviceInfo?.flags?.and(flag) != 0} " +
                 "screenOff=${s.screenOff} gamepad=${s.gamepadAttached} mouse=${s.mouseAttached} stockAllowed=${SystemClock.uptimeMillis() < s.allowStockUntil} " +
                 "front=${s.lastWindow} windowEvents=${s.windowsSeen} resolved=${s.resolvedHome()} homes=${s.stockHomes}"
         }
@@ -1550,7 +1532,7 @@ class HomeGuardService : AccessibilityService() {
         fun onBootCompleted(): Boolean {
             val s = instance ?: return false
             s.handler.post {
-                // Aerial already in front: the take-over at bind time worked, and has opened the
+                // HLine already in front: the take-over at bind time worked, and has opened the
                 // input the TV starts on if there is one.
                 if (s.lastWindow?.first == s.packageName) return@post
                 if (s.getSystemService<PowerManager>()?.isInteractive == true) {
@@ -1568,14 +1550,14 @@ class HomeGuardService : AccessibilityService() {
         fun isStockHome(packageName: String): Boolean = instance?.stockHomes?.containsKey(packageName) == true
 
         /**
-         * Opens the stock launcher [pkg] on purpose (its tile in Aerial's grid). While Home still
+         * Opens the stock launcher [pkg] on purpose (its tile in HLine's grid). While Home still
          * resolves to it, through the system Home action, as the remote's Home key would: Xiaomi's
          * launcher activities require a signature permission (com.mitv.tvhome.permission.HOME_STATE),
          * and since 1.19 tried a direct start first, users of other Xiaomi models report the tile
          * no longer opens PatchWall or its VIP content (not reproduced on MiTV-MFTR0, where the
          * direct start throws and Home was used all along). Otherwise [startDirectly]
-         * first: Hisense VIDAA hands the Home action to Aerial once persist.vt.use_home_pkg points
-         * at it (issue #87), as does any firmware where Aerial is the default Home.
+         * first: Hisense VIDAA hands the Home action to HLine once persist.vt.use_home_pkg points
+         * at it (issue #87), as does any firmware where HLine is the default Home.
          * Returns false if neither opened it.
          */
         fun openStockLauncher(pkg: String, startDirectly: () -> Boolean): Boolean {
@@ -1585,25 +1567,25 @@ class HomeGuardService : AccessibilityService() {
             return startDirectly() || s.pressHomeForStock()
         }
 
-        /** Lets the stock launcher stay in front until Aerial is back: the viewer opened it on purpose. */
+        /** Lets the stock launcher stay in front until HLine is back: the viewer opened it on purpose. */
         fun allowStockLauncher() {
             instance?.allowStockUntil = SystemClock.uptimeMillis() + 60 * 60 * 1000L
         }
 
-        /** Whether Aerial's Home is resumed; set by MainActivity, in this same process. */
+        /** Whether HLine's Home is resumed; set by MainActivity, in this same process. */
         @Volatile
-        private var aerialResumed = false
+        private var homeResumed = false
 
-        /** When Aerial last came to the front, in uptime. */
+        /** When HLine last came to the front, in uptime. */
         @Volatile
-        private var aerialResumedAt = Long.MIN_VALUE / 2
+        private var homeResumedAt = Long.MIN_VALUE / 2
 
-        /** Called when Aerial comes back to the front: the stock launcher is fair game again. */
-        fun onHomeResumed() {
-            aerialResumed = true
-            aerialResumedAt = SystemClock.uptimeMillis()
+        /** Called when HLine comes back to the front: the stock launcher is fair game again. */
+        fun onHLineResumed() {
+            homeResumed = true
+            homeResumedAt = SystemClock.uptimeMillis()
             val s = instance ?: return
-            // Back in Aerial: an installer opened from Control Center was left without updating.
+            // Back in HLine: an installer opened from Control Center was left without updating.
             GuardSetup.installerJustClosed(s)
             s.allowStockUntil = 0L
             s.updateKeyFilter()
@@ -1614,17 +1596,17 @@ class HomeGuardService : AccessibilityService() {
         }
 
         /**
-         * Called when Aerial leaves the front: keys are no longer filtered from Android 12 on.
-         * True when the pause is only Home's bounce (backOnPause) and Aerial is on its way back.
+         * Called when HLine leaves the front: keys are no longer filtered from Android 12 on.
+         * True when the pause is only Home's bounce (backOnPause) and HLine is on its way back.
          */
-        fun onHomePaused(): Boolean {
-            aerialResumed = false
+        fun onHLinePaused(): Boolean {
+            homeResumed = false
             val s = instance ?: return false
             s.updateKeyFilter()
             // Within the pause Home itself makes, not one the viewer makes after it by opening an app.
-            if (s.backOnPause && SystemClock.uptimeMillis() - s.homeInAerialAt < HOME_PAUSE_MS) {
-                s.homeInAerialAt = Long.MIN_VALUE / 2
-                Log.i(TAG, "Aerial paused for Home; bringing it back before the stock launcher shows")
+            if (s.backOnPause && SystemClock.uptimeMillis() - s.homeInHLineAt < HOME_PAUSE_MS) {
+                s.homeInHLineAt = Long.MIN_VALUE / 2
+                Log.i(TAG, "HLine paused for Home; bringing it back before the stock launcher shows")
                 s.goHome()
                 return true
             }

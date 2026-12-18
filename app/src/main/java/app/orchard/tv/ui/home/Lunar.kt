@@ -81,4 +81,46 @@ object Lunar {
         val info = YEARS[i]
         return LocalDate.of(FIRST_YEAR + i, (info shr 22 and 0x3) + 1, info shr 17 and 0x1f)
     }
+
+    /**
+     * The 24 solar terms (节气), 1.65. A term takes the lunar day's place in Simplified Chinese
+     * and follows the Korean date. Rather than a table of minute offsets — which drifts a day
+     * either side of midnight UTC — find the instant the sun's apparent longitude reaches each
+     * 15-degree mark and read its local date. Good to the day through 2100 in any time zone.
+     */
+    /** Apparent solar longitude in degrees, within a fraction of a minute of arc. */
+    private fun sunLongitude(epochMillis: Long): Double {
+        val jd = epochMillis / 86_400_000.0 + 2_440_587.5
+        val n = jd - 2_451_545.0
+        val mean = (280.460 + 0.9856474 * n) % 360.0
+        val g = Math.toRadians((357.528 + 0.9856003 * n) % 360.0)
+        val lon = mean + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)
+        return (lon % 360.0 + 360.0) % 360.0
+    }
+
+    /** Forward angular distance from [from] to [to], in [0, 360). */
+    private fun forward(from: Double, to: Double): Double = ((to - from) % 360.0 + 360.0) % 360.0
+
+    /**
+     * Which term falls on [date] in the TV's own time zone, or null. A term's longitude is
+     * (285 + 15n) mod 360 — Lesser Cold at 285°, the March equinox at 0°, Winter Solstice at 270°.
+     * One-hour steps: the sun moves about 0.041° in an hour, so a crossing is never skipped.
+     */
+    fun solarTermIndex(date: LocalDate): Int? {
+        if (date.year !in 1900..2100) return null
+        val zone = java.time.ZoneId.systemDefault()
+        val start = date.atStartOfDay(zone).toInstant().toEpochMilli()
+        val end = date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        var at = start
+        while (at < end) {
+            val from = sunLongitude(at)
+            val step = forward(from, sunLongitude(at + 3_600_000L))
+            for (n in 0 until 24) {
+                if (forward(from, (285.0 + n * 15.0) % 360.0) < step) return n
+            }
+            at += 3_600_000L
+        }
+        return null
+    }
+
 }

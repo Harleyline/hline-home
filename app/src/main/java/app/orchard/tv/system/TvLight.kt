@@ -10,7 +10,7 @@ import android.content.Intent
  * That app already knows when to put the strip out — its receiver listens for
  * `mitv.action.SCREEN_TURN_OFF` and `mitv.action.SCREEN_TURN_ON` and pauses or resumes the flow on
  * them (turning `set_available` and `set_tv_power` over the serial link). On this firmware the
- * firmware's own delay does not reach the light, and Aerial puts the set to standby by writing that
+ * firmware's own delay does not reach the light, and HLine puts the set to standby by writing that
  * delay (see [IdlePower.forceSleep]), so the strip stayed lit behind a dark panel (MiTV-MFTP0).
  *
  * Sending the same two broadcasts from here is the whole fix: no root, no USB permission, no

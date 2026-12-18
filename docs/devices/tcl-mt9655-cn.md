@@ -36,12 +36,12 @@
 
 ## 安装：多屏互动仍然可行，但下载地址必须是公网 URL
 
-`aerial-guard.apk` v1.14 一次通过（`PROGRESS stage 3 → stage 5`）；`standard` 版走 `stage 3 → stage 4`（被拒）。
+`HLine-TV-Guard.apk` v1.14 一次通过（`PROGRESS stage 3 → stage 5`）；`standard` 版走 `stage 3 → stage 4`（被拒）。
 
-⚠ **与 MT5879 的做法不同**：MT5879 文档用 `adb reverse tcp:8765 tcp:8765` + `http://127.0.0.1:8765/Aerial.apk`。
+⚠ **与 MT5879 的做法不同**：MT5879 文档用 `adb reverse tcp:8765 tcp:8765` + `http://127.0.0.1:8765/HLine.apk`。
 本机没有 ADB，**做不了 reverse**。实测电视**不接受局域网 `http://<Mac IP>:<非标端口>/...` 的 URL**——
 HTTP 服务日志里完全没有来自电视的请求（本机 macOS 防火墙为 disabled，已排除）。
-改用**公网可访问 URL** 即可成功，例如 `https://gh-proxy.com/https://github.com/Harleyline/hline-home/releases/download/v1.14/aerial-guard.apk`。
+改用**公网可访问 URL** 即可成功，例如从 v1.14 的 Release 页面下载守护包后，将文件直链填入安装脚本。
 
 ⇒ 建议 `install.sh` 在**没有 ADB 授权**的场景下，把下载地址参数改成可配置的外网 URL，而不是默认走 `adb reverse`。
 
@@ -54,7 +54,7 @@ HTTP 服务日志里完全没有来自电视的请求（本机 macOS 防火墙�
 - **关于本机** = 电视名称、本机信息、网络信息、软件更新
 
 `223>>GET` 解出只有 **12 个可启动应用**：云视听小电视、天气预报、应用商店、多屏互动、影视仓、用户中心、
-机顶盒设置、`com.tcl.settings`（设置）、`app.orchard.tv`（Aerial）、VidHub、媒体中心、网易云音乐。
+机顶盒设置、`com.tcl.settings`（设置）、`app.orchard.tv`（HLine）、VidHub、媒体中心、网易云音乐。
 
 ⚠ **每次新建 TCP 连接都会让 TCL 侧边设置面板自动关闭**（相当于「手机已连接」提示抢焦点）。
 所以「打开设置 → 按键导航 → 截图确认」必须**在同一个连接里一口气跑完**，否则按键会全部落到桌面上。
@@ -75,8 +75,8 @@ HTTP 服务日志里完全没有来自电视的请求（本机 macOS 防火墙�
 
 ## 仍未解决
 
-无障碍入口被固件删除 ⇒ 无法手动开启「Aerial 桌面守护」；ADB 又是 TLS-only 且无授权通道 ⇒ 死锁。
-现状：Aerial 只能当普通 App 用（点图标进，按 HOME 回 TCL 桌面）。
+无障碍入口被固件删除 ⇒ 无法手动开启「HLine 桌面守护」；ADB 又是 TLS-only 且无授权通道 ⇒ 死锁。
+现状：HLine 只能当普通 App 用（点图标进，按 HOME 回 TCL 桌面）。
 
 已试过且**无效**的手段（避免重复排查）：
 - `adb pair` / `adb connect`（含投屏码）
@@ -90,7 +90,7 @@ HTTP 服务日志里完全没有来自电视的请求（本机 macOS 防火墙�
 
 - 鹤 6 Ultra（Android 14）上几位用 **USB A 对 A 线**把电视的 USB 口接到电脑，先走有线 adb，电视上能弹出授权；授权后无线 adb 也能用（断电后要重新接线）。
 - 有了 adb，部分固件的无障碍仍然打不开（设置写进去不生效），守护起不来，只能当普通 App 用。
-- #588 停用「软件包安装程序」后装上 standard 版并设成默认桌面，主页键能回 Aerial，开机仍先进原桌面。**停用安装程序有变砖风险，装完必须马上启用**，官方流程不推荐。
+- #588 停用「软件包安装程序」后装上 standard 版并设成默认桌面，主页键能回 HLine，开机仍先进原桌面。**停用安装程序有变砖风险，装完必须马上启用**，官方流程不推荐。
 
 ## 待作者确认的三个问题
 
@@ -101,13 +101,13 @@ HTTP 服务日志里完全没有来自电视的请求（本机 macOS 防火墙�
 ## 4K 界面（TCL 75Q10L，#607，作者 @waverjiang 的排查，Android 14）
 
 - `wm size` 是 1920×1080 / 320dpi，`dumpsys display` 的 real 也是 1920×1080，`ro.odm.tcl.panel_resolution` = 3840x2160，`ro.feature.graphics_4kui=true`。
-- TCL 自家桌面 `com.tcl.cyberui` 拿到 3840×2160 的缓冲加 0.5 的图层缩放，HWC 1:1 送显；第三方（Aerial）是 1080p 缓冲被放大，文字发虚。`framework.jar` 里有 `isUhdActivity` / `updateUhdActivityList`、`TCL_4KUI_WINDOW_SCALE` 等，像是系统服务按名单给窗口下发 4K 缓冲。`wm size 3840x2160` 和 `display_size_forced` 都被框架拦掉。
+- TCL 自家桌面 `com.tcl.cyberui` 拿到 3840×2160 的缓冲加 0.5 的图层缩放，HWC 1:1 送显；第三方（HLine）是 1080p 缓冲被放大，文字发虚。`framework.jar` 里有 `isUhdActivity` / `updateUhdActivityList`、`TCL_4KUI_WINDOW_SCALE` 等，像是系统服务按名单给窗口下发 4K 缓冲。`wm size 3840x2160` 和 `display_size_forced` 都被框架拦掉。
 - 显示模式是 1080p，所以 1.51 的 4K 画布（`UhdCanvas`）不会自动打开。之后改成按 `ro.feature.graphics_4kui` 判断（#645），面板尺寸用 `panel_resolution` 算出 2 倍，这台会自动打开；`--ez uhd_canvas false` 可关。HWC 会不会像对 TCL 桌面那样把这一层 1:1 送到面板，待作者实测；名单接口能否给第三方用，待看 framework.jar / services.jar。
 
 ## 4K 界面：Q10L 上第三方桌面只能拿到 1080p（#607）
 
-TCL Q10L（MT9655，1.67-guard，2026-10-28 报告人实测）：Aerial 的 4K 画布（`--ez uhd_canvas true`）图层形状和 TCL 桌面一样（3840×2160 缓冲、0.5 变换），但 HWC 给它 `CLIENT` 合成、`Disp Frame 0 0 1920 1080`，TCL 桌面是 `DEVICE`、`3840 2160` 1:1。`wm size 3840x2160` 运行时被静默忽略；`settings put global display_size_forced 3840x2160` 重启后也不读（已删掉还原）。不改系统的话第三方桌面在这台上只有 1080p，报告人已关回 4K 画布。
+TCL Q10L（MT9655，1.67-guard，2026-10-28 报告人实测）：HLine 的 4K 画布（`--ez uhd_canvas true`）图层形状和 TCL 桌面一样（3840×2160 缓冲、0.5 变换），但 HWC 给它 `CLIENT` 合成、`Disp Frame 0 0 1920 1080`，TCL 桌面是 `DEVICE`、`3840 2160` 1:1。`wm size 3840x2160` 运行时被静默忽略；`settings put global display_size_forced 3840x2160` 重启后也不读（已删掉还原）。不改系统的话第三方桌面在这台上只有 1080p，报告人已关回 4K 画布。
 
 ## 75T7M Pro（MT9655，Android 14）：守护开不起来（#829）
 
-诊断里 `enabled_accessibility_services = null`，`appops` 有 `ACCESS_RESTRICTED_SETTINGS: deny`（APK 是用文件装的）。先 `adb shell appops set app.orchard.tv ACCESS_RESTRICTED_SETTINGS allow` 再打开 Aerial，看守护能不能留住；留不住就和雷鸟 T966D5 一样，是固件定时清掉第三方无障碍（见 [ffalcon-t966d5.md](ffalcon-t966d5.md)）。待报告人确认。
+诊断里 `enabled_accessibility_services = null`，`appops` 有 `ACCESS_RESTRICTED_SETTINGS: deny`（APK 是用文件装的）。先 `adb shell appops set app.orchard.tv ACCESS_RESTRICTED_SETTINGS allow` 再打开 HLine，看守护能不能留住；留不住就和雷鸟 T966D5 一样，是固件定时清掉第三方无障碍（见 [ffalcon-t966d5.md](ffalcon-t966d5.md)）。待报告人确认。

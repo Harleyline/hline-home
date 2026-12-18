@@ -107,7 +107,7 @@
     <string name="wp_auto_note">取所選 App 圖片裡的顏色當背景。</string>
     <string name="wp_screensaver">螢幕保護</string>
     <string name="ss_follow_hint">還沒選過，跟隨桌布：空拍桌布配空拍影片，靜態桌布配照片。選一個就固定下來。</string>
-    <string name="ss_aerial">空拍</string>
+    <string name="ss_films">空拍</string>
     <string name="ss_photos">壁紙</string>
     <string name="ss_clock">時鐘</string>
     <string name="wp_phone_title">掃碼，用手機設定</string>
@@ -302,11 +302,11 @@
     <string name="st_city_no_city">這個省份下沒有城市記錄</string>
     <string name="st_standby">自動睡眠</string>
     <string name="st_standby_hint">遙控器多久沒操作，電視就進入待機。在這行按左右鍵，一分鐘一分鐘地加減，1 到 30 分鐘。</string>
-    <string name="st_aerial_kind">空拍片源</string>
-    <string name="st_aerial_space">宇宙</string>
-    <string name="st_aerial_cities">城市</string>
-    <string name="st_aerial_landscapes">風景</string>
-    <string name="st_aerial_underwater">水下</string>
+    <string name="st_films_kind">空拍片源</string>
+    <string name="st_films_space">宇宙</string>
+    <string name="st_films_cities">城市</string>
+    <string name="st_films_landscapes">風景</string>
+    <string name="st_films_underwater">水下</string>
     <string name="wp_name_dunes_gilded">沙丘 · 流金</string>
     <string name="wp_name_dunes_edge">沙丘 · 一線</string>
     <string name="wp_name_waves_tide">浪 · 潮痕</string>
@@ -325,9 +325,9 @@
     <string name="st_weather_off_hint">關閉後頂端只剩時鐘。</string>
     <string name="st_clock_place">時鐘位置</string>
     <string name="st_stats">匿名統計</string>
-    <string name="st_stats_hint">只傳送這台電視的品牌、型號、Android 版本和 HLine TV 版本，不含帳號、照片與應用程式清單。</string>
+    <string name="st_stats_hint">只傳送這台電視的品牌、型號、Android 版本和 HLine Home 版本，不含帳號、照片與應用程式清單。</string>
     <string name="st_stats_title">協助統計安裝量？</string>
-    <string name="st_stats_body">只上傳這台電視的品牌、型號、Android 版本和 HLine TV 版本，不含帳號、照片、應用程式清單，也不含任何能辨識你的資訊。隨時可以在這裡關閉。</string>
+    <string name="st_stats_body">只上傳這台電視的品牌、型號、Android 版本和 HLine Home 版本，不含帳號、照片、應用程式清單，也不含任何能辨識你的資訊。隨時可以在這裡關閉。</string>
     <string name="st_stats_allow">允許</string>
     <string name="st_stats_deny">暫時不要</string>
     <string name="st_feedback">意見回饋記錄</string>
@@ -340,7 +340,7 @@
     <string name="st_feedback_sent_hint">記錄已送達開發者，謝謝。</string>
     <string name="st_feedback_retry">重試</string>
     <string name="st_feedback_failed_hint">沒有上傳成功，請確認網路後再試一次。</string>
-    <string name="st_version_footer">HLine TV %1$s（%2$d）</string>
+    <string name="st_version_footer">HLine Home %1$s（%2$d）</string>
     <string name="st_check_update">檢查更新</string>
     <string name="st_update_version">版本</string>
     <string name="st_update_hint">看看有沒有新版本。有的話會開啟更新頁，在那裡下載安裝。</string>
@@ -351,5 +351,19 @@
     <string name="st_cities_auto_busy">定位中…</string>
     <string name="st_cities_auto_done">已定位</string>
     <string name="st_cities_auto_failed">沒能取得位置，請用手機掃碼設定城市。</string>
+
+    <!-- 1.65: Home status bar, calendar and weather semantics -->
+    <string name="weather_updated_at"> · 更新於 %1$s</string>
+
+    <!-- 1.65: clock and temperature settings -->
+    <string name="st_clock_hours">時間格式</string>
+    <string name="st_clock_hours_hint">預設跟隨系統區域，也可在此固定 12 或 24 小時制。</string>
+    <string name="st_clock_hours_auto">跟隨系統</string>
+    <string name="st_clock_hours_12">12 小時制</string>
+    <string name="st_clock_hours_24">24 小時制</string>
+    <string name="st_temp_unit">溫度單位</string>
+    <string name="st_temp_unit_hint">預設攝氏；華氏只換算同一讀數。</string>
+    <string name="st_temp_c">°C</string>
+    <string name="st_temp_f">°F</string>
 </resources>
 

@@ -57,7 +57,7 @@ object Cities {
 
     /**
      * The listed place nearest to a point, if one is within [km]: how a fix from the TV's own
-     * location is named (2.07). Aerial's list is China's, so a fix abroad finds nothing here and
+     * location is named (2.07). HLine's list is China's, so a fix abroad finds nothing here and
      * the geocoder is asked instead.
      */
     fun nearest(context: Context, lat: Double, lon: Double, km: Double = 60.0): City? {

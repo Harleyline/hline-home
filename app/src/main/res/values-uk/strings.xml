@@ -100,7 +100,7 @@
     <string name="wp_auto_note">Світло береться з обкладинки вибраного застосунку.</string>
     <string name="wp_screensaver">Заставка</string>
     <string name="ss_follow_hint">Ще не вибрано, тож відповідає шпалерам: аерозйомка зі шпалерами аерозйомки, фото з картинкою, починаючи з неї. Виберіть, щоб закріпити.</string>
-    <string name="ss_aerial">Аерозйомка</string>
+    <string name="ss_films">Аерозйомка</string>
     <string name="ss_photos">Шпалери</string>
     <string name="ss_clock">Годинник</string>
     <string name="wp_phone_title">Відскануйте та налаштуйте з телефона</string>
@@ -295,11 +295,11 @@
     <string name="st_standby">Сон через</string>
     <string name="st_standby_hint">Скільки головний екран чекає без пульта, перш ніж телевізор засне. Вліво і вправо на цьому рядку прибирають або додають хвилину: від 1 до 30. Яскравість при цьому не змінюється.</string>
     <string name="st_city_no_city">Для цієї провінції міст немає</string>
-    <string name="st_aerial_kind">Тип авіазйомки</string>
-    <string name="st_aerial_space">Космос</string>
-    <string name="st_aerial_cities">Міста</string>
-    <string name="st_aerial_landscapes">Пейзажі</string>
-    <string name="st_aerial_underwater">Під водою</string>
+    <string name="st_films_kind">Тип авіазйомки</string>
+    <string name="st_films_space">Космос</string>
+    <string name="st_films_cities">Міста</string>
+    <string name="st_films_landscapes">Пейзажі</string>
+    <string name="st_films_underwater">Під водою</string>
     <string name="wp_name_dunes_gilded">Дюни · Золото</string>
     <string name="wp_name_dunes_edge">Дюни · Одна лінія</string>
     <string name="wp_name_waves_tide">Хвилі · Сліди припливу</string>
@@ -318,9 +318,9 @@
     <string name="st_weather_off_hint">Якщо вимкнути, вгорі залишиться лише годинник.</string>
     <string name="st_clock_place">Бік годинника</string>
     <string name="st_stats">Анонімна статистика</string>
-    <string name="st_stats_hint">Лише бренд, модель, версія Android і версія HLine TV цього телевізора. Без акаунта, фото та списку застосунків.</string>
+    <string name="st_stats_hint">Лише бренд, модель, версія Android і версія HLine Home цього телевізора. Без акаунта, фото та списку застосунків.</string>
     <string name="st_stats_title">Допомогти порахувати встановлення?</string>
-    <string name="st_stats_body">Надсилатимуться лише бренд, модель, версія Android і версія HLine TV цього телевізора. Без акаунта, фото, застосунків і будь-чого, що вказує на вас. Тут це можна вимкнути будь-коли.</string>
+    <string name="st_stats_body">Надсилатимуться лише бренд, модель, версія Android і версія HLine Home цього телевізора. Без акаунта, фото, застосунків і будь-чого, що вказує на вас. Тут це можна вимкнути будь-коли.</string>
     <string name="st_stats_allow">Дозволити</string>
     <string name="st_stats_deny">Не зараз</string>
     <string name="st_feedback">Журнал для звіту</string>
@@ -333,7 +333,7 @@
     <string name="st_feedback_sent_hint">Журнал дійшов до розробника. Дякуємо.</string>
     <string name="st_feedback_retry">Повторити</string>
     <string name="st_feedback_failed_hint">Не вдалося надіслати. Перевірте мережу та спробуйте ще раз.</string>
-    <string name="st_version_footer">HLine TV %1$s (%2$d)</string>
+    <string name="st_version_footer">HLine Home %1$s (%2$d)</string>
     <string name="st_check_update">Перевірити оновлення</string>
     <string name="st_update_version">Версія</string>
     <string name="st_update_hint">Шукає новішу версію. Сторінка оновлення відкриється з результатом і встановить її, якщо вона є.</string>
@@ -344,5 +344,16 @@
     <string name="st_cities_auto_busy">Визначення…</string>
     <string name="st_cities_auto_done">Місцезнаходження знайдено</string>
     <string name="st_cities_auto_failed">Не вдалося визначити місце — відскануйте код, щоб указати місто.</string>
+
+    <!-- 1.65: clock and temperature settings -->
+    <string name="st_clock_hours">Формат часу</string>
+    <string name="st_clock_hours_hint">Залежить від регіону телевізора; тут можна закріпити 12- або 24-годинний формат.</string>
+    <string name="st_clock_hours_auto">Авто</string>
+    <string name="st_clock_hours_12">12 годин</string>
+    <string name="st_clock_hours_24">24 години</string>
+    <string name="st_temp_unit">Одиниці температури</string>
+    <string name="st_temp_unit_hint">За замовчуванням Цельсій; Фаренгейт перераховує те саме значення.</string>
+    <string name="st_temp_c">°C</string>
+    <string name="st_temp_f">°F</string>
 </resources>
 

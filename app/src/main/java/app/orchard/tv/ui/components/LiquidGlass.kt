@@ -75,7 +75,7 @@ fun Modifier.liquidGlass(corner: Dp, bottomCorners: Boolean = true, deeper: Bool
     // in the dunes' beige. The frost swap below fades a new picture in, so following costs no cut.
     // The film's own frame while one plays (Wallpapers.filmFrost), else the picture's frosted copy.
     // No guard on the backdrop either: while a film plays there is none, and the glass fell to the
-    // plain Follow-App slab for every aerial — the panels read as flat paint, not glass (1.96).
+    // plain Follow-App slab for every film — the panels read as flat paint, not glass (1.96).
     val latest = Wallpapers.filmFrost ?: Wallpapers.frosted
     val (frost, under, swap) = rememberFrostSwap(latest)
     var at by remember { mutableStateOf(Offset.Zero) }

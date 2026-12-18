@@ -29,21 +29,27 @@ import androidx.compose.ui.unit.LayoutDirection
 import kotlin.math.roundToInt
 
 /**
- * Aerial's glyphs: filled Material Symbols Rounded (GlyphPaths), whose soft, even weight sits
+ * HLine's glyphs: filled Material Symbols Rounded (GlyphPaths), whose soft, even weight sits
  * closest to SF Symbols among icons an Android app may ship (SF Symbols are licensed for Apple
  * platforms only). Vector paths, rasterized at each UI size, in a square box.
  */
 enum class Glyph { Folder, Pencil, Wifi, Ethernet, Offline, Gear, Input, Speaker, SpeakerMuted, Switches, EyeSlash, Move, Info, Trash, ChevronRight, ChevronLeft, Check, Hdmi, Antenna, Av, Sun, Photo, Play, Bag, CloudSun, Calendar, Cast, Shield, Globe, Moon, Cloud, CloudRain, CloudSnow, CloudFog, CloudBolt, Download, Power, Usb, Home, Kids, Place, Thermometer, RainDrop, Air, Palette, Minus, Plus }
 
+/** [shadow] adds the top line's restrained drop shadow; off everywhere else. */
 @Composable
-fun GlyphIcon(glyph: Glyph, color: Color, size: Dp, modifier: Modifier = Modifier, level: Float = 1f) {
+fun GlyphIcon(glyph: Glyph, color: Color, size: Dp, modifier: Modifier = Modifier, level: Float = 1f, shadow: Boolean = false) {
     val data = glyphPath(glyph, level)
     Box(modifier.size(size).drawWithCache {
         val w = this.size.width.roundToInt().coerceAtLeast(1)
         val h = this.size.height.roundToInt().coerceAtLeast(1)
         val key = Triple(data, w, h)
         val image = glyphImages.get(key) ?: glyphImage(data, w, h).also { glyphImages.put(key, it) }
-        onDrawBehind { drawImage(image, colorFilter = ColorFilter.tint(color)) }
+        onDrawBehind {
+            if (shadow) translate(0f, 1.5f) {
+                drawImage(image, alpha = 0.32f, colorFilter = ColorFilter.tint(Color.Black))
+            }
+            drawImage(image, colorFilter = ColorFilter.tint(color))
+        }
     })
 }
 

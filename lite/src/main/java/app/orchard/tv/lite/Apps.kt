@@ -47,7 +47,7 @@ class AppEntry(
 
 /**
  * Every launchable app, one tile per package, on the full app's rules (apps/Apps.kt): TV entries
- * first, then phone ones and the firmware's hidden ones; the TV's own launcher as 原桌面; Aerial's
+ * first, then phone ones and the firmware's hidden ones; the TV's own launcher as 原桌面; HLine's
  * own tiles for firmware apps; the icon library's picture before the app's banner or icon.
  * Tiles are made once per app version and kept as PNGs in cache/tiles.
  */
@@ -59,7 +59,7 @@ fun folderEntry(folder: Folder, tile: Bitmap): AppEntry =
     AppEntry(folder.key, folder.name, ComponentName("folder", folder.id), leanback = false, removable = false, tile = tile, folder = folder)
 
 object AppCatalog {
-    private const val TAG = "AerialLite"
+    private const val TAG = "HLineLite"
     /** Xiaomi's app store declares only this category, not CATEGORY_LAUNCHER (MiTV-MFTR0). */
     private const val CATEGORY_APPSTORE_LAUNCHER = "android.intent.category.APPSTORE_LAUNCHER"
 
@@ -69,7 +69,7 @@ object AppCatalog {
         ComponentName("com.xiaomi.smarthome.tv", "com.xiaomi.smarthome.tv.ui.MainActivity"),
     )
 
-    /** Firmware apps drawn as Aerial's own tiles, by package, as in the full app. */
+    /** Firmware apps drawn as HLine's own tiles, by package, as in the full app. */
     private val SYSTEM_TILES = mapOf(
         "com.xiaomi.mitv.settings" to SystemTile.Settings,
         "com.mitv.gallery" to SystemTile.Photos,
@@ -193,7 +193,7 @@ object AppCatalog {
         val component = ComponentName(pkg, info.name)
         val fw = faceW
         val fh = faceH
-        val key = "v3|$stamp|$fw|$fh"
+        val key = "v2|$stamp|$fw|$fh"
         val file = File(dir, "$pkg.png")
         val cached = index.getString(pkg, null)
         if (cached != null && cached.startsWith("$key|") && file.exists()) {
@@ -213,8 +213,8 @@ object AppCatalog {
         val banner = banner(pm, info, leanback)
         val own = if (stockHome) SystemTile.Home
             else if (system) SYSTEM_TILES[pkg] ?: byCategory[pkg]?.takeIf { banner == null } else null
-        // Aerial's own tiles for firmware apps keep their look; any other app's ready-made picture
-        // comes before what Aerial would draw from its banner or icon.
+        // HLine's own tiles for firmware apps keep their look; any other app's ready-made picture
+        // comes before what HLine would draw from its banner or icon.
         val custom = CustomIcons.load(pkg)
         val library = if (custom == null && (own == null || IconLibrary.pick(pkg) == IconLibrary.Pick.Library)) IconLibrary.load(pkg) else null
         val recipe = TileRecipes.of(pkg)
@@ -256,28 +256,10 @@ object AppCatalog {
     }
 
     /** The app's TV banner (Android 5.0+); a "banner" that is not wide is its icon declared again. */
-    private fun isWideArtwork(d: Drawable): Boolean {
-        val w = d.intrinsicWidth
-        val h = d.intrinsicHeight
-        return w > 0 && h > 0 && w * 100 >= h * 125
-    }
-
     private fun banner(pm: PackageManager, info: ActivityInfo, leanback: Boolean): Drawable? {
-        if (Build.VERSION.SDK_INT >= 21) {
-            val activityBanner = densest(pm, info, info.bannerResource) ?: runCatching { info.loadBanner(pm) }.getOrNull()
-            if (activityBanner != null && isWideArtwork(activityBanner)) return activityBanner
-            val appBanner = densest(pm, info, info.applicationInfo.banner)
-                ?: runCatching { info.applicationInfo.loadBanner(pm) }.getOrNull()
-            if (appBanner != null && isWideArtwork(appBanner)) return appBanner
-        }
-        val logo = densest(pm, info, info.logoResource)
-            ?: runCatching { info.loadLogo(pm) }.getOrNull()
-            ?: densest(pm, info, info.applicationInfo.logo)
-            ?: runCatching { info.applicationInfo.loadLogo(pm) }.getOrNull()
-        if (logo != null && isWideArtwork(logo)) return logo
-        val icon = densest(pm, info, info.iconResource) ?: runCatching { info.loadIcon(pm) }.getOrNull()
-        if (icon != null && isWideArtwork(icon)) return icon
-        return null
+        if (!leanback || Build.VERSION.SDK_INT < 21) return null
+        val d = densest(pm, info, info.bannerResource) ?: runCatching { info.loadBanner(pm) }.getOrNull()
+        return d?.takeIf { it.intrinsicWidth >= it.intrinsicHeight * 4 / 3 }
     }
 
     /**

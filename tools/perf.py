@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Frame times of Aerial on a TV, per operation: presses remote keys over ADB, then reads
+"""Frame times of HLine on a TV, per operation: presses remote keys over ADB, then reads
 `dumpsys gfxinfo app.orchard.tv framestats`.
 
   python3 tools/perf.py <adb serial> [scenario ...]        e.g. 192.168.1.73:5555 row cc
@@ -11,7 +11,7 @@ done), ui (vsync to the main thread handing over), rt (render thread) and gpu (G
 Android 9+). A frame budget at 60 Hz is 16.7 ms; on a weak TV GPU the gpu column decides.
 
 Before measuring: a release build, compiled (`cmd package compile -m speed -f app.orchard.tv`
-after Aerial has started once), and Home in front. `wallpaper` reaches Personalize as Control
+after HLine has started once), and Home in front. `wallpaper` reaches Personalize as Control
 Center lays out on Xiaomi MiTV-MFTR0 (three rows down from Inputs: volume, brightness,
 Personalize); check with a screenshot on other TVs. It only moves focus over the wallpaper cards,
 never presses OK on them. Each `input keyevent` starts a Java process on the TV, which a 2-core

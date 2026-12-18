@@ -28,7 +28,7 @@ def banner(scale):
     font = ImageFont.truetype(FONT, 50 * scale)
     font.set_variation_by_axes([32, 650])  # optical size (display), weight
     draw = ImageDraw.Draw(img)
-    text = "Aerial"
+    text = "HLine"
     left, top, right, bottom = draw.textbbox((0, 0), text, font=font)
     x = 132 * scale
     y = (h - (bottom - top)) / 2 - top + 2 * scale

@@ -12,7 +12,7 @@ import app.orchard.tv.dream.HLineDream
  * the maker's own app where it runs outside it (Xiaomi HyperOS).
  */
 object SystemScreensaver {
-    private const val TAG = "AerialScreensaver"
+    private const val TAG = "HLineScreensaver"
     private const val COMPONENTS = "screensaver_components"
     private const val DEFAULT_COMPONENT = "screensaver_default_component"
 
@@ -28,8 +28,8 @@ object SystemScreensaver {
     private fun component(context: Context): String =
         runCatching { Settings.Secure.getString(context.contentResolver, COMPONENTS) }.getOrNull().orEmpty()
 
-    /** Aerial's own dream is the TV's screensaver (tools/install.sh sets it where dreams are on). */
-    fun isAerials(context: Context): Boolean =
+    /** HLine's own dream is the TV's screensaver (tools/install.sh sets it where dreams are on). */
+    fun isHLineFilms(context: Context): Boolean =
         dreamsOn(context) && component(context).split(',').firstOrNull() == ComponentName(context, HLineDream::class.java).flattenToString()
 
     /** The dream the firmware came with, or null where it has none on record. */

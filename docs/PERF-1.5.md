@@ -105,7 +105,7 @@ variationSettings=…)`，现在是一个 `Font(res, W400)`。顺带少了 8 个
 ## 四、验证
 
 - `:app:assembleStandardRelease`、`:app:assembleGuardRelease` 均通过；产物 11 357 429 / 11 356 422 字节。
-- **102 个单元测试全部通过**（顺手修了 `AerialCaptionTest`：航拍地名改成中文/拉丁两套字幕后
+- **102 个单元测试全部通过**（顺手修了 `HLineCaptionTest`：航拍地名改成中文/拉丁两套字幕后
   这个测试没跟着改，main 上本来就编译不过）。
 - `lintVitalStandardRelease` 通过；字体样张用 FreeType 渲染核对过。
 - **没做的**：真机。小米 MFTR0、TCL MT5879 都不在这台机器上，所以字体观感、120 Hz、索尼的安装

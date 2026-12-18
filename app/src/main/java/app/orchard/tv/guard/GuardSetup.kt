@@ -27,7 +27,7 @@ import app.orchard.tv.system.SystemScreensaver
  * Android removes an app's accessibility services from the enabled list whenever the app is
  * force-stopped, and Xiaomi's firmware force-stops every third-party app when the TV goes to
  * standby. With WRITE_SECURE_SETTINGS (a development permission tools/install.sh grants over ADB;
- * it cannot be granted any other way) Aerial can put the service back each time it starts.
+ * it cannot be granted any other way) HLine can put the service back each time it starts.
  */
 object GuardSetup {
     private const val TAG = "HLineGuard"
@@ -67,7 +67,7 @@ object GuardSetup {
      * Opt-in, over ADB (ConfigReceiver): Home Guard takes itself out of the accessibility list when
      * the screen goes off and is put back when it lights. A TCL tc8000_ay30a2 (Android 11) never
      * woke from standby while the guard was enabled, with or without its key filter, the app freezer
-     * or anything else of Aerial's running; with the guard disabled it woke every time (issue #371;
+     * or anything else of HLine's running; with the guard disabled it woke every time (issue #371;
      * the same on tcl_mt5879_cn firmware V745 but not V472, #132).
      */
     fun offInStandby(context: Context): Boolean = isUserUnlocked(context) &&
@@ -127,7 +127,7 @@ object GuardSetup {
     }
 
     /**
-     * Kept on disk while Aerial's home screen is in front, so a new process can tell how the last
+     * Kept on disk while HLine's home screen is in front, so a new process can tell how the last
      * one ended: still set means it died in front (a crash, an update, the firmware killing it),
      * and whatever the viewer sees now was uncovered rather than chosen.
      */
@@ -139,7 +139,7 @@ object GuardSetup {
     /**
      * [wasHomeInFront], when it was written in this boot; null when it was not (a power-on, or a
      * clock set since then). Tells a guard bound at boot from one bound after the firmware killed
-     * Aerial while the viewer was in an app.
+     * HLine while the viewer was in an app.
      */
     fun homeInFrontThisBoot(context: Context): Boolean? {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -154,10 +154,10 @@ object GuardSetup {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_HOME_IN_FRONT, false)
 
     /**
-     * Control Center opened the system installer on a new Aerial (update/Updates.kt). When the
-     * installer is done, Aerial has been replaced and its task is gone, so whatever was under it
+     * Control Center opened the system installer on a new HLine (update/Updates.kt). When the
+     * installer is done, HLine has been replaced and its task is gone, so whatever was under it
      * shows; on Xiaomi MiTV-MFTR0 that was a PatchWall details page, not its home activity. The
-     * guard of the new Aerial brings Home back then ([installerJustClosed]). Written at once: the
+     * guard of the new HLine brings Home back then ([installerJustClosed]). Written at once: the
      * install kills this process.
      */
     fun noteInstallerOpened(context: Context) {
@@ -175,22 +175,22 @@ object GuardSetup {
 
     /**
      * Some firmwares (Xiaomi) switch ADB debugging off on their own, usually around standby.
-     * When the owner opts in (tools/install.sh does, with KEEP_ADB=1), Aerial switches it back on.
+     * When the owner opts in (tools/install.sh does, with KEEP_ADB=1), HLine switches it back on.
      */
     /**
-     * Notes that the notification listener brought Aerial back after it was stopped. LeTV's eUI
-     * (X43, issue #63) stops Aerial every few seconds to minutes; each time Aerial came back, saw
+     * Notes that the notification listener brought HLine back after it was stopped. LeTV's eUI
+     * (X43, issue #63) stops HLine every few seconds to minutes; each time HLine came back, saw
      * nothing in front it knew, took Home, and pulled the viewer out of the app they were in.
      */
     fun noteRevival(context: Context) {
-        // Brought back with the screen off: a standby kill (Xiaomi), not eUI stopping Aerial in use.
+        // Brought back with the screen off: a standby kill (Xiaomi), not eUI stopping HLine in use.
         // Counting those, a few standbys in a row made the guard leave PatchWall in front at wake.
         // Not getSystemService(Class): that is Android 6.0, and LeTV and old VIDAA TVs revive on 5.x.
         if (context.getSystemService<PowerManager>()?.isInteractive == false) return
         // One stop, one count: the sync framework and the notification listener both bring the
         // same process back, a second apart. Nor is starting at power-on a stop. On Xiaomi
         // MiTV-ASTP0 (Android 9) the boot and the first wake counted three, and PatchWall stayed
-        // in front after that wake (issue #470). Nor is an update installed over Aerial.
+        // in front after that wake (issue #470). Nor is an update installed over HLine.
         if (revivalNoted || SystemClock.elapsedRealtime() < BOOT_START_MS) return
         revivalNoted = true
         val updatedAt = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime }.getOrDefault(0L)
@@ -206,7 +206,7 @@ object GuardSetup {
     private var revivalNoted = false
     private const val BOOT_START_MS = 2 * 60 * 1000L
 
-    /** Whether the firmware has stopped Aerial three times or more in the last ten minutes. */
+    /** Whether the firmware has stopped HLine three times or more in the last ten minutes. */
     fun revivedOften(context: Context): Boolean = recentRevivals(context, System.currentTimeMillis()).size >= 3
 
     /**
@@ -254,7 +254,7 @@ object GuardSetup {
     /**
      * adb_enabled=1 does not mean adbd listens: after a reboot the MiTV4-ANSM0 firmware
      * (Android 6) left adbd out of TCP mode, and only a 0→1 transition of the setting brought
-     * it back (issue #454) — Aerial writing 1 over an unchanged 1 restarts nothing. Probe the
+     * it back (issue #454) — HLine writing 1 over an unchanged 1 restarts nothing. Probe the
      * port, and when it is closed walk the setting through 0 and back. Only in the first
      * minutes after a boot, and once: that is when the setting can lie; a TV used over USB
      * debugging also has the port closed, by choice. Up to Android 10: from 11 network ADB is
@@ -297,10 +297,10 @@ object GuardSetup {
     /**
      * Android 5.x: the guard is enabled in settings, yet the accessibility manager lists no such
      * service, shows "no services installed" and writes accessibility_enabled back to 0. Hisense
-     * VIDAA MSD6A828 (5.1.1) did so after every boot until Aerial was installed again, which makes
+     * VIDAA MSD6A828 (5.1.1) did so after every boot until HLine was installed again, which makes
      * it read the installed services again (issue #578); Skyworth 8S70 (5.0.1) went without the
-     * guard until Aerial was revived minutes later (#579). A package change makes it read them as
-     * an install does, so Aerial changes one of its own components' state there and back.
+     * guard until HLine was revived minutes later (#579). A package change makes it read them as
+     * an install does, so HLine changes one of its own components' state there and back.
      */
     fun rescanIfMissing(context: Context) {
         if (Build.VERSION.SDK_INT > Build.VERSION_CODES.LOLLIPOP_MR1) return
@@ -325,8 +325,8 @@ object GuardSetup {
     }
 
     /**
-     * Enabled but not running: seen on TCL after Aerial is updated, where Android keeps the
-     * setting but never binds the new version. Writing the list without Aerial and then with it
+     * Enabled but not running: seen on TCL after HLine is updated, where Android keeps the
+     * setting but never binds the new version. Writing the list without HLine and then with it
      * makes Android bind it again.
      */
     fun rebindIfStalled(context: Context) {
@@ -342,7 +342,7 @@ object GuardSetup {
         if (others.size == entries.size) return // not enabled at all; ensureEnabled handles that
         runCatching {
             // A guard that had to be bound again counts as revived: whatever is in front came up
-            // while it was not watching (MiTV-MFTR0, Android 11: woken from standby after Aerial's
+            // while it was not watching (MiTV-MFTR0, Android 11: woken from standby after HLine's
             // screensaver, PatchWall stayed in front once the guard was back, issue #47).
             lastRevivedAt = SystemClock.elapsedRealtime()
             Settings.Secure.putString(resolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, others.joinToString(":"))
@@ -362,7 +362,7 @@ object GuardSetup {
     /**
      * Switches accessibility off and, a moment later, on again, so Android binds every service anew.
      * Past Android 6 accessibility_enabled no longer unbinds anything: on Xiaomi Box 5 Max
-     * (MiTV-AZFU0, Android 14) the guard stayed deaf after it (issue #651). There Aerial is taken
+     * (MiTV-AZFU0, Android 14) the guard stayed deaf after it (issue #651). There HLine is taken
      * out of the list and put back, as rebindIfStalled does.
      */
     fun restartAccessibility(context: Context) {
@@ -392,9 +392,9 @@ object GuardSetup {
     }
 
     /**
-     * Whether Aerial owns the TV's system screensaver (tools/install.sh sets it when it writes
+     * Whether HLine owns the TV's system screensaver (tools/install.sh sets it when it writes
      * screensaver_components; tools/restore.sh clears it). TCL MT5879 writes its own screensaver
-     * back on every boot, so Aerial puts itself back each time it starts.
+     * back on every boot, so HLine puts itself back each time it starts.
      */
     fun setOwnScreensaver(context: Context, own: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_OWN_SCREENSAVER, own).apply()
@@ -416,15 +416,15 @@ object GuardSetup {
         if (systemChosen(context)) return
         runCatching {
             Settings.Secure.putString(resolver, key, mine)
-            Log.i(TAG, "the system screensaver was $current; put Aerial's back")
+            Log.i(TAG, "the system screensaver was $current; put HLine's back")
         }.onFailure { Log.w(TAG, "could not set the system screensaver", it) }
     }
 
     /**
-     * "Never" for the screensaver switches the system's off too while it is Aerial's, since that is
+     * "Never" for the screensaver switches the system's off too while it is HLine's, since that is
      * what starts over other apps: on a Haier TV (Android 9) it came up over a phone casting to the
      * TV, and no delay in Personalize could stop it (issue #333). Switched back on when a delay is
-     * chosen again, and only if Aerial was the one that switched it off.
+     * chosen again, and only if HLine was the one that switched it off.
      */
     fun setSystemScreensaverOff(context: Context, off: Boolean) {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_SECURE_SETTINGS) != PackageManager.PERMISSION_GRANTED) return
@@ -451,7 +451,7 @@ object GuardSetup {
 
     /**
      * The screensaver chosen in Personalize changed. "System" gives the TV's dream back to the one
-     * the firmware came with, where Aerial had taken it (TCL); any other choice takes it again.
+     * the firmware came with, where HLine had taken it (TCL); any other choice takes it again.
      */
     fun screensaverModeChanged(context: Context) {
         if (!isUserUnlocked(context)) return
@@ -469,8 +469,8 @@ object GuardSetup {
     }
 
     /**
-     * The firmware wrote its own dream back while Aerial's was chosen: TCL MT5879 put back its
-     * art screensaver at boot once, after Aerial had looked (watched by Home Guard).
+     * The firmware wrote its own dream back while HLine's was chosen: TCL MT5879 put back its
+     * art screensaver at boot once, after HLine had looked (watched by Home Guard).
      */
     fun screensaverSettingChanged(context: Context) = keepScreensaver(context)
 

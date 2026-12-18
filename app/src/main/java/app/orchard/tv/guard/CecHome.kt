@@ -32,7 +32,7 @@ internal object CecHome {
     /** The setting that names the input in front, while the feature is configured; else null. */
     fun inputSettingKey(context: Context): String? {
         // Home Guard binds before credential storage opens, even when CEC Home is disabled.
-        // Reading it here crashed Aerial at boot on Hisense H55E9A (Android 8).
+        // Reading it here crashed HLine at boot on Hisense H55E9A (Android 8).
         if (!GuardSetup.isUserUnlocked(context)) return null
         val config = prefs(context)
         if (config.getString("cec_home_input", null) == null) return null

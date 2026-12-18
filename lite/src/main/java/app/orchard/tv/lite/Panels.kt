@@ -108,7 +108,7 @@ enum class CcPage { Main, Boot }
 /**
  * Control Center, as the full app's ControlCenter main page: the time and date with the network,
  * three round buttons (inputs, network, settings), volume and brightness, Personalize, what the TV
- * starts on, and whether Aerial is the TV's Home. Home stays sharp behind it under a dark veil.
+ * starts on, and whether HLine is the TV's Home. Home stays sharp behind it under a dark veil.
  * The network and settings sit behind the parental PIN ([locked]).
  */
 class ControlCenter(
@@ -223,7 +223,7 @@ class ControlCenter(
         status.addView(Dot(context, if (home) Ui.GREEN else 0xFFFF9F0A.toInt()), LinearLayout.LayoutParams(Ui.pxi(7f), Ui.pxi(7f)))
         status.addView(context.label(context.getString(if (home) R.string.cc_home_default else R.string.cc_home_not_default), 11f, 500, Ui.SECONDARY),
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = Ui.pxi(8f) })
-        status.addView(context.label("Aerial Lite " + version(context), 11f, 500, Ui.TERTIARY))
+        status.addView(context.label("HLine Lite " + version(context), 11f, 500, Ui.TERTIARY))
         col.add(status, top = 8f)
     }
 
@@ -481,7 +481,7 @@ class Personalize(
                 listOf(FocusStyle.HighContrast to R.string.st_focus_high, FocusStyle.Standard to R.string.st_focus_standard),
                 LiteSettings.focusStyle) { LiteSettings.chooseFocusStyle(it); onLayout() }
             choices(R.string.st_sounds, string(if (LiteSettings.uiSounds == UiSounds.Tv) R.string.st_sounds_tv_hint else R.string.st_sounds_hint),
-                listOf(UiSounds.Tv to R.string.st_sounds_tv, UiSounds.Aerial to R.string.st_sounds_aerial, UiSounds.Off to R.string.st_off),
+                listOf(UiSounds.Tv to R.string.st_sounds_tv, UiSounds.HLine to R.string.st_sounds_hline, UiSounds.Off to R.string.st_off),
                 LiteSettings.uiSounds) { LiteSettings.chooseUiSounds(it); Sounds.prepare() }
             choices(R.string.st_effects,
                 string(if (LiteSettings.effects == Effects.Auto && !(context as android.app.Activity).window.decorView.isHardwareAccelerated) R.string.st_effects_auto_lite_hint else R.string.st_effects_hint),
@@ -493,7 +493,7 @@ class Personalize(
         val mode = Wallpapers.screensaver
         group {
             val kinds = listOf(
-                ScreensaverMode.Aerial to R.string.ss_aerial,
+                ScreensaverMode.Films to R.string.ss_films,
                 ScreensaverMode.Photos to R.string.ss_photos,
                 ScreensaverMode.Clock to R.string.ss_clock,
                 ScreensaverMode.Videos to R.string.ss_videos,
@@ -506,7 +506,7 @@ class Personalize(
                 else -> null
             }, kinds + start)
             // The clock screensaver is its clock, and the others show none.
-            if (mode == ScreensaverMode.Aerial || mode == ScreensaverMode.Photos) choices(R.string.ss_show_time, string(R.string.ss_show_time_hint),
+            if (mode == ScreensaverMode.Films || mode == ScreensaverMode.Photos) choices(R.string.ss_show_time, string(R.string.ss_show_time_hint),
                 listOf(true to R.string.st_on, false to R.string.st_off), LiteSettings.screensaverClock) { LiteSettings.chooseScreensaverClock(it) }
             choices(R.string.ss_delay, null, LiteSettings.screensaverChoices.map { it to if (it == LiteSettings.NEVER) string(R.string.ss_never) else context.getString(R.string.ss_minutes, it) },
                 LiteSettings.screensaverMinutes) { LiteSettings.chooseScreensaverMinutes(it) }

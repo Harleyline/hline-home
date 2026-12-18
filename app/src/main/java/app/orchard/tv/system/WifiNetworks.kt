@@ -18,7 +18,7 @@ import androidx.core.content.getSystemService
  * @param saved one the TV already knows, so its password was given before.
  * @param current the one the TV is on.
  * @param id its network id in the TV's saved list, -1 when it is not saved.
- * @param closed one Aerial cannot join with a password alone: WPA-Enterprise, or WPA3 on a
+ * @param closed one HLine cannot join with a password alone: WPA-Enterprise, or WPA3 on a
  *   TV too old for it (Android 9). They are still listed; the TV's own page joins them.
  */
 data class WifiNetwork(
@@ -36,7 +36,7 @@ data class WifiNetwork(
  *
  * A launcher is not the system, and since Android 10 the system is the only one allowed to add a
  * network: [WifiManager.addNetwork] answers -1 to any app built for 10 or later (the documentation
- * says so plainly). So Aerial's own list is what it is on every TV — it shows what the Wi-Fi sees,
+ * says so plainly). So HLine's own list is what it is on every TV — it shows what the Wi-Fi sees,
  * and where the platform lets a third party in (Android 9 and older, which is what most of these
  * TVs run), it joins from here; elsewhere a network one taps opens the TV's own page, which is
  * where that network was always joined anyway.

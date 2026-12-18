@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HLine TV</string>
-    <string name="guard_name">HLine TV · ตัวป้องกันหน้าจอหลัก</string>
+    <string name="app_name">HLine Home</string>
+    <string name="guard_name">HLine Home · ตัวป้องกันหน้าจอหลัก</string>
     <string name="guard_description">ทำให้หน้าจอหลักอยู่ข้างหน้าบนทีวีที่ไม่ยอมให้เปลี่ยนหน้าจอหลักเริ่มต้น ไม่ได้อ่านอะไรจากหน้าจอเลย</string>
 
     <string name="greeting_morning">อรุณสวัสดิ์</string>
@@ -107,7 +107,7 @@
     <string name="wp_auto_note">ใช้สีเด่นของแอปที่เลือกอยู่</string>
     <string name="wp_screensaver">สกรีนเซฟเวอร์</string>
     <string name="ss_follow_hint">ยังไม่ได้เลือก จะตามวอลเปเปอร์ วอลเปเปอร์ภาพทางอากาศใช้ภาพเคลื่อนไหว ส่วนวอลเปเปอร์นิ่งใช้รูปนั้น เลือกแล้วจะคงที่</string>
-    <string name="ss_aerial">ภาพทางอากาศ</string>
+    <string name="ss_films">ภาพทางอากาศ</string>
     <string name="ss_photos">วอลเปเปอร์</string>
     <string name="ss_clock">นาฬิกา</string>
     <string name="wp_phone_title">สแกนโค้ดเพื่อตั้งค่าจากมือถือ</string>
@@ -302,11 +302,11 @@
     <string name="st_city_no_city">ไม่มีข้อมูลเมืองในจังหวัดนี้</string>
     <string name="st_standby">พักหน้าจออัตโนมัติ</string>
     <string name="st_standby_hint">ไม่กดรีโมทนานเท่าไรแล้วเข้าสแตนด์บาย ปรับด้วยซ้าย-ขวา 1 ถึง 30 นาที</string>
-    <string name="st_aerial_kind">แหล่งภาพทางอากาศ</string>
-    <string name="st_aerial_space">อวกาศ</string>
-    <string name="st_aerial_cities">เมือง</string>
-    <string name="st_aerial_landscapes">ทิวทัศน์</string>
-    <string name="st_aerial_underwater">ใต้น้ำ</string>
+    <string name="st_films_kind">แหล่งภาพทางอากาศ</string>
+    <string name="st_films_space">อวกาศ</string>
+    <string name="st_films_cities">เมือง</string>
+    <string name="st_films_landscapes">ทิวทัศน์</string>
+    <string name="st_films_underwater">ใต้น้ำ</string>
     <string name="wp_name_dunes_gilded">เนินทราย · ทอง</string>
     <string name="wp_name_dunes_edge">เนินทราย · เส้นขอบ</string>
     <string name="wp_name_waves_tide">คลื่น · ร่องน้ำ</string>
@@ -332,9 +332,9 @@
     <string name="st_weather_off_hint">ปิดแล้วด้านบนจะเหลือแค่นาฬิกา</string>
     <string name="st_clock_place">ตำแหน่งนาฬิกา</string>
     <string name="st_stats">สถิติแบบไม่ระบุตัวตน</string>
-    <string name="st_stats_hint">ส่งเฉพาะยี่ห้อ รุ่น เวอร์ชัน Android และเวอร์ชัน HLine TV ของทีวีเครื่องนี้ ไม่มีบัญชี รูป หรือรายการแอป</string>
+    <string name="st_stats_hint">ส่งเฉพาะยี่ห้อ รุ่น เวอร์ชัน Android และเวอร์ชัน HLine Home ของทีวีเครื่องนี้ ไม่มีบัญชี รูป หรือรายการแอป</string>
     <string name="st_stats_title">ช่วยนับจำนวนการติดตั้งไหม?</string>
-    <string name="st_stats_body">อัปโหลดเฉพาะยี่ห้อ รุ่น เวอร์ชัน Android และเวอร์ชัน HLine TV ของทีวีเครื่องนี้ ไม่มีบัญชี รูป รายการแอป และไม่มีอะไรที่ระบุตัวคุณได้ ปิดได้ที่นี่ทุกเมื่อ</string>
+    <string name="st_stats_body">อัปโหลดเฉพาะยี่ห้อ รุ่น เวอร์ชัน Android และเวอร์ชัน HLine Home ของทีวีเครื่องนี้ ไม่มีบัญชี รูป รายการแอป และไม่มีอะไรที่ระบุตัวคุณได้ ปิดได้ที่นี่ทุกเมื่อ</string>
     <string name="st_stats_allow">อนุญาต</string>
     <string name="st_stats_deny">ยังไม่ตอนนี้</string>
     <string name="st_feedback">บันทึกการวินิจฉัย</string>
@@ -347,7 +347,7 @@
     <string name="st_feedback_sent_hint">บันทึกถึงนักพัฒนาแล้ว ขอบคุณ</string>
     <string name="st_feedback_retry">ลองอีกครั้ง</string>
     <string name="st_feedback_failed_hint">ส่งไม่สำเร็จ ตรวจเครือข่ายแล้วลองอีกครั้ง</string>
-    <string name="st_version_footer">HLine TV %1$s (%2$d)</string>
+    <string name="st_version_footer">HLine Home %1$s (%2$d)</string>
     <string name="st_check_update">ตรวจหาอัปเดต</string>
     <string name="st_update_version">เวอร์ชัน</string>
     <string name="st_update_hint">ค้นหาเวอร์ชันใหม่ หน้าอัปเดตจะเปิดพร้อมผลลัพธ์ และติดตั้งให้ถ้ามี</string>
@@ -358,4 +358,15 @@
     <string name="st_cities_auto_busy">กำลังหาตำแหน่ง…</string>
     <string name="st_cities_auto_done">หาตำแหน่งแล้ว</string>
     <string name="st_cities_auto_failed">ระบุตำแหน่งไม่ได้ — สแกนโค้ดเพื่อตั้งค่าเมือง</string>
+
+    <!-- 1.65: clock and temperature settings -->
+    <string name="st_clock_hours">รูปแบบเวลา</string>
+    <string name="st_clock_hours_hint">ใช้ตามภูมิภาคของทีวี หรือกำหนดเป็นระบบ 12 หรือ 24 ชั่วโมงได้ที่นี่</string>
+    <string name="st_clock_hours_auto">อัตโนมัติ</string>
+    <string name="st_clock_hours_12">12 ชั่วโมง</string>
+    <string name="st_clock_hours_24">24 ชั่วโมง</string>
+    <string name="st_temp_unit">หน่วยอุณหภูมิ</string>
+    <string name="st_temp_unit_hint">ค่าเริ่มต้นเป็นเซลเซียส ฟาเรนไฮต์จะแปลงค่าอ่านเดิม</string>
+    <string name="st_temp_c">°C</string>
+    <string name="st_temp_f">°F</string>
 </resources>

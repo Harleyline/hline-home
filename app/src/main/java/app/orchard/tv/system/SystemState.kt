@@ -68,7 +68,7 @@ object SystemProbe {
     fun network(context: Context): NetworkStatus {
         val cm = context.getSystemService<ConnectivityManager>() ?: return NetworkStatus()
         var caps = cm.getNetworkCapabilities(cm.currentNetwork() ?: return NetworkStatus()) ?: return NetworkStatus()
-        // Also one that leaves Aerial out (a proxy app's per-app list), which is not the default here.
+        // Also one that leaves HLine out (a proxy app's per-app list), which is not the default here.
         @Suppress("DEPRECATION")
         val vpn = caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) || runCatching {
             cm.allNetworks.any { cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true && cm.getNetworkInfo(it)?.isConnected == true }
@@ -132,7 +132,7 @@ object SystemProbe {
         )
     }
 
-    /** Android 5.x has no way to read the mute state, so remember what Aerial last set. */
+    /** Android 5.x has no way to read the mute state, so remember what HLine last set. */
     private var legacyMuted = false
 
     /**
@@ -242,10 +242,10 @@ object SystemProbe {
 
     // TCL MT5879 answers ACTION_WIFI_SETTINGS with its Wi-Fi side panel.
     /**
-     * Where a viewer who installed only the APK (from a USB stick, issue #213) can make Aerial Home
+     * Where a viewer who installed only the APK (from a USB stick, issue #213) can make HLine Home
      * without a computer, or null where the TV has no such page: Accessibility for Home Guard
      * (Xiaomi MiTV-MFTR0 has it, TCL MT5879 not), the Home picker (only the standard build is a
-     * Home; Xiaomi's firmware ignores the choice), and notification access, which brings Aerial
+     * Home; Xiaomi's firmware ignores the choice), and notification access, which brings HLine
      * back after a standby kill.
      */
     fun guardSettingsIntent(context: Context): Intent? = resolvable(context, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
@@ -415,7 +415,7 @@ object SystemProbe {
         runCatching { context.packageManager.getServiceInfo(SKYWORTH_PICTURE_PANEL, 0) }.isSuccess
 
     /**
-     * Opens the TV's own picture settings where brightness lives, for TVs whose backlight Aerial
+     * Opens the TV's own picture settings where brightness lives, for TVs whose backlight HLine
      * cannot set itself. TCL keeps it in a side panel that its settings app shows as a service;
      * Skyworth/Coocaa too (see [SKYWORTH_PICTURE_PANEL]).
      * Xiaomi's settings app shows its backlight slider on a broadcast: older Xiaomi TVs have no
@@ -531,7 +531,7 @@ object SystemProbe {
     /**
      * Coocaa's Quick Panel (Skyworth 75A7D, 8R134_A7D, Android 11): the firmware opens its own
      * signal-source panel on the remote's input key, from a window of com.coocaa.os.ccosservice,
-     * and lets the key through as well, so Aerial's Inputs page was drawn under it.
+     * and lets the key through as well, so HLine's Inputs page was drawn under it.
      */
     fun coocaaInputPanel(context: Context): Boolean = runCatching {
         context.packageManager.getServiceInfo(

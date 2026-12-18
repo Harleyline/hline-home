@@ -6,7 +6,7 @@
 - 平台 MStar **m7221**（`ro.board.platform` / `ro.hardware`），1920×1080，240dpi；Android **8.0.0**（SDK 26），`OPR5.170623.014 dev-keys`。
 - 原桌面：`com.tcl.cyberui/.MainActivity`。
 - 安装的 flavor：**`standard`**（`versionName 1.33`，`md5 fe1e1a8bb455abb9217eb56d7b956ff4`）。注意 `standard` 包内**同样带 guard 组件**（`guard/BootReceiver`、`guard/HomeGuardService`、`guard/RevivalSyncService`、`guard/RevivalAccountService`），并非只有 `guard` flavor 才有；本机 `enabled_accessibility_services` 里就有 `app.orchard.tv/app.orchard.tv.guard.HomeGuardService`，`dumpsys activity processes` 也能看到它对 system_server 的 `FGSA` 绑定，即守护在运行。
-- 开机直达的主路径不依赖守护：固件的 `persist.sys.launcher.component` 直接拉起 Aerial（见下）。守护的作用是 HOME 被抢后切回来。
+- 开机直达的主路径不依赖守护：固件的 `persist.sys.launcher.component` 直接拉起 HLine（见下）。守护的作用是 HOME 被抢后切回来。
 - 全程只用 `adb shell` 权限，**没用 root**。测试日期 2026-10-22 / 23。
 
 ## 开 ADB：固件开机不会把 adbd 拉起来
@@ -89,7 +89,7 @@ if ("1".equals(matrixInstallerEnalbe) && launcherApp) return SIGNATURE_MATCH;  /
 adb connect <tv-ip>:5555
 adb shell setprop persist.sys.matrix.mi.enable 1   # 开签名放行
 adb shell setprop ctl.restart zygote               # 软重启让 system_server 重读那个 static 字段
-adb install aerial-standard.apk                    # Success
+adb install HLine-TV.apk                    # Success
 ```
 
 `matrixInstallerEnalbe` 是 `static` 字段、`<clinit>` 只在 system_server 启动时跑，**改完必须让 framework 重启**。
@@ -105,7 +105,7 @@ adb install aerial-standard.apk                    # Success
 
 ## 开机直达：`persist.sys.launcher.component`
 
-> ⚠ **设了这个属性，从 Aerial 打开别的 App 会崩**（#590，75V2 和 65C6 都复现）：固件在启动 Activity 时把被启动应用的包名换成属性里的包名，第三方 App 在 `Activity.attach` 里抛 `SecurityException: Package app.orchard.tv does not belong to <uid>`，表现为点开云视听极光、凤凰秀、TCL 浏览器闪一下就回桌面。要从 Aerial 正常打开 App，就不要设它（`setprop persist.sys.launcher.component ""` 清空）。65C6（`V8-S48CT02-LF1V172`）清空后改用固件的「开机起第三方 App」通道，完整重启后开机进 Aerial、主页键也回 Aerial，打开 App 正常：
+> ⚠ **设了这个属性，从 HLine 打开别的 App 会崩**（#590，75V2 和 65C6 都复现）：固件在启动 Activity 时把被启动应用的包名换成属性里的包名，第三方 App 在 `Activity.attach` 里抛 `SecurityException: Package app.orchard.tv does not belong to <uid>`，表现为点开云视听极光、凤凰秀、TCL 浏览器闪一下就回桌面。要从 HLine 正常打开 App，就不要设它（`setprop persist.sys.launcher.component ""` 清空）。65C6（`V8-S48CT02-LF1V172`）清空后改用固件的「开机起第三方 App」通道，完整重启后开机进 HLine、主页键也回 HLine，打开 App 正常：
 >
 > ```bash
 > adb shell setprop persist.tcl.bootappmode 1
@@ -114,7 +114,7 @@ adb install aerial-standard.apk                    # Success
 > adb shell cmd package set-home-activity --user 0 app.orchard.tv/.MainActivity
 > ```
 >
-> 75V2 上这条通道没走通（PR #476），所以下面的方法只在不需要从 Aerial 打开第三方 App 时用。
+> 75V2 上这条通道没走通（PR #476），所以下面的方法只在不需要从 HLine 打开第三方 App 时用。
 
 TCL 在 AMS 里改了 `setDefaultLauncher()`，开机时读这个属性直接拉起指定组件：
 
@@ -190,13 +190,13 @@ adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c 
 08:42:25.9  am_crash: com.tcl.cyberui  SecurityException:
             Package app.orchard.tv does not belong to 1000
             at FKPageConfigManager.setIs4KEnv
-08:42:25.9  am_finish_activity: app.orchard.tv/.MainActivity, force-crash   ← Aerial 被连带结束
-08:42:26.0  Aerial 重建，恢复前台
+08:42:25.9  am_finish_activity: app.orchard.tv/.MainActivity, force-crash   ← HLine 被连带结束
+08:42:26.0  HLine 重建，恢复前台
 ```
 
 **不是「默认桌面掉了」，而是从来没在 Android 层设过唯一默认。** 固件的 `persist.sys.launcher.component` 只管「开机拉谁」，HOME 的解析结果另算：两个包都声明了 HOME，`resolve-activity` 落到 `ResolverActivity`、`isDefault=false`（见「开机直达」一节的自检命令）。这种状态下某些启动路径会先把原桌面拉起来。
 
-cyberui 起来后以 uid 1000 去读 Settings 里的「当前桌面包」，读到 `app.orchard.tv` 又不是自己，在 `FKPageConfigManager.setIs4KEnv` 撞 uid 校验自杀，顺手把 Aerial force-crash 一次。属固件侧行为，Aerial 无过错。
+cyberui 起来后以 uid 1000 去读 Settings 里的「当前桌面包」，读到 `app.orchard.tv` 又不是自己，在 `FKPageConfigManager.setIs4KEnv` 撞 uid 校验自杀，顺手把 HLine force-crash 一次。属固件侧行为，HLine 无过错。
 
 **修复**：`cmd package set-home-activity --user 0 app.orchard.tv/.MainActivity`（执行后 `isDefault=true`）。
 
@@ -207,10 +207,10 @@ cyberui 起来后以 uid 1000 去读 Settings 里的「当前桌面包」，读�
 | `com.tcl.cyberui` 的 `am_create_activity` | 1 次（抢前台 1.2 秒） | **0 次** |
 | `com.tcl.cyberui` 的 `am_crash` | 1 次（`setIs4KEnv`） | **0 次** |
 | `am_proc_start` | 有 | 只有 1 次 `[added application]`，空进程 |
-| Aerial 被 force-crash | 有 | 无（只剩 CE 存储那 2 次） |
-| 前台采样 | 闪一下 TCL 再回 Aerial | 10 次连续采样全是 `app.orchard.tv/.MainActivity` |
+| HLine 被 force-crash | 有 | 无（只剩 CE 存储那 2 次） |
+| 前台采样 | 闪一下 TCL 再回 HLine | 10 次连续采样全是 `app.orchard.tv/.MainActivity` |
 
-重连过程：`adb reboot` → 35 秒后 adb 恢复（uptime 26.85s）→ 前台已是 Aerial。剩余问题只有「CE 存储未解锁导致前 2 次创建崩溃」那条（见「已知问题」第 1 条），即约 2 秒黑屏。
+重连过程：`adb reboot` → 35 秒后 adb 恢复（uptime 26.85s）→ 前台已是 HLine。剩余问题只有「CE 存储未解锁导致前 2 次创建崩溃」那条（见「已知问题」第 1 条），即约 2 秒黑屏。
 
 ### 3. 「下载并安装」自动升级不可用
 
@@ -229,7 +229,7 @@ cyberui 起来后以 uid 1000 去读 Settings 里的「当前桌面包」，读�
 ### 4. 信源面板固定列出 4 个 HDMI（实际 2 口）
 
 固件侧正确（`com.tcl.tv` 只列 TV / HDMI1 / HDMI2 / AV，`source_support` 也只有 2 口），
-多出的入口来自 Aerial 的 TCL 硬编码分支（`HDMI1..4` + DTV + AV1），因为这台没有 TvInputService
+多出的入口来自 HLine 的 TCL 硬编码分支（`HDMI1..4` + DTV + AV1），因为这台没有 TvInputService
 （`dumpsys tv_input` 为空）走了厂商兜底。已单独提 issue #279。
 
 ## 两个坑
@@ -260,7 +260,7 @@ adb connect <tv-ip>:5555
 # 首次部署
 adb shell setprop persist.sys.matrix.mi.enable 1
 adb shell setprop ctl.restart zygote                    # 软重启让开关生效
-adb install aerial-standard.apk
+adb install HLine-TV.apk
 adb shell cmd package set-home-activity app.orchard.tv/.MainActivity
 adb shell setprop persist.sys.launcher.component app.orchard.tv/app.orchard.tv.MainActivity
 

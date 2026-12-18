@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HLine TV</string>
-    <string name="guard_name">HLine TV Guard</string>
+    <string name="app_name">HLine Home</string>
+    <string name="guard_name">HLine Home Guard</string>
     <string name="guard_description">Keeps Home in front on TVs that will not let you change the default home app. It reads nothing on the screen.</string>
 
     <string name="greeting_morning">Good morning</string>
@@ -100,15 +100,15 @@
     <string name="wx_snow">Snow</string>
     <string name="wx_thunder">Thunderstorms</string>
     <string name="wp_daily_latest">Daily Photo</string>
-    <string name="wp_live">Aerial films that move behind Home. They play while the Dock is in front and hold the frame you are on when you go down to the apps.</string>
+    <string name="wp_live">HLine films that move behind Home. They play while the Dock is in front and hold the frame you are on when you go down to the apps.</string>
     <string name="wp_photos_rotate">My Photos, In Turn</string>
     <string name="wp_daily_note">Bing’s photo of the day, new every day.</string>
     <string name="wp_photos_rotate_note">A different photo of yours each day.</string>
     <string name="wp_photo_note">Your photo. Scan the code to send more from your phone.</string>
     <string name="wp_auto_note">Light taken from the selected app’s artwork.</string>
     <string name="wp_screensaver">Screen Saver</string>
-    <string name="ss_follow_hint">Not chosen yet, so it follows the wallpaper: films with the aerial wallpaper, photos with a picture. Choose one to keep it.</string>
-    <string name="ss_aerial">Films</string>
+    <string name="ss_follow_hint">Not chosen yet, so it follows the wallpaper: films with the film wallpaper, photos with a picture. Choose one to keep it.</string>
+    <string name="ss_films">Films</string>
     <string name="ss_photos">Wallpaper</string>
     <string name="ss_clock">Clock</string>
     <string name="wp_phone_title">Scan to set up from your phone</string>
@@ -259,9 +259,9 @@
     <string name="ss_videos_hint">Add MP4 or MOV films from the phone page. Plays offline; photos are shown when no film can play.</string>
     <string name="ss_system">System</string>
     <string name="ss_system_hint">The screen saver that came with the TV (Xiaomi’s pictures, for one). Home shows none of its own.</string>
-    <string name="wp_videos_note">Your own videos, sent from the phone, silent and one after another. They move like the aerial films and hold the frame you are on.</string>
+    <string name="wp_videos_note">Your own videos, sent from the phone, silent and one after another. They move like the ambient films and hold the frame you are on.</string>
     <string name="wp_videos_rotate">My Videos, In Turn</string>
-    <string name="wp_video_note">Your own video, sent from the phone, silent and on a loop. It moves like the aerial films and holds the frame you are on.</string>
+    <string name="wp_video_note">Your own video, sent from the phone, silent and on a loop. It moves like the ambient films and holds the frame you are on.</string>
     <string name="wp_source_note">This input’s live picture behind Home, without sound; open the input for sound. Going down to the apps, it gives way to a frosted background.</string>
     <string name="st_play">Playback</string>
     <string name="st_play_still">On Idle</string>
@@ -303,11 +303,11 @@
     <string name="st_city_no_city">No cities listed for this province.</string>
     <string name="st_standby">Sleep After</string>
     <string name="st_standby_hint">How long Home waits with the remote untouched before the TV sleeps. Left and right take a minute off, or add one: 1 to 30 minutes.</string>
-    <string name="st_aerial_kind">Films</string>
-    <string name="st_aerial_space">Space</string>
-    <string name="st_aerial_cities">Cities</string>
-    <string name="st_aerial_landscapes">Landscapes</string>
-    <string name="st_aerial_underwater">Underwater</string>
+    <string name="st_films_kind">Films</string>
+    <string name="st_films_space">Space</string>
+    <string name="st_films_cities">Cities</string>
+    <string name="st_films_landscapes">Landscapes</string>
+    <string name="st_films_underwater">Underwater</string>
     <string name="wp_name_dunes_gilded">Dunes, Gilded</string>
     <string name="wp_name_dunes_edge">Dunes, One Line</string>
     <string name="wp_name_waves_tide">Waves, Tide Marks</string>
@@ -334,9 +334,9 @@
     <string name="st_weather_off_hint">Off leaves the clock by itself at the top of Home.</string>
     <string name="st_clock_place">Clock Side</string>
     <string name="st_stats">Anonymous Stats</string>
-    <string name="st_stats_hint">This TV\'s brand, model, Android version and HLine TV version. No account, no photos, no list of apps.</string>
+    <string name="st_stats_hint">This TV\'s brand, model, Android version and HLine Home version. No account, no photos, no list of apps.</string>
     <string name="st_stats_title">Help count installs?</string>
-    <string name="st_stats_body">Only this TV\'s brand, model, Android version and HLine TV version would be sent. No account, no photos, no apps, and nothing that says who you are. Change it here at any time.</string>
+    <string name="st_stats_body">Only this TV\'s brand, model, Android version and HLine Home version would be sent. No account, no photos, no apps, and nothing that says who you are. Change it here at any time.</string>
     <string name="st_stats_allow">Allow</string>
     <string name="st_stats_deny">Not Now</string>
     <string name="st_feedback">Feedback Log</string>
@@ -349,7 +349,7 @@
     <string name="st_feedback_sent_hint">The log reached the developer. Thank you.</string>
     <string name="st_feedback_retry">Retry</string>
     <string name="st_feedback_failed_hint">It did not go through. Check the network and try again.</string>
-    <string name="st_version_footer">HLine TV %1$s (%2$d)</string>
+    <string name="st_version_footer">HLine Home %1$s (%2$d)</string>
     <string name="st_check_update">Check for Updates</string>
     <string name="st_update_version">Version</string>
     <string name="st_update_hint">Look for a newer build. The update page opens with what came of it, and installs it if there is one.</string>
@@ -360,4 +360,48 @@
     <string name="st_cities_auto_busy">Locating…</string>
     <string name="st_cities_auto_done">Located</string>
     <string name="st_cities_auto_failed">No location found — scan the code to set one.</string>
+
+    <!-- 1.65: Home status bar, calendar and weather semantics -->
+    <string name="weather_updated_at"> · Updated at %1$s</string>
+    <string name="weather_temp_c">%1$d°C</string>
+    <string name="weather_temp_f">%1$d°F</string>
+    <string name="weather_range_f">%1$d–%2$d°F</string>
+    <string-array name="solar_terms">
+        <item>Lesser Cold</item>
+        <item>Greater Cold</item>
+        <item>Start of Spring</item>
+        <item>Rain Water</item>
+        <item>Awakening of Insects</item>
+        <item>Spring Equinox</item>
+        <item>Pure Brightness</item>
+        <item>Grain Rain</item>
+        <item>Start of Summer</item>
+        <item>Grain Buds</item>
+        <item>Grain in Ear</item>
+        <item>Summer Solstice</item>
+        <item>Lesser Heat</item>
+        <item>Greater Heat</item>
+        <item>Start of Autumn</item>
+        <item>End of Heat</item>
+        <item>White Dew</item>
+        <item>Autumn Equinox</item>
+        <item>Cold Dew</item>
+        <item>Frost Descent</item>
+        <item>Start of Winter</item>
+        <item>Lesser Snow</item>
+        <item>Greater Snow</item>
+        <item>Winter Solstice</item>
+    </string-array>
+
+    <!-- 1.65: clock, temperature and calendar settings -->
+    <string name="st_clock_hours">Clock Format</string>
+    <string name="st_clock_hours_hint">Follow the TV region, or fix the clock to 12- or 24-hour here.</string>
+    <string name="st_clock_hours_auto">Auto</string>
+    <string name="st_clock_hours_12">12-hour</string>
+    <string name="st_clock_hours_24">24-hour</string>
+    <string name="st_temp_unit">Temperature Unit</string>
+    <string name="st_temp_unit_hint">Celsius by default; Fahrenheit converts the same reading.</string>
+    <string name="st_temp_c">°C</string>
+    <string name="st_temp_f">°F</string>
+    <string name="weather_high_low_f">H:%1$d°F  L:%2$d°F</string>
 </resources>

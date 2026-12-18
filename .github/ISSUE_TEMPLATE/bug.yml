@@ -1,22 +1,22 @@
 name: 问题反馈 / Bug report
-description: Aerial 某个功能不对、显示错了、闪退 / Something in Aerial is wrong, looks wrong or crashes
+description: HLine 某个功能不对、显示错了、闪退 / Something in HLine is wrong, looks wrong or crashes
 title: "[问题] "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        装不上、按主页键回不到 Aerial、开机或待机后回到原桌面、信号源不对：请用「机型适配」模板，那些要看诊断信息。
-        Can't install, Home doesn't come back to Aerial, the old launcher returns after boot or standby, inputs are wrong: use the Device support form instead.
+        装不上、按主页键回不到 HLine、开机或待机后回到原桌面、信号源不对：请用「机型适配」模板，那些要看诊断信息。
+        Can't install, Home doesn't come back to HLine, the old launcher returns after boot or standby, inputs are wrong: use the Device support form instead.
 
         提交前先在 [Issues](https://github.com/Harleyline/hline-tv/issues?q=is%3Aissue) 搜一下，同样的问题在已有的帖子下面补充就好。
         Search the existing issues first; if yours is there, add to it.
   - type: input
     id: version
     attributes:
-      label: Aerial 版本 / Aerial version
+      label: HLine 版本 / HLine version
       description: 控制中心最下面右边写的版本 / Shown at the bottom right of Control Center
-      placeholder: Aerial 1.31
+      placeholder: HLine 1.31
     validations:
       required: true
   - type: input
@@ -36,7 +36,7 @@ body:
         - 控制中心（音量、亮度、网络、设置） / Control Center
         - 信号源磁贴 / Input tiles
         - 个性化、壁纸 / Personalize, wallpaper
-        - 屏保、航拍 / Screensaver, aerials
+        - 屏保、航拍 / Screensaver, films
         - 手机配置页 / Phone page
         - 升级 / Updating
         - 其他 / Other

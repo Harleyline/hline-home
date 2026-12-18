@@ -16,13 +16,19 @@ android {
         // Android 5.0. Compose 1.10 and later need 6.0, so the Compose BOM below stays on 1.9.
         minSdk = 21
         targetSdk = 34
-        versionCode = 159
-        versionName = "1.64"
+        versionCode = 176
+        versionName = "1.65"
         // The free air-quality token from aqicn.org/data-platform/token (weather/Weather.kt). Kept out
         // of version control like the signing key; without one the weather falls back to Open-Meteo.
         val waqi = rootProject.file("local/waqi.token").takeIf { it.isFile }?.readText()?.trim()
             ?.takeIf { it.isNotEmpty() } ?: "demo"
         buildConfigField("String", "WAQI_TOKEN", "\"$waqi\"")
+        // The key for the daily picture (wallpaper/Wallpapers.kt). One key serves every api.nasa.gov
+        // endpoint. Kept out of version control like the signing key; without one the daily picture
+        // falls back to the original source.
+        val apod = rootProject.file("local/apod.key").takeIf { it.isFile }?.readText()?.trim()
+            ?.takeIf { it.isNotEmpty() } ?: "DEMO_KEY"
+        buildConfigField("String", "APOD_KEY", "\"$apod\"")
         // `./gradlew -Pdiag ...`: a build for one reporter's TV whose logcat shows no app lines;
         // see system/DiagLog.kt.
         val diag = project.hasProperty("diag")
@@ -56,14 +62,14 @@ android {
         }
     }
 
-    // The TVs only accept updates signed with the key Aerial was first installed with. That key
+    // The TVs only accept updates signed with the key HLine was first installed with. That key
     // lives outside version control in local/ (see docs/HANDOFF.md); without it the build falls
     // back to this machine's debug key, which installs fresh but cannot update existing copies.
     val signingProps = rootProject.file("local/signing.properties")
     signingConfigs {
         if (signingProps.exists()) {
             val p = Properties().apply { signingProps.inputStream().use { load(it) } }
-            create("hline") {
+            create("film") {
                 storeFile = rootProject.file("local/" + p.getProperty("storeFile"))
                 storePassword = p.getProperty("storePassword")
                 keyAlias = p.getProperty("keyAlias")
@@ -77,7 +83,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.findByName("hline") ?: signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("film") ?: signingConfigs.getByName("debug")
         }
     }
 
@@ -118,7 +124,7 @@ dependencies {
     implementation("androidx.core:core-ktx:1.16.0")
     // Baseline Profile install (src/main/baseline-prof.txt) and its compile state in the diagnostics.
     implementation("androidx.profileinstaller:profileinstaller:1.4.0")
-    // Aerial films. 1.8 is the last Media3 that runs on Android 5.0 (1.9 raised minSdk to 23).
+    // HLine films. 1.8 is the last Media3 that runs on Android 5.0 (1.9 raised minSdk to 23).
     implementation("androidx.media3:media3-exoplayer:1.8.1")
     implementation("androidx.media3:media3-datasource:1.8.1")
     implementation("androidx.media3:media3-database:1.8.1")

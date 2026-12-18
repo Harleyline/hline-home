@@ -100,7 +100,7 @@
     <string name="wp_auto_note">Свет берётся из обложки выбранного приложения.</string>
     <string name="wp_screensaver">Заставка</string>
     <string name="ss_follow_hint">Ещё не выбрано, поэтому как у обоев: обои-аэросъёмка — фильмы, фото — фотографии. Выберите, чтобы закрепить.</string>
-    <string name="ss_aerial">Аэросъёмка</string>
+    <string name="ss_films">Аэросъёмка</string>
     <string name="ss_photos">Обои</string>
     <string name="ss_clock">Часы</string>
     <string name="wp_phone_title">Отсканируйте и настройте с телефона</string>
@@ -295,11 +295,11 @@
     <string name="st_standby">Сон через</string>
     <string name="st_standby_hint">Через сколько минут без пульта телевизор уснёт. Влево и вправо на этой строке — минус или плюс минута: от 1 до 30.</string>
     <string name="st_city_no_city">Для этой провинции городов нет</string>
-    <string name="st_aerial_kind">Аэросъёмка</string>
-    <string name="st_aerial_space">Космос</string>
-    <string name="st_aerial_cities">Города</string>
-    <string name="st_aerial_landscapes">Пейзажи</string>
-    <string name="st_aerial_underwater">Под водой</string>
+    <string name="st_films_kind">Аэросъёмка</string>
+    <string name="st_films_space">Космос</string>
+    <string name="st_films_cities">Города</string>
+    <string name="st_films_landscapes">Пейзажи</string>
+    <string name="st_films_underwater">Под водой</string>
     <string name="wp_name_dunes_gilded">Дюны · Золото</string>
     <string name="wp_name_dunes_edge">Дюны · Одна линия</string>
     <string name="wp_name_waves_tide">Волны · Следы прилива</string>
@@ -318,9 +318,9 @@
     <string name="st_weather_off_hint">Если выключить, наверху останутся только часы.</string>
     <string name="st_clock_place">Сторона часов</string>
     <string name="st_stats">Анонимная статистика</string>
-    <string name="st_stats_hint">Только бренд, модель, версия Android и версия HLine TV этого телевизора. Без аккаунта, фотографий и списка приложений.</string>
+    <string name="st_stats_hint">Только бренд, модель, версия Android и версия HLine Home этого телевизора. Без аккаунта, фотографий и списка приложений.</string>
     <string name="st_stats_title">Помочь посчитать установки?</string>
-    <string name="st_stats_body">Будут отправлены только бренд, модель, версия Android и версия HLine TV этого телевизора. Без аккаунта, фотографий, приложений и всего, что указывает на вас. Здесь это можно выключить в любой момент.</string>
+    <string name="st_stats_body">Будут отправлены только бренд, модель, версия Android и версия HLine Home этого телевизора. Без аккаунта, фотографий, приложений и всего, что указывает на вас. Здесь это можно выключить в любой момент.</string>
     <string name="st_stats_allow">Разрешить</string>
     <string name="st_stats_deny">Не сейчас</string>
     <string name="st_feedback">Журнал для отчёта</string>
@@ -333,7 +333,7 @@
     <string name="st_feedback_sent_hint">Журнал дошёл до разработчика. Спасибо.</string>
     <string name="st_feedback_retry">Повторить</string>
     <string name="st_feedback_failed_hint">Отправить не удалось. Проверьте сеть и попробуйте ещё раз.</string>
-    <string name="st_version_footer">HLine TV %1$s (%2$d)</string>
+    <string name="st_version_footer">HLine Home %1$s (%2$d)</string>
     <string name="st_check_update">Проверить обновления</string>
     <string name="st_update_version">Версия</string>
     <string name="st_update_hint">Ищет более новую версию. Страница обновления откроется с результатом и установит её, если она есть.</string>
@@ -344,5 +344,16 @@
     <string name="st_cities_auto_busy">Определение…</string>
     <string name="st_cities_auto_done">Местоположение найдено</string>
     <string name="st_cities_auto_failed">Не удалось определить местоположение — отсканируйте код, чтобы указать город.</string>
+
+    <!-- 1.65: clock and temperature settings -->
+    <string name="st_clock_hours">Формат времени</string>
+    <string name="st_clock_hours_hint">По умолчанию зависит от региона телевизора; здесь можно зафиксировать 12- или 24-часовой формат.</string>
+    <string name="st_clock_hours_auto">Авто</string>
+    <string name="st_clock_hours_12">12 часов</string>
+    <string name="st_clock_hours_24">24 часа</string>
+    <string name="st_temp_unit">Единицы температуры</string>
+    <string name="st_temp_unit_hint">По умолчанию Цельсий; Фаренгейт пересчитывает то же значение.</string>
+    <string name="st_temp_c">°C</string>
+    <string name="st_temp_f">°F</string>
 </resources>
 

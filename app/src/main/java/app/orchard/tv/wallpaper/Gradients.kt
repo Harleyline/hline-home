@@ -10,9 +10,9 @@ import androidx.core.graphics.createBitmap
 import app.orchard.tv.R
 
 /**
- * Aerial's own wallpapers, in the manner of the Mac's: sand in side light, and water at its edge —
+ * HLine's own wallpapers, in the manner of the Mac's: sand in side light, and water at its edge —
  * the owner's own photographs, shipped in assets/wallpapers and cropped to the screen like any
- * other picture (2.16). The presets Aerial drew before them — two seas, three fields of light, and
+ * other picture (2.16). The presets HLine drew before them — two seas, three fields of light, and
  * the drawn dunes and waves — went when the owner asked for these three alone (2.17).
  *
  * A preset is one key, one name, one entry in the picker, so the rest of the code (the baked
@@ -47,7 +47,7 @@ object Gradients {
     )
 
     /**
-     * Every key Aerial has ever offered, pointed at one of the three that are left: a wallpaper
+     * Every key HLine has ever offered, pointed at one of the three that are left: a wallpaper
      * chosen in an older build resolves to the closest of them rather than to nothing. The drawn
      * dunes and waves went in 2.16, the seas and the light fields in 2.17 (the owner asked them
      * off), so their keys land on the picture of the same subject — sand for sand, water for water.

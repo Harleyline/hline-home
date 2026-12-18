@@ -154,7 +154,7 @@
   #ss .item + .item::before { display: none; }
   #ss .item .txt { display: flex; flex-direction: column; width: 100%; }
   #ss .item .txt::before { display: block; font-size: 19px; line-height: 1; margin-bottom: 10px; }
-  #ss [data-mode="aerial"] .txt::before { content: "🏞"; }
+  #ss [data-mode="film"] .txt::before { content: "🏞"; }
   #ss [data-mode="photos"] .txt::before { content: "🖼"; }
   #ss [data-mode="clock"] .txt::before { content: "🕐"; }
   #ss [data-mode="videos"] .txt::before { content: "🎬"; }
@@ -390,7 +390,7 @@
 
   <h2 class="big" data-i18n="screensaver"></h2>
   <div class="list" id="ss" role="radiogroup" data-i18n-aria-label="screensaver_short">
-    <button class="item" role="radio" data-mode="aerial"><span class="txt"><span data-i18n="ss_aerial"></span><span class="sub" data-i18n="hint_aerial"></span></span><svg class="tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+    <button class="item" role="radio" data-mode="film"><span class="txt"><span data-i18n="ss_films"></span><span class="sub" data-i18n="hint_films"></span></span><svg class="tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
     <button class="item" role="radio" data-mode="photos"><span class="txt"><span data-i18n="ss_photos"></span><span class="sub" data-i18n="hint_photos"></span></span><svg class="tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
     <button class="item" role="radio" data-mode="clock"><span class="txt"><span data-i18n="ss_clock"></span><span class="sub" data-i18n="hint_clock"></span></span><svg class="tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
     <button class="item" role="radio" data-mode="videos"><span class="txt"><span data-i18n="ss_videos"></span><span class="sub" data-i18n="hint_videos"></span></span><svg class="tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
@@ -503,7 +503,7 @@ let state = null, stateJson = '';
 
 // The language: ?lang=ru in the address, else the one picked under More (kept on the phone), else the
 // first of the phone's preferred languages that has a table, else English. Keys are in KEYS, one array of texts per language.
-const KEYS = ["screensaver", "screensaver_short", "ss_aerial", "ss_photos", "ss_clock", "focus", "focus_high", "focus_standard", "weather", "city_ph", "set", "upload_label", "feedback_h", "feedback_hint", "diag_show", "diag_copy", "diag_github", "hint_aerial", "hint_photos", "hint_clock", "g_live", "g_live_sub", "g_daily", "g_daily_sub", "g_photo", "g_builtin", "g_auto", "toast_wallpaper", "aria_delete", "confirm_delete", "wx_clear", "wx_partlycloudy", "wx_cloudy", "wx_fog", "wx_rain", "wx_snow", "wx_thunder", "wx_chosen", "wx_auto_btn", "toast_auto", "wx_guessed", "wx_none", "tag_source", "aria_rename", "toast_renamed", "toast_name_reset", "toast_rename_fail", "aria_reset_icon", "toast_icon_reset", "focus_hint_standard", "focus_hint_high", "daily_title", "daily_caption", "rotate_title", "rotate_caption", "empty_photos", "add_second", "toast_tv_updated", "sending_n", "toast_added", "toast_no_photos", "toast_send_fail", "toast_city_set", "toast_city_nf", "toast_set_fail", "toast_sending_icon", "toast_icon_set", "toast_icon_bad", "diag_collecting", "toast_diag_fail", "toast_copied", "toast_copy_manual", "language", "hint_follows", "ss_videos", "hint_videos", "videos_h", "videos_upload", "videos_hint", "videos_empty", "confirm_video_delete", "toast_videos_added", "toast_video_bad", "sending_video", "hint_system", "tab_home", "tab_more", "current_wp", "cancel", "save", "name_ph", "rename_hint", "change_icon", "this_tv", "folder_count", "folder_ph", "inputs_h", "inputs_hint", "rename_hint_app", "was_named", "arrange_hint", "arrange_unready", "hidden_h", "hidden_none", "hidden_locked", "show_app", "hide_app", "to_folder", "new_folder", "out_of_folder", "ungroup", "ungroup_confirm", "folder_hint", "toast_hidden", "toast_shown", "toast_in_folder", "toast_out_folder", "toast_ungrouped", "tab_looks", "looks_title", "show_on_home", "source_device", "source_plain", "source_device_hint", "tv_model", "sw_always", "sw_always_sub", "sw_weather", "sw_saver_time", "sw_saver_time_sub", "g_source_sub", "icon_h", "icon_library", "icon_own", "icon_custom", "toast_icon_picked", "drop_hint", "drop_sub", "drop_none", "toast_diag_paste", "wx_locate", "toast_locate_ok", "toast_locate_fail", "sw_aqi", "sw_humidity" , "crop_title_photo", "crop_title_icon", "crop_hint", "toast_crop_fail", "icon_prev", "toast_icon_prev", "conn_lost", "wx_cities", "wx_cities_hint", "city_add", "city_remove", "toast_city_added", "toast_city_removed", "toast_city_full", "locate_insecure", "locate_hint", "locate_denied", "locate_tap", "city_edit"];
+const KEYS = ["screensaver", "screensaver_short", "ss_films", "ss_photos", "ss_clock", "focus", "focus_high", "focus_standard", "weather", "city_ph", "set", "upload_label", "feedback_h", "feedback_hint", "diag_show", "diag_copy", "diag_github", "hint_films", "hint_photos", "hint_clock", "g_live", "g_live_sub", "g_daily", "g_daily_sub", "g_photo", "g_builtin", "g_auto", "toast_wallpaper", "aria_delete", "confirm_delete", "wx_clear", "wx_partlycloudy", "wx_cloudy", "wx_fog", "wx_rain", "wx_snow", "wx_thunder", "wx_chosen", "wx_auto_btn", "toast_auto", "wx_guessed", "wx_none", "tag_source", "aria_rename", "toast_renamed", "toast_name_reset", "toast_rename_fail", "aria_reset_icon", "toast_icon_reset", "focus_hint_standard", "focus_hint_high", "daily_title", "daily_caption", "rotate_title", "rotate_caption", "empty_photos", "add_second", "toast_tv_updated", "sending_n", "toast_added", "toast_no_photos", "toast_send_fail", "toast_city_set", "toast_city_nf", "toast_set_fail", "toast_sending_icon", "toast_icon_set", "toast_icon_bad", "diag_collecting", "toast_diag_fail", "toast_copied", "toast_copy_manual", "language", "hint_follows", "ss_videos", "hint_videos", "videos_h", "videos_upload", "videos_hint", "videos_empty", "confirm_video_delete", "toast_videos_added", "toast_video_bad", "sending_video", "hint_system", "tab_home", "tab_more", "current_wp", "cancel", "save", "name_ph", "rename_hint", "change_icon", "this_tv", "folder_count", "folder_ph", "inputs_h", "inputs_hint", "rename_hint_app", "was_named", "arrange_hint", "arrange_unready", "hidden_h", "hidden_none", "hidden_locked", "show_app", "hide_app", "to_folder", "new_folder", "out_of_folder", "ungroup", "ungroup_confirm", "folder_hint", "toast_hidden", "toast_shown", "toast_in_folder", "toast_out_folder", "toast_ungrouped", "tab_looks", "looks_title", "show_on_home", "source_device", "source_plain", "source_device_hint", "tv_model", "sw_always", "sw_always_sub", "sw_weather", "sw_saver_time", "sw_saver_time_sub", "g_source_sub", "icon_h", "icon_library", "icon_own", "icon_custom", "toast_icon_picked", "drop_hint", "drop_sub", "drop_none", "toast_diag_paste", "wx_locate", "toast_locate_ok", "toast_locate_fail", "sw_aqi", "sw_humidity" , "crop_title_photo", "crop_title_icon", "crop_hint", "toast_crop_fail", "icon_prev", "toast_icon_prev", "conn_lost", "wx_cities", "wx_cities_hint", "city_add", "city_remove", "toast_city_added", "toast_city_removed", "toast_city_full", "locate_insecure", "locate_hint", "locate_denied", "locate_tap", "city_edit"];
 const TEXTS = {
  "zh": [
   "屏幕保护程序",
@@ -1187,7 +1187,7 @@ const TEXTS = {
   "Show Diagnostics",
   "Copy",
   "Report on GitHub",
-  "Plays Apple TV’s aerial films, with the place named on screen.",
+  "Plays Apple TV’s ambient films, with the place named on screen.",
   "Starts on the current wallpaper, then drifts through the others.",
   "A big clock over the current wallpaper.",
   "Moving",
@@ -1243,7 +1243,7 @@ const TEXTS = {
   "Copied",
   "Long-press the text box, select all and copy",
   "Language",
-  "Not chosen yet, so it follows the wallpaper: aerial films with the aerial wallpaper, photos with a picture, starting from that picture. Choose one to keep it.",
+  "Not chosen yet, so it follows the wallpaper: ambient films with the film wallpaper, photos with a picture, starting from that picture. Choose one to keep it.",
   "Videos",
   "Loops your videos offline; shows photos when none can play.",
   "My videos",
@@ -1849,7 +1849,7 @@ function matchLang(l) {
 const askedLang = new URLSearchParams(location.search).get('lang');
 let LANG = (() => {
   let saved = null;
-  try { saved = localStorage.getItem('aerial-lang'); } catch (e) {}
+  try { saved = localStorage.getItem('hline-lang'); } catch (e) {}
   const prefs = [askedLang, saved, ...(navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''])];
   for (const l of prefs) { if (!l) continue; const m = matchLang(l); if (m) return m; }
   return 'en';
@@ -1873,7 +1873,7 @@ function initLangSwitch() {
   s.onchange = () => {
     // Picked by hand in this session: that choice alone outranks the TV's language. A ?lang=
     // left in the address from an earlier visit does not — the TV's word wins on the next scan.
-    try { localStorage.setItem('aerial-lang', s.value); sessionStorage.setItem('aerial-lang-hand', '1'); } catch (e) {}
+    try { localStorage.setItem('hline-lang', s.value); sessionStorage.setItem('hline-lang-hand', '1'); } catch (e) {}
     const u = new URL(location.href); u.searchParams.set('lang', s.value); location.replace(u.toString());
   };
 }
@@ -1887,7 +1887,7 @@ function applyI18n() {
 
 // Both re-read on every use: the language follows the TV, and values taken once at load would
 // keep the language the phone had when the page opened.
-const hints = () => ({ aerial: t('hint_aerial'), photos: t('hint_photos'), clock: t('hint_clock'), videos: t('hint_videos'), system: t('hint_system') });
+const hints = () => ({ film: t('hint_films'), photos: t('hint_photos'), clock: t('hint_clock'), videos: t('hint_videos'), system: t('hint_system') });
 const groups = () => [
   ['live', t('g_live'), t('g_live_sub')],
   ['daily', t('g_daily'), t('g_daily_sub')],
@@ -1921,7 +1921,7 @@ function take(next) {
   // own choice: the next scan follows whatever the TV says then. The static labels are re-read
   // too, or the page would end up half in the old language.
   let hand = null;
-  try { hand = sessionStorage.getItem('aerial-lang-hand'); } catch (e) {}
+  try { hand = sessionStorage.getItem('hline-lang-hand'); } catch (e) {}
   if (state.lang && !hand) {
     const tv = matchLang(state.lang);
     if (tv && tv !== LANG) { LANG = tv; document.documentElement.lang = tv; applyI18n(); initLangSwitch(); }
@@ -1957,7 +1957,7 @@ function show(next, keepScroll) {
   setTitle();
   if (tab === 'home') placeShelves();   // measured while the tab shows
   window.scrollTo(0, scrolls[tab] || 0);
-  try { localStorage.setItem('aerial-tab', tab); } catch (e) {}
+  try { localStorage.setItem('hline-tab', tab); } catch (e) {}
   history.replaceState(null, '', '#' + tab);
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.go));
@@ -2070,7 +2070,7 @@ function renderWallpapers() {
   // tab, not only further down under 我的照片. It doubles as the #upload anchor the TV's QR points at.
   root.appendChild(uploadBtn());
   for (const [kind, title, sub] of groups()) {
-    // Moving: the aerial films and the owner's videos.
+    // Moving: the ambient films and the owner's videos.
     let list = state.wallpapers.filter(w => w.kind === kind || (kind === 'live' && w.kind === 'video'));
     // Each video on its own; the card that plays them in turn only for two or more (#762), as on the TV.
     if (kind === 'live' && list.filter(w => w.kind === 'video').length < 3 && state.selected !== 'videos:mine') list = list.filter(w => w.id !== 'videos:mine');
@@ -2092,7 +2092,7 @@ function renderWallpapers() {
     list.forEach(w => g.appendChild(card(w)));
     root.appendChild(g);
     if (sub) root.appendChild(el('p', 'foot', sub));
-    // Whether keys stop the owner's videos, as on the TV; the aerial films always move.
+    // Whether keys stop the owner's videos, as on the TV; the ambient films always move.
     if (kind === 'live' && /^videos?:/.test(state.selected)) {
       const l = el('div', 'list'); l.style.marginTop = '10px';
       const row = el('label', 'item');
@@ -2234,8 +2234,8 @@ function renderScreensaver() {
   document.querySelectorAll('#ss [data-mode]').forEach(b => b.setAttribute('aria-checked', b.dataset.mode === state.screensaver ? 'true' : 'false'));
   $('#ssFoot').textContent = state.screensaverFollows ? t('hint_follows') : state.screensaver === 'system' ? hints().system : '';
   $('#ssFoot').hidden = !$('#ssFoot').textContent;
-  // The time only over the aerial and photo screensavers; the clock one is its clock.
-  $('#ssTimeBox').hidden = state.screensaver !== 'aerial' && state.screensaver !== 'photos';
+  // The time only over the film and photo screensavers; the clock one is its clock.
+  $('#ssTimeBox').hidden = state.screensaver !== 'film' && state.screensaver !== 'photos';
   $('#swSaverTime').checked = !!state.screensaverClock;
   const list = $('#videoList'); list.replaceChildren();
   const videos = state.videos || [];
@@ -2635,10 +2635,10 @@ $('#diagCopy').onclick = () => toast(t(copyDiag() ? 'toast_copied' : 'toast_copy
 $('#diagGithub').onclick = (e) => {
   const text = $('#diag').textContent, q = new URLSearchParams({ template: 'device.yml' });
   const model = (text.match(/^Device +(.+?) \(device /m) || [])[1]?.split(' / ').pop();
-  const version = (text.match(/^(?:HLine TV|Aerial) +(\S+) \(/m) || [])[1];
+  const version = (text.match(/^HLine +(\S+) \(/m) || [])[1];
   const profile = (text.match(/\*\*Device profile\*\* \(ThisTv\)\n```json\n(.+)\n```/) || [])[1];
   if (model) { q.set('title', '[机型] ' + model); q.set('model', model); }
-  if (version) q.set('version', 'HLine TV ' + version);
+  if (version) q.set('version', 'HLine ' + version);
   if (profile) q.set('profile', profile);
   e.currentTarget.href = 'https://github.com/Harleyline/hline-tv/issues/new?' + q;
   toast(t(copyDiag() ? 'toast_diag_paste' : 'toast_copy_manual'));
@@ -3082,7 +3082,7 @@ function pointAt(selector, then) {
 }
 function bootTab() {
   const raw = (location.hash || '').slice(1);
-  let saved = null; try { saved = localStorage.getItem('aerial-tab'); } catch (e) {}
+  let saved = null; try { saved = localStorage.getItem('hline-tab'); } catch (e) {}
   if (raw.indexOf('app=') === 0) {
     show('home', true);
     const key = decodeURIComponent(raw.slice(4));

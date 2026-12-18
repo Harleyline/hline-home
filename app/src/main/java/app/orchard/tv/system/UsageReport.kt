@@ -10,11 +10,11 @@ import java.net.URL
 import java.util.UUID
 
 /**
- * The two things Aerial sends out, and nothing else:
+ * The two things HLine sends out, and nothing else:
  *
  * - an **install count**: one line per app version, per TV, so the owner knows how many sets run
- *   Aerial and which brands they are. A random name made on first start stands for the TV; the
- *   brand, model, Android version and Aerial version go with it.
+ *   HLine and which brands they are. A random name made on first start stands for the TV; the
+ *   brand, model, Android version and HLine version go with it.
  * - a **feedback log**, only when someone chooses Send Feedback Log in Personalize: the same line
  *   plus the diagnostics and log that [Diagnostics.report] puts together (addresses already masked).
  *
@@ -68,7 +68,7 @@ object UsageReport {
             val sent = runCatching { send(app, KIND_INSTALL, null) }.isSuccess
             DiagLog.i("report: install ${if (sent) "sent" else "not sent"} $version")
             if (sent) p.edit().putBoolean("sent_$version", true).putString(KEY_SENT, version).apply()
-        }, "AerialReport").apply { isDaemon = true }.start()
+        }, "HLineReport").apply { isDaemon = true }.start()
     }
 
     /** What came of the owner's press on Send Feedback Log. */
@@ -116,10 +116,10 @@ object UsageReport {
 
     private fun botBody(context: Context, kind: String, report: String?): String {
         val text = if (kind == KIND_INSTALL) {
-            "HLine TV 安装 · ${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} " +
+            "HLine Home 安装 · ${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} " +
                 "· ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) ${BuildConfig.FLAVOR} · id ${installId(context)}"
         } else {
-            "HLine TV 反馈 · ${Build.MANUFACTURER} ${Build.MODEL} · ${BuildConfig.VERSION_NAME}\n\n" +
+            "HLine Home 反馈 · ${Build.MANUFACTURER} ${Build.MODEL} · ${BuildConfig.VERSION_NAME}\n\n" +
                 (report ?: "").take(MAX_REPORT)
         }
         return JSONObject()

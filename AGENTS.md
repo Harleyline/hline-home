@@ -1,11 +1,11 @@
-# Aerial：给 AI 代理的说明
+# HLine：给 AI 代理的说明
 
 tvOS 风格的 Android TV 桌面，面向国内电视（小米、TCL 等），Kotlin + Jetpack Compose。
 
 开始任何工作前先读：
 1. `docs/HANDOFF.md`：现状、操作方式，以及**必须遵守**的规则
 2. `docs/ARCHITECTURE.md`：代码结构
-3. `docs/LITE.md`：Android 4.0–4.4 用的 Aerial Lite（`lite/` 模块），改它之前先读
+3. `docs/LITE.md`：Android 4.0–4.4 用的 HLine Lite（`lite/` 模块），改它之前先读
 4. `docs/devices/*.md`：各台电视的限制和解决办法
 5. `local/TVS.md`（如果存在）：电视的 IP、每台电视上改过的设置、户主的数据。这些是本机信息，不要复制进版本库里的文件
 
@@ -14,7 +14,7 @@ tvOS 风格的 Android TV 桌面，面向国内电视（小米、TCL 等），Ko
 ```bash
 export JAVA_HOME=/opt/homebrew/opt/openjdk@17
 ./gradlew assembleStandardRelease assembleGuardRelease
-./gradlew :lite:assembleRelease   # Android 4.x 用的 Aerial Lite
+./gradlew :lite:assembleRelease   # Android 4.x 用的 HLine Lite
 source local/tvs.env && BUILD=1 KEEP_ADB=1 TV=$XIAOMI_TV tools/install.sh   # BUILD=1：用本地编译的 APK；不加就下载最新 Release
 ```
 
@@ -25,7 +25,7 @@ source local/tvs.env && BUILD=1 KEEP_ADB=1 TV=$XIAOMI_TV tools/install.sh   # BU
 ## 代码约定
 
 - 注释和标识符用英文，界面文字放 `res/values`（英文）、`res/values-zh`（中文）、`res/values-zh-rTW`（繁体中文）、`res/values-ja`（日语）、`res/values-ko`（韩语）、`res/values-ru`（俄语）、`res/values-uk`（乌克兰语）、`res/values-kk`（哈萨克语），八份都要加，占位符要一致。手机设置页 `assets/web/index.html` 的文字在 `KEYS` / `TEXTS` 表里，同样八种语言，脚本里不要写死文字。
-- 临时在真机上预览任意语言（这台小米固件 adb 改不了系统语言）：`adb shell settings put global aerial_locale_preview ja-JP` 后重启 Aerial；用 `settings delete global aerial_locale_preview` 恢复。
+- 临时在真机上预览任意语言（这台小米固件 adb 改不了系统语言）：`adb shell settings put global hline_locale_preview ja-JP` 后重启 HLine；用 `settings delete global hline_locale_preview` 恢复。
 - 界面按 960×540dp 的画布设计（`MainActivity` 统一缩放），不要按真实 dpi 计算。
 - 动效：使用 `ui/theme/Theme.kt` 里的 `Motion` 曲线；会被打断的动画（比如焦点）用 spring；不在空闲时跑持续动画；每帧最多一次全屏绘制。
 - 遥控器可按的控件用 `ui/components/Pressable`，它只在「本控件上开始的按压」抬起时触发，这样长按打开菜单时，那次抬起不会误触菜单的第一项。
@@ -37,11 +37,11 @@ source local/tvs.env && BUILD=1 KEEP_ADB=1 TV=$XIAOMI_TV tools/install.sh   # BU
 - 抓帧：`adb shell screencap -p /sdcard/x.png` 再 `adb pull`。不要用 `adb exec-out screencap -p`，这台电视的 stdout 会混进一行 init wrapper 的日志，PNG 头被破坏。
 - 拿不到画面（10595 字节的纯黑 PNG）是这台电视合成器休眠，**多按几次 HOME 再抓一次**就行，不要动电源键；连续两张字节完全一样说明是旧帧。
 - `uiautomator dump` 在这台电视上经常报 `null root node`，此时 `/sdcard/ui.xml` 留着上一次的旧树——**先 `rm` 再 dump**，否则会拿旧界面当证据（为此误判过一次）。
-- 验证数据类的改动（天气、AQI、城市）优先看日志：`adb logcat -d -t 3000 | grep AerialDiag` 里有 `weather: ... place=杭州 celsius=21 hum=78 aqi=80` 这样一行，不用截图就能核对。
+- 验证数据类的改动（天气、AQI、城市）优先看日志：`adb logcat -d -t 3000 | grep HLineDiag` 里有 `weather: ... place=杭州 celsius=21 hum=78 aqi=80` 这样一行，不用截图就能核对。
 
 ## 不要做
 
-- Aerial、安装脚本和给代理的说明（`site/agent.md`、`site/adapt.md`）只安装 Aerial 自己，这是项目的根本。不要加入任何会下载、安装或推荐其他 App 的代码或说明（应用商店、ADB 开启器、各种工具），也不要加第三方 SDK、在应用里连 adbd 的 shell 通道，或者内容不归我们管的第三方服务器；审 PR 时这类改动一律拦下，交给户主决定。
+- HLine、安装脚本和给代理的说明（`site/agent.md`、`site/adapt.md`）只安装 HLine 自己，这是项目的根本。不要加入任何会下载、安装或推荐其他 App 的代码或说明（应用商店、ADB 开启器、各种工具），也不要加第三方 SDK、在应用里连 adbd 的 shell 通道，或者内容不归我们管的第三方服务器；审 PR 时这类改动一律拦下，交给户主决定。
 - 不要停用 `com.mitv.tvhome`，也不要卸载、停用任何系统应用，除非用户明确要求且清楚后果。
 - 写 `enabled_accessibility_services` 时不要覆盖其他服务；在 zsh 里写 `${VAR}:...`，不要写 `$VAR:...`。
 - 不要删除或改动户主的数据（上传的照片、选好的壁纸、电视里别人的 APK）；清理时只按自己创建时记下的 id 删。

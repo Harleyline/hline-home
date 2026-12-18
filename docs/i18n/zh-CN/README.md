@@ -7,18 +7,15 @@
 电视亮起来的第一眼：时间、天气、你的 App，和一张会动的壁纸。没有广告，没有推荐位，没有会员
 角标。装在普通的安卓电视上，看起来比它的价格贵得多。
 
-[![English](https://img.shields.io/badge/English-5856d6?style=for-the-badge)](../../../README.md) [![简体中文](https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-111111?style=for-the-badge)](README.md)
-
-<sub>界面支持 14 种语言：<br>简体中文 · 繁體中文 · English · 日本語 · 한국어<br>Русский · Українська · Қазақша · Français · Español<br>Deutsch · ไทย · Português · العربية</sub>
-
-[![下载 APK](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD%20APK-34a853?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Harleyline/hline-home/releases/latest)
-[![官网](https://img.shields.io/badge/%E5%AE%98%E7%BD%91-hline--tv-111111?style=for-the-badge)](https://hlinetv.com)
-[![版本](https://img.shields.io/github/v/release/Harleyline/hline-home?style=flat-square&label=%E7%89%88%E6%9C%AC&color=2997ff)](https://github.com/Harleyline/hline-home/releases/latest)
+[![下载 APK](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD%20APK-34a853?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Harleyline/hline-tv/releases/latest)
+[![官网](https://img.shields.io/badge/%E5%AE%98%E7%BD%91-hline--tv-111111?style=for-the-badge)](https://harleyline.github.io/hline-tv/)
+[![版本](https://img.shields.io/github/v/release/Harleyline/hline-tv?style=flat-square&label=%E7%89%88%E6%9C%AC&color=2997ff)](https://github.com/Harleyline/hline-tv/releases/latest)
 ![Android 5.0+](https://img.shields.io/badge/Android-5.0%2B-3ddc84?style=flat-square&logo=android&logoColor=white)
 ![11 MB](https://img.shields.io/badge/%E4%BD%93%E7%A7%AF-11%20MB-8e8e93?style=flat-square)
 ![14 种语言](https://img.shields.io/badge/%E8%AF%AD%E8%A8%80-14%20%E7%A7%8D-5856d6?style=flat-square)
 [![MIT](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-555555?style=flat-square)](LICENSE)
 
+[English](../../../README.md) · 简体中文
 
 <img src="../../img/home.jpg" alt="HLine Home 首页：航拍壁纸、日期与天气、玻璃底板上一排 App" width="100%">
 
@@ -66,7 +63,7 @@
 **一条命令。** 先在电视上打开 ADB 调试（见下表），然后在电脑上：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Harleyline/hline-home/main/tools/install.sh | TV=192.168.1.20 bash
+curl -fsSL https://raw.githubusercontent.com/Harleyline/hline-tv/main/tools/install.sh | TV=192.168.1.20 bash
 ```
 
 **或者手动：**
@@ -78,7 +75,7 @@ adb install HLine-TV.apk
 
 装好后按系统提示，把 HLine Home 选成桌面即可。
 
-| 文件（在 [Releases](https://github.com/Harleyline/hline-home/releases/latest) 页面） | 说明 |
+| 文件（在 [Releases](https://github.com/Harleyline/hline-tv/releases/latest) 页面） | 说明 |
 |---|---|
 | `HLine-TV.apk` | 标准版，Android 5.0 及以上，先试这个 |
 | `HLine-TV-Guard.apk` | 电视不允许安装桌面类应用时用，功能一样，打包方式不同 |
@@ -149,12 +146,12 @@ adb install HLine-TV.apk
 ## 更新
 
 装一次，之后在电视上更新：控制中心出现新版本时点「下载并安装」，所有设置都保留。每个版本都在
-[Releases](https://github.com/Harleyline/hline-home/releases) 页，改了什么见
+[Releases](https://github.com/Harleyline/hline-tv/releases) 页，改了什么见
 [CHANGELOG.md](../../../CHANGELOG.md)。
 
 ## 致谢与许可
 
-HLine Home 基于 Aerial（MIT）与 ClearYourTV 的思路构建，感谢原作者与贡献者。第三方素材与许可见
+HLine Home 基于 MIT 许可的开源组件构建。第三方素材与许可见
 [CREDITS.md](../../../CREDITS.md)。
 
 HLine Home 是独立的个人项目，与 Apple、小米、索尼等公司无关。航拍影片来自公开可用的流媒体地址，

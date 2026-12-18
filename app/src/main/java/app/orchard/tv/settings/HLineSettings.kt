@@ -12,7 +12,7 @@ import app.orchard.tv.apps.IconLibrary
 import app.orchard.tv.guard.GuardSetup
 import app.orchard.tv.system.DeviceClass
 import app.orchard.tv.system.IdlePower
-import app.orchard.tv.wallpaper.AerialQuality
+import app.orchard.tv.wallpaper.HLineQuality
 import java.security.MessageDigest
 
 /**
@@ -58,9 +58,9 @@ enum class Effects(val key: String) {
 }
 
 /**
- * The language Aerial speaks, chosen in Personalize rather than on the TV: the firmware's own
+ * The language HLine speaks, chosen in Personalize rather than on the TV: the firmware's own
  * language menu is often four entries deep and, on the sets this ships to, cannot be set over
- * ADB at all. System follows the TV; every other entry overrides it for Aerial alone, through
+ * ADB at all. System follows the TV; every other entry overrides it for HLine alone, through
  * [MainActivity]'s attachBaseContext, so the date, the clock and the weather's place change too.
  */
 enum class AppLanguage(val tag: String) {
@@ -72,7 +72,7 @@ enum class AppLanguage(val tag: String) {
     }
 }
 
-/** Aerial's own preferences. Compose state, written on the main thread only. */
+/** HLine's own preferences. Compose state, written on the main thread only. */
 object HLineSettings {
     private const val PREFS = "settings"
     private var started = false
@@ -80,7 +80,7 @@ object HLineSettings {
 
     var focusStyle by mutableStateOf(FocusStyle.Standard); private set
 
-    /** The language Aerial speaks; [AppLanguage.System] follows the TV. */
+    /** The language HLine speaks; [AppLanguage.System] follows the TV. */
     var language by mutableStateOf(AppLanguage.System); private set
 
 
@@ -89,7 +89,7 @@ object HLineSettings {
 
     /**
      * The input to open when the TV is switched on (a set-top box, an Apple TV), by TvSource id;
-     * null for none. Home still comes back to Aerial. Issue #25.
+     * null for none. Home still comes back to HLine. Issue #25.
      */
     var bootSource by mutableStateOf<String?>(null); private set
 
@@ -106,7 +106,7 @@ object HLineSettings {
     var oneRowHome by mutableStateOf(true); private set
 
     /**
-     * Apps a row on Home: [HOME_COLUMNS], five by default as Aerial always had, six as tvOS 26 lays
+     * Apps a row on Home: [HOME_COLUMNS], five by default as HLine always had, six as tvOS 26 lays
      * them out, four for bigger tiles from the sofa. Folders follow it.
      */
     var homeColumns by mutableIntStateOf(DEFAULT_HOME_COLUMNS); private set
@@ -126,7 +126,7 @@ object HLineSettings {
      * minute in a bedroom, where the set is hardly used; thirty in a living room, where a set
      * that sleeps mid-film is a nuisance. Chosen in Personalize, a minute at a time.
      *
-     * Aerial used to drop the picture to 20% on the way there; the dimming never moved the
+     * HLine used to drop the picture to 20% on the way there; the dimming never moved the
      * panel on the TVs that matter (the firmware drives the backlight itself), so it is gone:
      * the desktop is itself until it sleeps (the owner, 1.74).
      */
@@ -158,7 +158,7 @@ object HLineSettings {
     var weatherLarge by mutableStateOf(false); private set
 
     /**
-     * The moving wallpaper (aerial films, the owner's own videos) plays on the top row whatever the
+     * The moving wallpaper (ambient films, the owner's own videos) plays on the top row whatever the
      * keys do, under a little shade, rather than only once Home has sat still (issues #360, #456).
      * The grid below and panels still stop it: they cover it.
      */
@@ -169,12 +169,16 @@ object HLineSettings {
 
     /** The air's index beside the weather (the owner, 1.74: show it, or leave the line to the sky). */
     var showAqi by mutableStateOf(true); private set
+    /** 1.65: null follows the locale and the system; true forces 24h, false forces 12h. */
+    var clock24Hour by mutableStateOf<Boolean?>(null); private set
+    /** 1.65: false is metric (°C); true reads the same figure in °F. */
+    var tempFahrenheit by mutableStateOf(false); private set
 
     /** The air's humidity beside the weather. */
     var showHumidity by mutableStateOf(true); private set
 
     /**
-     * The time over Aerial's aerial and photo screensavers (issue #240: TCL's firmware puts its own
+     * The time over HLine's film and photo screensavers (issue #240: TCL's firmware puts its own
      * clock over the system screensaver). The clock screensaver is the clock and keeps it.
      */
     var screensaverClock by mutableStateOf(true); private set
@@ -187,13 +191,13 @@ object HLineSettings {
 
     /**
      * Parental PIN (issue #10): asked before TV settings open and before hidden apps come back.
-     * Kept as a SHA-256 hash. One right entry holds for a while, until Home is pressed, Aerial
+     * Kept as a SHA-256 hash. One right entry holds for a while, until Home is pressed, HLine
      * leaves the screen or the screensaver starts.
      */
     var pinSet by mutableStateOf(false); private set
 
     /**
-     * Whether Aerial may send its anonymous install line and, when asked, a feedback log
+     * Whether HLine may send its anonymous install line and, when asked, a feedback log
      * (system/UsageReport). null until the owner answers the card in Personalize's General tab:
      * nothing is sent while it is null, so a yes is an answer given, not assumed.
      */
@@ -209,9 +213,9 @@ object HLineSettings {
     private const val UNLOCK_MS = 10 * 60 * 1000L
 
     /**
-     * Minutes of no input on Home before Aerial's screensaver starts (issue #66). The firmware's own
-     * screensaver still caps it: Aerial starts just ahead of that one, see MainActivity.
-     * [NEVER] starts none, and switches off the system's while that is Aerial's (issue #333).
+     * Minutes of no input on Home before HLine's screensaver starts (issue #66). The firmware's own
+     * screensaver still caps it: HLine starts just ahead of that one, see MainActivity.
+     * [NEVER] starts none, and switches off the system's while that is HLine's (issue #333).
      */
     var screensaverMinutes by mutableStateOf(DEFAULT_SCREENSAVER_MINUTES); private set
 
@@ -221,15 +225,15 @@ object HLineSettings {
      *  delays, which also left the row's label cut in a section narrower than the whole sheet. */
     val SCREENSAVER_MINUTES = 2..20
 
-    /** Which of Apple's files the aerial screensaver plays; Auto is the best this TV decodes (issues #198, #217). */
-    var aerialQuality by mutableStateOf(AerialQuality.Auto); private set
+    /** Which of Apple's files the film screensaver plays; Auto is the best this TV decodes (issues #198, #217). */
+    var filmQuality by mutableStateOf(HLineQuality.Auto); private set
 
     /**
-     * Which shelf of Apple's aerial catalogue the films come from: the earth from orbit, cities,
-     * landscapes or the sea. One shelf at a time, chosen in Personalize; "space" is what Aerial
+     * Which shelf of Apple's film catalogue the films come from: the earth from orbit, cities,
+     * landscapes or the sea. One shelf at a time, chosen in Personalize; "space" is what HLine
      * shipped with.
      */
-    var aerialKind by mutableStateOf("space"); private set
+    var filmKind by mutableStateOf("space"); private set
 
     var effects by mutableStateOf(Effects.Auto); private set
 
@@ -242,8 +246,8 @@ object HLineSettings {
     val lite: Boolean get() = effects == Effects.Lite
     private const val DEFAULT_SCREENSAVER_MINUTES = 5
 
-    /** The shelves of Apple's aerial catalogue, as [aerialKind] holds them (2.03: three left). */
-    val AERIAL_KINDS = setOf("space", "cities", "underwater")
+    /** The shelves of Apple's film catalogue, as [filmKind] holds them (2.03: three left). */
+    val FILM_KINDS = setOf("space", "cities", "underwater")
 
     val HOME_COLUMNS = 4..6
     private const val DEFAULT_HOME_COLUMNS = 5
@@ -264,7 +268,7 @@ object HLineSettings {
         append(" weather=$showWeather weather_right=$weatherRight weather_large=$weatherLarge")
         append(" saver_clock=$screensaverClock moves=$wallpaperAlwaysMoves")
         append(" back_saver=$backStartsScreensaver sounds=${uiSounds.key} effects=${effects.key}")
-        append(" quality=${aerialQuality.key} saver_min=$screensaverMinutes preview=$previewApps")
+        append(" quality=${filmQuality.key} saver_min=$screensaverMinutes preview=$previewApps")
         append(" standby=$standbyMinutes")
     }
 
@@ -321,8 +325,10 @@ object HLineSettings {
         showWeather = prefs.getBoolean("show_weather", true)
         showAqi = prefs.getBoolean("show_aqi", true)
         showHumidity = prefs.getBoolean("show_humidity", true)
+        clock24Hour = if (prefs.contains("clock_24_hour")) prefs.getBoolean("clock_24_hour", true) else null
+        tempFahrenheit = prefs.getBoolean("temp_fahrenheit", false)
         screensaverClock = prefs.getBoolean("screensaver_clock", true)
-        // Before 1.28 this was on or off; on meant whichever sounds Aerial played.
+        // Before 1.28 this was on or off; on meant whichever sounds HLine played.
         uiSounds = UiSounds.of(prefs.getString("ui_sounds_kind", null)) ?: when {
             !prefs.getBoolean("ui_sounds", true) -> UiSounds.Off
             Settings.System.getInt(app.contentResolver, Settings.System.SOUND_EFFECTS_ENABLED, 1) == 1 -> UiSounds.Tv
@@ -333,8 +339,11 @@ object HLineSettings {
         // range on the way in, rather than leaving the panel on a number it cannot show.
         val keptSaver = prefs.getInt("screensaver_minutes", DEFAULT_SCREENSAVER_MINUTES)
         screensaverMinutes = if (keptSaver == NEVER) NEVER else keptSaver.coerceIn(SCREENSAVER_MINUTES)
-        aerialQuality = AerialQuality.of(prefs.getString("aerial_quality", null))
-        aerialKind = prefs.getString("aerial_kind", null)?.takeIf { it in AERIAL_KINDS } ?: "space"
+        filmQuality = HLineQuality.of(
+            prefs.getString("film_quality", null) ?: prefs.getString(MigrationKeys.quality, null),
+        )
+        filmKind = (prefs.getString("film_kind", null) ?: prefs.getString(MigrationKeys.kind, null))
+            ?.takeIf { it in FILM_KINDS } ?: "space"
         effects = Effects.of(prefs.getString("effects", null))
         lowEnd = DeviceClass.lowEnd(app)
     }
@@ -357,7 +366,13 @@ object HLineSettings {
     val locked: Boolean get() = pinSet && SystemClock.elapsedRealtime() > unlockedUntil
 
     fun unlock(pin: String): Boolean {
-        if (hash(pin) != pinHash) return false
+        val current = hash(pin)
+        val legacy = legacyHash(pin)
+        if (current != pinHash && legacy != pinHash) return false
+        if (legacy == pinHash && current != pinHash) {
+            pinHash = current
+            app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putString("pin_hash", current) }
+        }
         unlockedUntil = SystemClock.elapsedRealtime() + UNLOCK_MS
         return true
     }
@@ -375,8 +390,12 @@ object HLineSettings {
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putString("pin_hash", pinHash); putBoolean("pin_arrows", pinArrows) }
     }
 
-    private fun hash(pin: String): String =
-        MessageDigest.getInstance("SHA-256").digest("aerial:$pin".toByteArray()).joinToString("") { "%02x".format(it) }
+    private fun hash(pin: String): String = hashWithSalt("hline", pin)
+
+    private fun legacyHash(pin: String): String = hashWithSalt(MigrationKeys.pinSalt, pin)
+
+    private fun hashWithSalt(salt: String, pin: String): String =
+        MessageDigest.getInstance("SHA-256").digest("$salt:$pin".toByteArray()).joinToString("") { "%02x".format(it) }
 
     fun chooseOneRowHome(on: Boolean) {
         oneRowHome = on
@@ -459,6 +478,19 @@ object HLineSettings {
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean("show_aqi", on) }
     }
 
+    /** null hands the clock back to the region and the TV's own setting. */
+    fun chooseClock24Hour(on: Boolean?) {
+        clock24Hour = on
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit {
+            if (on == null) remove("clock_24_hour") else putBoolean("clock_24_hour", on)
+        }
+    }
+
+    fun chooseTempFahrenheit(on: Boolean) {
+        tempFahrenheit = on
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean("temp_fahrenheit", on) }
+    }
+
     fun chooseShowHumidity(on: Boolean) {
         showHumidity = on
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean("show_humidity", on) }
@@ -480,15 +512,15 @@ object HLineSettings {
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean("back_starts_screensaver", on) }
     }
 
-    fun chooseAerialQuality(quality: AerialQuality) {
-        aerialQuality = quality
-        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putString("aerial_quality", quality.key) }
+    fun chooseFilmQuality(quality: HLineQuality) {
+        filmQuality = quality
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putString("film_quality", quality.key) }
     }
 
-    fun chooseAerialKind(kind: String) {
-        if (kind !in AERIAL_KINDS) return
-        aerialKind = kind
-        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putString("aerial_kind", kind) }
+    fun chooseFilmKind(kind: String) {
+        if (kind !in FILM_KINDS) return
+        filmKind = kind
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putString("film_kind", kind) }
     }
 
     fun chooseScreensaverMinutes(minutes: Int) {
@@ -522,10 +554,11 @@ object HLineSettings {
         this.language = language
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putString(LANGUAGE_KEY, language.tag) }
         // The test hook in [localized] overrides this setting, so a leftover
-        // `settings put global aerial_locale_preview xx-XX` (a screenshot session, a report) would
+        // `settings put global hline_locale_preview xx-XX` (a screenshot session, a report) would
         // keep the old language on screen and make choosing one here look broken. Choosing is the
         // owner speaking: the hook goes.
-        runCatching { Settings.Global.putString(app.contentResolver, "aerial_locale_preview", null) }
+        runCatching { Settings.Global.putString(app.contentResolver, "hline_locale_preview", null) }
+        runCatching { Settings.Global.putString(app.contentResolver, MigrationKeys.localePreview, null) }
     }
 
     private const val LANGUAGE_KEY = "language"
@@ -540,11 +573,12 @@ object HLineSettings {
      * [context] reading the language chosen in Personalize: its strings, its dates. The activity
      * attaches with this (MainActivity.attachBaseContext), and so does anything that reads a name
      * off the application's context alone — the wallpaper names, which Home takes once at start.
-     * A test hook on top: `adb shell settings put global aerial_locale_preview ja-JP` reads that
+     * A test hook on top: `adb shell settings put global hline_locale_preview ja-JP` reads that
      * language whatever the setting says.
      */
     fun localized(context: Context): Context {
-        val preview = Settings.Global.getString(context.contentResolver, "aerial_locale_preview")
+        val preview = Settings.Global.getString(context.contentResolver, "hline_locale_preview")
+            ?: Settings.Global.getString(context.contentResolver, MigrationKeys.localePreview)
         val tag = preview?.takeIf { it.isNotEmpty() } ?: localeTag(context)
         if (tag.isNullOrEmpty()) return context
         val conf = android.content.res.Configuration(context.resources.configuration)

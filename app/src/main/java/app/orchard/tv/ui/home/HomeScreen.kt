@@ -86,7 +86,7 @@ import app.orchard.tv.apps.AppEntry
 import app.orchard.tv.ui.control.ControlCenter
 import app.orchard.tv.ui.wallpaper.SheetCovers
 import app.orchard.tv.ui.wallpaper.WallpaperSheet
-import app.orchard.tv.wallpaper.AerialFormats
+import app.orchard.tv.wallpaper.HLineFormats
 import app.orchard.tv.wallpaper.ScreensaverMode
 import app.orchard.tv.wallpaper.Wallpapers
 import app.orchard.tv.weather.Weather
@@ -243,7 +243,7 @@ private class GridMetrics(screenW: Dp, screenH: Dp, val columns: Int, oneRow: Bo
      * it, the grid's glass comes in, the film stops past half of it. The top row's way up to
      * [restY], but never less than half a row: two rows four a row sit as high as [restY] or
      * higher, and at zero or less Home counted as scrolled past the shelf while still on it,
-     * and the aerial film never played.
+     * and the film film never played.
      */
     val collapse = (topRowY - restY).coerceAtLeast(pitchY / 2)
 
@@ -328,22 +328,22 @@ fun HomeScreen(
     val focusedRow = if (pillFocused || focusedIndex < 0) 0 else focusedIndex / columns
     val gridEnabled = overlay == Overlay.None
 
-    // The aerial wallpaper's film, and how far it shows through.
+    // The film wallpaper's film, and how far it shows through.
     val filmCover = remember { Animatable(0f) }
     val liveFilm = remember { LiveFilm() }
     DisposableEffect(liveFilm) {
         LiveFilm.onHome = liveFilm
         onDispose { if (LiveFilm.onHome === liveFilm) LiveFilm.onHome = null }
     }
-    // A screensaver of aerials over the aerial wallpaper carries the wallpaper's film on, one shot
+    // A screensaver of films over the film wallpaper carries the wallpaper's film on, one shot
     // from Home to screensaver: the apps fade, the clock moves to the corner. Whether the film is
     // moving already or still on its frame (Back on the top row), as long as Home shows it: on the
     // top row with nothing over it. A film that does not move within FILM_SAVER_WAIT_MS hands over
     // to the screensaver's own films.
     var filmFailed by remember(vm.screensaverVisible) { mutableStateOf(false) }
     val filmSaverChosen = remember(vm.screensaverVisible) {
-        vm.screensaverVisible && Wallpapers.selectedId == Wallpapers.LIVE && Wallpapers.screensaver == ScreensaverMode.Aerial &&
-            AerialFormats.screensaverCarriesWallpaper(appContext) &&
+        vm.screensaverVisible && Wallpapers.selectedId == Wallpapers.LIVE && Wallpapers.screensaver == ScreensaverMode.Films &&
+            HLineFormats.screensaverCarriesWallpaper(appContext) &&
             (filmCover.value > 0.5f || focusedRow == 0 && overlay == Overlay.None && moving == null)
     }
     val filmSaver = filmSaverChosen && !filmFailed
@@ -656,7 +656,7 @@ fun HomeScreen(
         // Beside Home rather than in it: Home is not drawn (alpha 0) under a whole frost or once
         // its picture stands in under Control Center, and a SurfaceView in a layer that is not
         // drawn cuts no hole in the window, so the paused film showed as the window's black
-        // (Xiaomi MiTV-MFTR0, the aerial wallpaper under Control Center).
+        // (Xiaomi MiTV-MFTR0, the film wallpaper under Control Center).
         // A panel over Home stands the film still (2.02): nothing behind frosted glass needs to
         // move, and sampling its frames every second was what made a panel heavy. A film chosen
         // while one is up still shows at once — LiveWallpaper lets the new one run for a moment,
@@ -664,6 +664,25 @@ fun HomeScreen(
         val filmMoves = vm.filmFront && overlay == Overlay.None && !vm.screensaverVisible && !pastShelf &&
             !inGrid && moving == null
         val sourceInput = Wallpapers.sourceInput
+        // A TV input's picture is a hardware layer under Home. Once the owner is watching the box
+        // on HDMI, the clock, weather, tiles and plate are a second UI over the film: let Home's
+        // chrome go a few seconds after the last key and bring it straight back on the next one
+        // (owner, 11-10: the Apple TV had HLine Home floating over it).
+        var chromeHidden by remember(sourceInput) { mutableStateOf(false) }
+        LaunchedEffect(sourceInput, vm.lastInputAt, overlay, vm.screensaverVisible) {
+            if (sourceInput == null || overlay != Overlay.None || vm.screensaverVisible) {
+                chromeHidden = false
+                return@LaunchedEffect
+            }
+            chromeHidden = false
+            delay(6_000L)
+            chromeHidden = true
+        }
+        val chromeAlpha by animateFloatAsState(
+            targetValue = if (chromeHidden) 0f else 1f,
+            animationSpec = tween(600),
+            label = "input chrome",
+        )
         when {
             Wallpapers.selectedId == Wallpapers.LIVE -> LiveWallpaper(
                 moving = filmMoves,
@@ -678,8 +697,8 @@ fun HomeScreen(
                 standIn = overlay == Overlay.None || overlay is Overlay.ControlCenter || overlay is Overlay.Wallpaper ||
                     (overlay is Overlay.AppMenu && overlay.inFolder == null),
                 panel = overlay != Overlay.None,
-                otherFormatSaver = vm.screensaverVisible && !filmSaver && Wallpapers.screensaver == ScreensaverMode.Aerial &&
-                    !AerialFormats.screensaverCarriesWallpaper(appContext),
+                otherFormatSaver = vm.screensaverVisible && !filmSaver && Wallpapers.screensaver == ScreensaverMode.Films &&
+                    !HLineFormats.screensaverCarriesWallpaper(appContext),
                 live = liveFilm,
             )
             // Anew for each choice, so another of the owner's videos does not keep the last one's player.
@@ -709,7 +728,7 @@ fun HomeScreen(
                 .graphicsLayer {
                     // Under the frost once it is whole, Home is not drawn at all: on MFTR0 the
                     // picture, plate and tiles cost the GPU as much again as the panel over them.
-                    alpha = if (backdropFrost > 0.999f || homeShot != null) 0f else 1f
+                    alpha = if (backdropFrost > 0.999f || homeShot != null) 0f else chromeAlpha
                 }
                 // Recorded while Control Center is open, for the picture that stands in for Home.
                 .drawWithContent {
@@ -737,12 +756,15 @@ fun HomeScreen(
             }
             // Another wallpaper chosen: nothing shows through until the new one has a frame.
             LaunchedEffect(Wallpapers.selectedId) { filmCover.snapTo(0f) }
-            // The aerial film's own glass for the grid: the one playing or stopped, else the one
+            // The film film's own glass for the grid: the one playing or stopped, else the one
             // the picture was taken from.
             val pictureClip = remember(Wallpapers.backdrop) { Wallpapers.livePictureSpot()?.first }
             val clip = if (Wallpapers.selectedId == Wallpapers.LIVE) liveFilm.film?.id ?: pictureClip else null
             LaunchedEffect(clip) { Wallpapers.showClipGlass(clip) }
             val clipGlass = Wallpapers.clipGlass?.takeIf { it.first == clip }?.second
+            // The film's glass for the dock, the same the plate rides on (HomeBackground's film).
+            val dockFilmGlass = (Wallpapers.filmFrost ?: Wallpapers.frosted).takeIf { Wallpapers.moves() && Wallpapers.backdrop != null }
+            val dockGlassAwaitsStop = Wallpapers.selectedId == Wallpapers.LIVE && clipGlass == null
             HomeBackground(
                 // The chosen wallpaper; in "Follow App" mode, light from the focused app.
                 backdrop = Wallpapers.backdrop ?: ambientApp?.art?.backdrop,
@@ -775,6 +797,18 @@ fun HomeScreen(
                     .fillMaxSize()
                     .offset { IntOffset(0, -scroll.value.roundToInt()) },
             ) {
+                // The dock's glass under the first row: composed first, so every tile and module
+                // draws over it, and drawn at the plate's own rect, so it rides with the row.
+                DockGlass(
+                    glass = Wallpapers.frosted.takeIf { Wallpapers.backdrop != null } ?: Wallpapers.backdrop,
+                    film = dockFilmGlass.takeIf { dockGlassAwaitsStop },
+                    plate = plate,
+                    scroll = { scroll.value },
+                    collapse = collapsePx,
+                    cover = { filmCover.value },
+                    filmStopped = { filmStopped },
+                    toSaver = { toSaver.value },
+                )
                 // Two blocks over the top row, each on the side Personalize puts it and at a size
                 // of its own: the weather and the clock. On one side they stack with the small one
                 // on top; on the right, two of them start under the status pill so that every line
@@ -827,6 +861,7 @@ fun HomeScreen(
                                     alignEnd = right,
                                     headInset = inset,
                                     onPillLine = onPill,
+                                    away = carrying,
                                 )
                             } else {
                                 ClockModule(
@@ -906,7 +941,9 @@ fun HomeScreen(
                             modifier = Modifier
                                 .diagLayer("tiles")
                                 // Lifted on the shelf with the plate; the clock above stays put.
-                                .offset { slot.value - IntOffset(0, lift.roundToInt()) }
+                                .offset {
+                                    slot.value - IntOffset(0, lift.roundToInt())
+                                }
                                 .then(
                                     if (index >= hiddenFrom) Modifier.graphicsLayer {
                                         alpha = (scroll.value / collapsePx * 2.5f).coerceIn(0f, 1f)
@@ -944,13 +981,17 @@ fun HomeScreen(
             Modifier
                 .align(Alignment.TopEnd)
                 .padding(top = StatusPillTop, end = metrics.margin - 14.dp)
-                .graphicsLayer { alpha = if (overlay is Overlay.ControlCenter) 0f else 1f },
+                // The pill sits outside the Box that holds the rest of Home's chrome, so it has to
+                // follow the same let-go: an Apple TV on HDMI kept this one small capsule floating
+                // over the picture after everything else had gone (owner, 11-10).
+                .graphicsLayer { alpha = if (overlay is Overlay.ControlCenter) 0f else chromeAlpha },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             StatusPill(
                 now = now,
                 network = vm.network,
-                showTime = if (dragged) pastShelf else inGrid,
+                // No time in the pill: the clock's block keeps the time, and the pill stays lean.
+                showTime = false,
                 enabled = gridEnabled && moving == null,
                 focusRequester = pillRequester,
                 modifier = Modifier
@@ -1169,7 +1210,7 @@ fun HomeScreen(
             },
         )
 
-        // Brightness on a TV whose panel Aerial cannot move (Dim): a veil over everything Aerial
+        // Brightness on a TV whose panel HLine cannot move (Dim): a veil over everything HLine
         // draws, taking no input. At 100% there is none, so the panel is as it is.
         if (Dim.fraction > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = Dim.fraction)))
     }

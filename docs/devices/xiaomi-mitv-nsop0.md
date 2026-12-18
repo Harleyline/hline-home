@@ -1,13 +1,13 @@
 # Xiaomi MiTV-NSOP0 (furyroad, Novatek)
 
 HDMI routing checked on a real TV with Android 9 (SDK 28), firmware
-`22.7.26.1365`, Aerial 1.47 standard. See #563 (HDMI) and #65 (installation).
+`22.7.26.1365`, HLine 1.47 standard. See #563 (HDMI) and #65 (installation).
 
 ## Framework names are not the physical port numbers
 
 With a PS5 connected, Xiaomi's source picker shows `PlayStation 5 / HDMI1`.
 The connected framework input is instead
-`com.novatek.hdmi3tvinput/.hdmi3TvInputService/HW6`; Aerial 1.47 displays
+`com.novatek.hdmi3tvinput/.hdmi3TvInputService/HW6`; HLine 1.47 displays
 `Hdmi3TvInput` as connected and sends `input=24`, which opens HDMI2.
 
 Explicitly starting `com.xiaomi.mitv.tvplayer/.ExternalSourceActivity` with
@@ -20,7 +20,7 @@ Explicitly starting `com.xiaomi.mitv.tvplayer/.ExternalSourceActivity` with
 | 25 | `com.novatek.hdmi1tvinput/.hdmi1TvInputService/HW4` | HDMI 3 |
 
 Each start returned `Status: ok` and the player stayed in the foreground.
-Home returned to Aerial after the probe. The NSOP0 profile reverses the
+Home returned to HLine after the probe. The NSOP0 profile reverses the
 labels and explicitly maps each hardware id to the player target. It keeps
 the framework id unchanged, so connection status and saved source references
 remain attached to the same input. Other Novatek models are not assumed to
@@ -38,7 +38,7 @@ stock labels without changing these inputs' routes:
 | 1 | NovatekDVBT | DTMB |
 | 0 | CVBSTvInput | AV |
 
-Aerial's additional USB media-player shortcut is retained.
+HLine's additional USB media-player shortcut is retained.
 
 ## Validation
 

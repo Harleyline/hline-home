@@ -52,7 +52,7 @@ import java.security.SecureRandom
  * send photos, give an app's tile a picture of one's own, and name the weather's city. Choosing
  * pictures or typing a place with a remote is slow; with a phone it is not.
  *
- * It listens on the local network while Aerial runs (see [listen]), and every address carries a
+ * It listens on the local network while HLine runs (see [listen]), and every address carries a
  * random token shown only on the TV (the QR code and the address under it), so another device on
  * the network cannot use it by guessing. The token stays the same from one start to the next.
  */
@@ -286,7 +286,7 @@ class PhoneServer private constructor(private val context: Context, private val 
     /**
      * The TV as its owner knows it, for the page's title and header (the owner, 2.19): the model
      * with its underscores and hyphens read as spaces, and the maker in front where the model does
-     * not already name it — "Xiaomi MiTV MFTP0", "Sony BRAVIA 4K GB". Nothing of Aerial's own, so
+     * not already name it — "Xiaomi MiTV MFTP0", "Sony BRAVIA 4K GB". Nothing of HLine's own, so
      * the page says which TV is being set up and nothing else.
      */
     private fun deviceName(): String {
@@ -350,7 +350,7 @@ class PhoneServer private constructor(private val context: Context, private val 
                         IconLibrary.pick(a.key) == IconLibrary.Pick.Own -> "own"
                         IconLibrary.pick(a.key) == IconLibrary.Pick.Library && IconLibrary.has(a.key) -> "library"
                         CustomIcons.has(a.key) -> "custom"
-                        IconLibrary.has(a.key) -> "library"
+                        IconLibrary.uses(a.key) && IconLibrary.has(a.key) -> "library"
                         else -> "own"
                     }
                     put(JSONObject().put("key", a.key).put("label", label).put("default", a.label).put("name", AppNames.of(a.key) ?: "")
@@ -551,7 +551,7 @@ class PhoneServer private constructor(private val context: Context, private val 
     private fun gone(empty: Boolean): Response {
         val body = """
             <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>HLine TV</title>
+            <title>HLine Home</title>
             <div style="font:16px/1.7 -apple-system,system-ui,'PingFang SC','Noto Sans CJK SC',sans-serif;
                         max-width:34em;margin:12vh auto;padding:0 22px;color:#111">
             <p>这个地址已经失效：请在电视上重新扫描二维码（长按 App → 自定义图标/名字，或个性化面板右侧）。</p>
@@ -581,7 +581,7 @@ class PhoneServer private constructor(private val context: Context, private val 
         private const val CERT_FILE = "phone-cert.der"
         private const val KEY_FILE = "phone-key.der"
         private const val KEY_PASS = "hline-phone"
-        private const val TAG = "AerialPhone"
+        private const val TAG = "HLinePhone"
         /** Enough for a batch of phone photos at full size. */
         private const val MAX_UPLOAD = 200L * 1024 * 1024
         /** As for an input's name: Home's caption has room for about this much. */
@@ -594,7 +594,7 @@ class PhoneServer private constructor(private val context: Context, private val 
         private var secureRunning: PhoneServer? = null
 
         /**
-         * Listens for as long as Aerial runs, from Home's start (MainActivity.startWork), so a
+         * Listens for as long as HLine runs, from Home's start (MainActivity.startWork), so a
          * computer can open the page at any time without Personalize open on the TV. On every
          * interface: the address the TV has may change, the page stays the same.
          */

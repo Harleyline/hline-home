@@ -31,11 +31,11 @@ import app.orchard.tv.ui.components.FilmSlot
 import app.orchard.tv.settings.HLineSettings
 import app.orchard.tv.system.DiagLog
 import app.orchard.tv.ui.theme.Motion
-import app.orchard.tv.wallpaper.Aerial
-import app.orchard.tv.wallpaper.AerialFormats
-import app.orchard.tv.wallpaper.AerialQuality
+import app.orchard.tv.wallpaper.HLineFilm
+import app.orchard.tv.wallpaper.HLineFormats
+import app.orchard.tv.wallpaper.HLineQuality
 import app.orchard.tv.wallpaper.HLineStream
-import app.orchard.tv.wallpaper.Aerials
+import app.orchard.tv.wallpaper.HLineFilms
 import app.orchard.tv.wallpaper.Wallpapers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -58,7 +58,7 @@ internal const val KEEP_STOPPED_MS = 2 * 60 * 1000L
  * (HomeScreen): which film is showing, how far in, and stepping to the next or previous one.
  */
 class LiveFilm {
-    var film by mutableStateOf<Aerial?>(null); internal set
+    var film by mutableStateOf<HLineFilm?>(null); internal set
     internal var player: ExoPlayer? = null
 
     /**
@@ -100,7 +100,7 @@ class LiveFilm {
 }
 
 /**
- * The aerial wallpaper (issue #216): Apple's film plays behind the tiles while Home is on the top
+ * The film wallpaper (issue #216): Apple's film plays behind the tiles while Home is on the top
  * row (in two rows, either row: both are on the shelf, #810), keys and all; going down into the
  * grid stops it on the frame it was showing. That frame
  * becomes the wallpaper's picture (Wallpapers.useLiveFrame), so the glass plate, the grid's frosted
@@ -168,9 +168,9 @@ fun LiveWallpaper(
 
     /** [atPicture]: from the moment the picture on screen was taken, not where the film was let go. */
     fun open(atPicture: Boolean = false): ExoPlayer {
-        val quality = AerialFormats.forWallpaper(context)
+        val quality = HLineFormats.forWallpaper(context)
         val overHttp = Build.VERSION.SDK_INT < Build.VERSION_CODES.N
-        val all = Aerials.all(context).shuffled()
+        val all = HLineFilms.all(context).shuffled()
         // The film the picture on screen came from, at that moment; else one fetched ahead.
         if (fresh) Wallpapers.forgetLeftLiveSpot()
         val spot = (if (atPicture) Wallpapers.livePictureSpot() else Wallpapers.liveSpot()).takeIf { !fresh }
@@ -263,15 +263,15 @@ fun LiveWallpaper(
     // fresh start after a Dolby Vision screensaver (only the screensaver's quality had them).
     LaunchedEffect(live.film, showing) {
         val film = live.film ?: return@LaunchedEffect
-        if (showing) HLineStream.prepareOpener(context, Aerials.all(context), film, AerialFormats.forWallpaper(context), Build.VERSION.SDK_INT < Build.VERSION_CODES.N)
+        if (showing) HLineStream.prepareOpener(context, HLineFilms.all(context), film, HLineFormats.forWallpaper(context), Build.VERSION.SDK_INT < Build.VERSION_CODES.N)
     }
 
     // The shelf of films chosen in Personalize (1.81): a shelf picked while a film of the old one
     // played kept that film until it was let go. Now the film is let go and the new shelf opens.
-    var shelf by remember { mutableStateOf(Aerials.kind()) }
+    var shelf by remember { mutableStateOf(HLineFilms.kind()) }
     var reopen by remember { mutableStateOf(0) }
-    LaunchedEffect(HLineSettings.aerialKind) {
-        val chosen = Aerials.kind()
+    LaunchedEffect(HLineSettings.filmKind) {
+        val chosen = HLineFilms.kind()
         if (chosen == shelf) return@LaunchedEffect
         shelf = chosen
         if (player != null) {
@@ -281,17 +281,17 @@ fun LiveWallpaper(
         // The new shelf's starts are fetched at once (1.90): the film that opens is one whose
         // start is already on disk, which comes on in a few frames instead of the second and a
         // half a stream takes to answer — what a wallpaper changed in Personalize is judged by.
-        val films = Aerials.all(context)
+        val films = HLineFilms.all(context)
         if (films.isNotEmpty()) {
             // Not one of the new shelf, so it counts as a candidate even where the shelf has a
             // single film (space and cities are one film each now).
-            HLineStream.prepareOpener(context, films, live.film ?: NoFilm, AerialFormats.forWallpaper(context), Build.VERSION.SDK_INT < Build.VERSION_CODES.N)
+            HLineStream.prepareOpener(context, films, live.film ?: NoFilm, HLineFormats.forWallpaper(context), Build.VERSION.SDK_INT < Build.VERSION_CODES.N)
         }
     }
 
     // A wallpaper chosen while a panel is up: run the film for a moment so the choice shows, then
     // stand it still (the owner, 2.02). On Home it plays anyway, so this is for the panels only.
-    LaunchedEffect(HLineSettings.aerialKind, Wallpapers.selectedId) {
+    LaunchedEffect(HLineSettings.filmKind, Wallpapers.selectedId) {
         if (!panel) return@LaunchedEffect
         peek++
     }
@@ -349,7 +349,7 @@ fun LiveWallpaper(
                 val h = surface?.height ?: Wallpapers.screenH
                 p.videoDecoderCounters?.let { DiagLog.i("wallpaper film dropped ${it.droppedBufferCount} of ${it.renderedOutputBufferCount + it.droppedBufferCount} frames") }
                 val before = Wallpapers.frosted
-                // Any frame of the same shot will do: an aerial moves slowly, and frosted, seconds
+                // Any frame of the same shot will do: an film moves slowly, and frosted, seconds
                 // apart look alike, while the glass of another shot showed in the grid until this
                 // one was decoded, 0.5-3 s (Xiaomi MiTV-MFTR0, issue #727).
                 glassSample?.takeIf { it.film == film && abs(it.atMs - at) <= SAME_SHOT_MS }?.let {
@@ -429,7 +429,7 @@ fun LiveWallpaper(
         } else if (cover.value > 0f && !otherFormatNow) {
             // Let go into a screensaver of its own: the picture, of an earlier moment and maybe
             // another film, showed through as the screensaver faded in over it (Xiaomi MiTV-MFTR0,
-            // Dolby Vision screensaver over the aerial wallpaper). It comes back once covered.
+            // Dolby Vision screensaver over the film wallpaper). It comes back once covered.
             delay(SAVER_COVERS_MS)
             if (player == null) cover.snapTo(0f)
         }
@@ -509,7 +509,7 @@ private var pixelCopy: Boolean? = null
  * issue #727) was more than the soft glass needs.
  */
 /** A film that is in no shelf, for calls that only need one to exclude (a shelf of one). */
-private val NoFilm = Aerial("-", "-", "-", "-", "-", "-", emptyList(), emptyList())
+private val NoFilm = HLineFilm("-", "-", "-", "-", "-", "-", emptyList(), emptyList())
 
 internal const val GLASS_EVERY_MS = 4_000L
 
@@ -719,8 +719,8 @@ private class FrameReader(private val context: android.content.Context) {
     private fun retrieverFor(id: String): MediaMetadataRetriever? {
         if (openFor == id) retriever?.let { return it }
         close0()
-        val film = Aerials.all(context).firstOrNull { it.id == id } ?: return null
-        val url = HLineStream.url(film, AerialQuality.Hd, Build.VERSION.SDK_INT < Build.VERSION_CODES.N)
+        val film = HLineFilms.all(context).firstOrNull { it.id == id } ?: return null
+        val url = HLineStream.url(film, HLineQuality.Hd, Build.VERSION.SDK_INT < Build.VERSION_CODES.N)
         val started = android.os.SystemClock.elapsedRealtime()
         val mmr = open(url, ranged = urlRefused) ?: run {
             // TCL x32a0 (Android 9): the retriever fails at once on Apple's https address that

@@ -107,7 +107,7 @@
     <string name="wp_auto_note">選んだアプリのアートワークから色を取ります。</string>
     <string name="wp_screensaver">スクリーンセーバー</string>
     <string name="ss_follow_hint">まだ選んでいないので、壁紙に合わせて表示します。壁紙が空撮なら映像を、写真なら写真を。選ぶと固定されます。</string>
-    <string name="ss_aerial">空撮</string>
+    <string name="ss_films">空撮</string>
     <string name="ss_photos">壁紙</string>
     <string name="ss_clock">時計</string>
     <string name="wp_phone_title">スキャンしてスマホで設定</string>
@@ -302,11 +302,11 @@
     <string name="st_city_no_city">この省には都市の記録がありません</string>
     <string name="st_standby">スリープまで</string>
     <string name="st_standby_hint">リモコンに触れないままテレビがスリープするまでの時間。この行で左右キーを押すと 1 分ずつ増減します（1〜30 分）。</string>
-    <string name="st_aerial_kind">空撮の種類</string>
-    <string name="st_aerial_space">宇宙</string>
-    <string name="st_aerial_cities">都市</string>
-    <string name="st_aerial_landscapes">風景</string>
-    <string name="st_aerial_underwater">水中</string>
+    <string name="st_films_kind">空撮の種類</string>
+    <string name="st_films_space">宇宙</string>
+    <string name="st_films_cities">都市</string>
+    <string name="st_films_landscapes">風景</string>
+    <string name="st_films_underwater">水中</string>
     <string name="wp_name_dunes_gilded">砂丘 · 流金</string>
     <string name="wp_name_dunes_edge">砂丘 · 一線</string>
     <string name="wp_name_waves_tide">波 · 潮痕</string>
@@ -325,9 +325,9 @@
     <string name="st_weather_off_hint">オフにすると、ホームの上部には時計だけが残ります。</string>
     <string name="st_clock_place">時計の位置</string>
     <string name="st_stats">匿名の統計</string>
-    <string name="st_stats_hint">このテレビのブランド、型番、Android のバージョン、HLine TV のバージョンだけを送ります。アカウント、写真、アプリ一覧は含みません。</string>
+    <string name="st_stats_hint">このテレビのブランド、型番、Android のバージョン、HLine Home のバージョンだけを送ります。アカウント、写真、アプリ一覧は含みません。</string>
     <string name="st_stats_title">インストール数を数えてもよいですか？</string>
-    <string name="st_stats_body">送るのはこのテレビのブランド、型番、Android のバージョン、HLine TV のバージョンだけです。アカウント、写真、アプリ、あなたを特定できる情報は含みません。ここでいつでもオフにできます。</string>
+    <string name="st_stats_body">送るのはこのテレビのブランド、型番、Android のバージョン、HLine Home のバージョンだけです。アカウント、写真、アプリ、あなたを特定できる情報は含みません。ここでいつでもオフにできます。</string>
     <string name="st_stats_allow">許可</string>
     <string name="st_stats_deny">今はしない</string>
     <string name="st_feedback">フィードバック記録</string>
@@ -340,7 +340,7 @@
     <string name="st_feedback_sent_hint">記録は開発者に届きました。ありがとうございます。</string>
     <string name="st_feedback_retry">再試行</string>
     <string name="st_feedback_failed_hint">送信できませんでした。ネットワークを確認してもう一度お試しください。</string>
-    <string name="st_version_footer">HLine TV %1$s（%2$d）</string>
+    <string name="st_version_footer">HLine Home %1$s（%2$d）</string>
     <string name="st_check_update">アップデートを確認</string>
     <string name="st_update_version">バージョン</string>
     <string name="st_update_hint">新しいバージョンがあるか確認します。結果はアップデート画面に表示され、あればそのままインストールできます。</string>
@@ -351,5 +351,19 @@
     <string name="st_cities_auto_busy">位置を取得中…</string>
     <string name="st_cities_auto_done">位置を取得しました</string>
     <string name="st_cities_auto_failed">位置を取得できませんでした。スマホでコードを読み取って設定してください。</string>
+
+    <!-- 1.65: Home status bar, calendar and weather semantics -->
+    <string name="weather_updated_at"> · %1$s 更新</string>
+
+    <!-- 1.65: clock, temperature and calendar settings -->
+    <string name="st_clock_hours">時刻表示</string>
+    <string name="st_clock_hours_hint">テレビの地域設定に従うか、12/24 時間制を固定します。</string>
+    <string name="st_clock_hours_auto">自動</string>
+    <string name="st_clock_hours_12">12 時間制</string>
+    <string name="st_clock_hours_24">24 時間制</string>
+    <string name="st_temp_unit">温度の単位</string>
+    <string name="st_temp_unit_hint">既定は摂氏。華氏は同じ値を換算して表示します。</string>
+    <string name="st_temp_c">°C</string>
+    <string name="st_temp_f">°F</string>
 </resources>
 

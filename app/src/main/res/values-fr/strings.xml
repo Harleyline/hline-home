@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HLine TV</string>
+    <string name="app_name">HLine Home</string>
     <string name="guard_name">Garde de l’accueil</string>
     <string name="guard_description">Garde cet écran d’accueil au premier plan sur les téléviseurs qui refusent d’en changer. Ne lit rien à l’écran.</string>
 
@@ -107,7 +107,7 @@
     <string name="wp_auto_note">Lumière prise de l’illustration de l’app choisie.</string>
     <string name="wp_screensaver">Économiseur d’écran</string>
     <string name="ss_follow_hint">Pas encore choisi : il suit le fond d’écran. Choisissez-en un pour le fixer.</string>
-    <string name="ss_aerial">Films</string>
+    <string name="ss_films">Films</string>
     <string name="ss_photos">Fond d\'écran</string>
     <string name="ss_clock">Horloge</string>
     <string name="wp_phone_title">Scannez pour régler depuis votre téléphone</string>
@@ -302,11 +302,11 @@
     <string name="st_city_no_city">Aucune ville listée pour cette province.</string>
     <string name="st_standby">Veille après</string>
     <string name="st_standby_hint">Combien de temps sans télécommande avant que le téléviseur s’endorme. Gauche et droite enlèvent ou ajoutent une minute : 1 à 30.</string>
-    <string name="st_aerial_kind">Films</string>
-    <string name="st_aerial_space">Espace</string>
-    <string name="st_aerial_cities">Villes</string>
-    <string name="st_aerial_landscapes">Paysages</string>
-    <string name="st_aerial_underwater">Sous-marin</string>
+    <string name="st_films_kind">Films</string>
+    <string name="st_films_space">Espace</string>
+    <string name="st_films_cities">Villes</string>
+    <string name="st_films_landscapes">Paysages</string>
+    <string name="st_films_underwater">Sous-marin</string>
     <string name="wp_name_dunes_gilded">Dunes dorées</string>
     <string name="wp_name_dunes_edge">Dunes, une ligne</string>
     <string name="wp_name_waves_tide">Vagues, traces de marée</string>
@@ -325,9 +325,9 @@
     <string name="st_weather_off_hint">Désactivée, seule l\'horloge reste en haut de l\'accueil.</string>
     <string name="st_clock_place">Côté de l\'horloge</string>
     <string name="st_stats">Statistiques anonymes</string>
-    <string name="st_stats_hint">Uniquement la marque, le modèle, la version d\'Android et la version de HLine TV de ce téléviseur. Ni compte, ni photos, ni liste d\'applications.</string>
+    <string name="st_stats_hint">Uniquement la marque, le modèle, la version d\'Android et la version de HLine Home de ce téléviseur. Ni compte, ni photos, ni liste d\'applications.</string>
     <string name="st_stats_title">Aider à compter les installations ?</string>
-    <string name="st_stats_body">Seuls la marque, le modèle, la version d\'Android et la version de HLine TV de ce téléviseur seraient envoyés. Ni compte, ni photos, ni applications, rien qui puisse vous identifier. Modifiable ici à tout moment.</string>
+    <string name="st_stats_body">Seuls la marque, le modèle, la version d\'Android et la version de HLine Home de ce téléviseur seraient envoyés. Ni compte, ni photos, ni applications, rien qui puisse vous identifier. Modifiable ici à tout moment.</string>
     <string name="st_stats_allow">Autoriser</string>
     <string name="st_stats_deny">Plus tard</string>
     <string name="st_feedback">Journal de retour</string>
@@ -340,7 +340,7 @@
     <string name="st_feedback_sent_hint">Le journal est arrivé chez le développeur. Merci.</string>
     <string name="st_feedback_retry">Réessayer</string>
     <string name="st_feedback_failed_hint">L\'envoi a échoué. Vérifiez le réseau et réessayez.</string>
-    <string name="st_version_footer">HLine TV %1$s (%2$d)</string>
+    <string name="st_version_footer">HLine Home %1$s (%2$d)</string>
     <string name="st_check_update">Rechercher des mises à jour</string>
     <string name="st_update_version">Version</string>
     <string name="st_update_hint">Cherche une version plus récente. La page de mise à jour s’ouvre avec le résultat et l’installe s’il y en a une.</string>
@@ -351,4 +351,15 @@
     <string name="st_cities_auto_busy">Localisation…</string>
     <string name="st_cities_auto_done">Position trouvée</string>
     <string name="st_cities_auto_failed">Position introuvable — scannez le code pour la définir.</string>
+
+    <!-- 1.65: clock and temperature settings -->
+    <string name="st_clock_hours">Format de l\'heure</string>
+    <string name="st_clock_hours_hint">Suit la région du téléviseur, ou fixe ici l\'affichage 12 ou 24 heures.</string>
+    <string name="st_clock_hours_auto">Automatique</string>
+    <string name="st_clock_hours_12">12 heures</string>
+    <string name="st_clock_hours_24">24 heures</string>
+    <string name="st_temp_unit">Unité de température</string>
+    <string name="st_temp_unit_hint">Celsius par défaut ; Fahrenheit convertit la même mesure.</string>
+    <string name="st_temp_c">°C</string>
+    <string name="st_temp_f">°F</string>
 </resources>

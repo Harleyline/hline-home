@@ -13,7 +13,7 @@ import androidx.compose.runtime.setValue
  * Settings.System screen_brightness either: written 79 -> 63, the picture stayed as it was (the
  * owner's test, 2026-10-30, HLineDiag "brightness: asked 26 -> 25, screen_brightness 66 -> 63").
  *
- * So the last resort is a black veil Aerial draws over its own screen: it cannot go brighter than
+ * So the last resort is a black veil HLine draws over its own screen: it cannot go brighter than
  * the panel, but it can go darker, stepped like a slider. 100% is the panel as it is.
  */
 object Dim {

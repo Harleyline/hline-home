@@ -88,7 +88,7 @@ adb shell cmd package set-home-activity app.orchard.tv/app.orchard.tv.MainActivi
 | 现象 | 处理 | 出处 |
 |---|---|---|
 | 控制中心调亮度：系统亮度值变了，屏幕背光不动 | 索尼走的是自己的图像设置，`DISPLAY_SETTINGS` 解析到 `com.sony.dtv.configsettings`，控制中心直接打开索尼的图像菜单 | `system/Brightness.kt`，BRAVIA VH1 / Android 12 / #2 |
-| 默认没有按键音 | 索尼固件常把系统按键音关掉，HLine Home 的界面音默认用自带音效 | `settings/AerialSettings.kt` 的 `UiSounds`，#160 #169 |
+| 默认没有按键音 | 索尼固件常把系统按键音关掉，HLine Home 的界面音默认用自带音效 | `settings/HLineSettings.kt` 的 `UiSounds`，#160 #169 |
 | 语音搜索的虚拟输入设备 `virtual-search` 自称是手柄 | 守护的按键过滤把它当虚拟设备放行，否则按 Home 会走错分支 | `guard/HomeGuardService.kt`，#840 |
 | 4K 面板但界面层只有 1080p | 4K 画布（`UhdCanvas`）在 MT5895 上默认不开：1.51 按「显示模式是界面 2 倍」自动开，X90K 上控制中心和网格掉帧、4K 屏保缩在左上角 | `ui/components/UhdCanvas.kt`，#645 |
 | 两个调谐器同名 | 标成「模拟/数字电视」区分 | `system/SystemState.kt`，#433 |
@@ -97,7 +97,7 @@ adb shell cmd package set-home-activity app.orchard.tv/app.orchard.tv.MainActivi
 
 ## 六、120 Hz 与效果档
 
-- BRAVIA XR 的面板是 120 Hz，但系统给界面的模式常是 60 Hz。Aerial 在 **Android 12+** 上会挑一个
+- BRAVIA XR 的面板是 120 Hz，但系统给界面的模式常是 60 Hz。HLine 在 **Android 12+** 上会挑一个
   「同分辨率、可无缝切换」的更高刷新率模式（`alternativeRefreshRates`）；索尼 2021+ 多数还是
   Android 10，用不上这条路，只能给系统一个 `preferredRefreshRate` 提示，由固件决定。
 - 内存 1.5–2 GB 的老 BRAVIA 会被 `DeviceClass` 判成低端，`效果：自动` 落到「流畅」。想要玻璃和视差，

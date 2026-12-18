@@ -105,7 +105,7 @@ fun folderEntry(folder: Folder, art: TileArt): AppEntry = AppEntry(
 )
 
 object AppCatalog {
-    private const val TAG = "AerialTiles"
+    private const val TAG = "HLineTiles"
     /** Xiaomi's app store declares only this category, not CATEGORY_LAUNCHER (MiTV-MFTR0). */
     private const val CATEGORY_APPSTORE_LAUNCHER = "android.intent.category.APPSTORE_LAUNCHER"
 
@@ -119,7 +119,7 @@ object AppCatalog {
     )
 
     /**
-     * Firmware apps drawn as Aerial's own tiles (see [TileArtFactory.forSystem]). None of them
+     * Firmware apps drawn as HLine's own tiles (see [TileArtFactory.forSystem]). None of them
      * declares a standard app category, so they are listed by package, each checked on its TV.
      */
     private val SYSTEM_TILES = mapOf(
@@ -157,6 +157,27 @@ object AppCatalog {
 
     private class Cached(val stamp: Long, val width: Int, val label: String, val art: TileArt)
     private val cache = HashMap<String, Cached>()
+
+    /**
+     * Tile pictures baked into the APK (assets/tiles/<file>), shown whatever else the app, the
+     * library or the phone carries (1.67). Apple TV+ is really a TV box app (osdX); its black
+     * tile is the owner's own artwork, and it must never fall back to the box's icon again.
+     */
+    private val baked = mapOf(
+        "com.mygithub0.tvbox0.osdX" to "apple_tv_plus.png", // Apple TV+
+    )
+
+    /** The baked tile picture of [pkg], read from the APK's assets. Off the main thread; null without one. */
+    private fun bakedTile(context: Context, pkg: String): android.graphics.drawable.Drawable? =
+        baked[pkg]?.let { file ->
+            runCatching {
+                context.assets.open("tiles/$file").use { input ->
+                    android.graphics.BitmapFactory.decodeStream(input)?.let {
+                        android.graphics.drawable.BitmapDrawable(android.content.res.Resources.getSystem(), it)
+                    }
+                }
+            }.getOrNull()
+        }
 
     /** The apps of the last load, for the phone page. */
     @Volatile var loaded: List<AppEntry> = emptyList(); private set
@@ -251,7 +272,7 @@ object AppCatalog {
                 val home = info.packageName in stockHomes
                 val later = whole != null && info.packageName !in whole
                 async {
-                    runCatching { entry(pm, info, leanback, byCategory, home, later) }
+                    runCatching { entry(context, pm, info, leanback, byCategory, home, later) }
                         .onFailure { Log.w(TAG, "left ${info.packageName} out of Home", it) }
                         .getOrNull()?.let { if (home) it.copy(label = homeLabel) else it }
                 }
@@ -267,9 +288,9 @@ object AppCatalog {
     /**
      * Places inside firmware apps worth a tile of their own. Xiaomi's children's mode lives in
      * PatchWall, which owners otherwise never open: it is where the children's channel is, and the
-     * reason to go back to PatchWall at all in a home with Aerial (issue #332). Started directly
+     * reason to go back to PatchWall at all in a home with HLine (issue #332). Started directly
      * (KidsHomeActivity on MiTV-MFTR0), it is not PatchWall's home screen, so Home Guard leaves it
-     * in front; Home comes back to Aerial.
+     * in front; Home comes back to HLine.
      */
     private fun shortcuts(context: Context, pm: PackageManager): List<AppEntry> {
         val kids = Intent("android.intent.action.ENTER_KIDS_MODE").setPackage("com.mitv.tvhome")
@@ -308,7 +329,7 @@ object AppCatalog {
      * (雷鸟, MT5879) has no launcher entry at all, and the maker's content (欢网 membership) is
      * only there (issues #110, #98). The ones Home Guard keeps away while it runs, else the other
      * Homes that are not fallbacks. Opening the tile goes through HomeGuardService.openStockLauncher,
-     * so the guard leaves it in front until Aerial is back. Launchers with an entry of their own
+     * so the guard leaves it in front until HLine is back. Launchers with an entry of their own
      * (Xiaomi's PatchWall) keep that one.
      */
     private fun stockLaunchers(pm: PackageManager): List<ActivityInfo> {
@@ -366,50 +387,21 @@ object AppCatalog {
      * square icon declared again (遥遥电视助手 on Xiaomi MiTV-MFTR0); covering the tile with it
      * blows the logo up past the edges.
      */
-    private fun isWideArtwork(d: android.graphics.drawable.Drawable): Boolean {
-        val w = d.intrinsicWidth
-        val h = d.intrinsicHeight
-        return w > 0 && h > 0 && w * 100 >= h * 125
-    }
-
     private fun banner(pm: PackageManager, info: ActivityInfo, leanback: Boolean): android.graphics.drawable.Drawable? {
-        val activityBanner = densest(pm, info, info.bannerResource)
-            ?: runCatching { info.loadBanner(pm) }.getOrNull()
-        if (activityBanner != null && isWideArtwork(activityBanner)) return activityBanner
-
-        val appBanner = densest(pm, info, info.applicationInfo.banner)
-            ?: runCatching { info.applicationInfo.loadBanner(pm) }.getOrNull()
+        val activity = densest(pm, info, info.bannerResource) ?: runCatching { info.loadBanner(pm) }.getOrNull()
+        // The application's banner too, and whether the launcher is declared for Android TV or not:
+        // a TV app that does not say so still ships the artwork it made for a TV, and showing that
+        // is what the owner asks for — a tile drawn from a phone icon beside the real thing looks
+        // wrong next to the apps that have one (2.05).
+        val app = runCatching { info.applicationInfo.loadBanner(pm) }.getOrNull()
             ?: runCatching { pm.getApplicationInfo(info.packageName, 0).loadBanner(pm) }.getOrNull()
-        if (appBanner != null && isWideArtwork(appBanner)) return appBanner
-
-        if (!leanback) {
-            val lb = runCatching {
-                pm.queryIntentActivities(
-                    Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER).setPackage(info.packageName),
-                    0,
-                ).firstOrNull()?.activityInfo
-            }.getOrNull()
-            if (lb != null) {
-                val lbBanner = densest(pm, lb, lb.bannerResource) ?: runCatching { lb.loadBanner(pm) }.getOrNull()
-                if (lbBanner != null && isWideArtwork(lbBanner)) return lbBanner
-            }
-        }
-
-        val logo = densest(pm, info, info.logoResource)
-            ?: runCatching { info.loadLogo(pm) }.getOrNull()
-            ?: densest(pm, info, info.applicationInfo.logo)
-            ?: runCatching { info.applicationInfo.loadLogo(pm) }.getOrNull()
-        if (logo != null && isWideArtwork(logo)) return logo
-
-        val icon = densest(pm, info, info.iconResource)
-            ?: runCatching { info.loadIcon(pm) }.getOrNull()
-        if (icon != null && isWideArtwork(icon)) return icon
-
-        return null
+        val chosen = if (leanback) activity ?: app else activity ?: app
+        return chosen?.takeIf { it.intrinsicWidth >= it.intrinsicHeight * 4 / 3 }
+            ?: app?.takeIf { it.intrinsicWidth >= it.intrinsicHeight * 4 / 3 }
     }
 
-    /** Raised when the way a tile is drawn changes: every tile is drawn anew. */
-    private const val ART_VERSION = 9L
+    /** Raised when the way a tile is drawn changes: every tile is drawn anew (2.05). */
+    private const val ART_VERSION = 12L
 
     /** The tile drawn from the app's own art: its recipe's glyph, its banner, or its icon. */
     private fun fromApp(pm: PackageManager, info: ActivityInfo, banner: android.graphics.drawable.Drawable?, recipe: TileRecipe?): TileArt = when {
@@ -429,7 +421,7 @@ object AppCatalog {
     }.getOrNull()
 
     private fun entry(
-        pm: PackageManager, info: ActivityInfo, leanback: Boolean, byCategory: Map<String, SystemTile>,
+        context: Context, pm: PackageManager, info: ActivityInfo, leanback: Boolean, byCategory: Map<String, SystemTile>,
         stockHome: Boolean = false, later: Boolean = false,
     ): AppEntry {
         val pkg = info.packageName
@@ -457,17 +449,18 @@ object AppCatalog {
             label = runCatching { info.loadLabel(pm).toString().trim() }.getOrDefault("").ifEmpty { pkg }
             val banner = banner(pm, info, leanback)
             // A launcher declared only as a Home has an icon for phones at best (TCL's cyberui: the
-            // default robot), so it is drawn as Aerial's own.
+            // default robot), so it is drawn as HLine's own.
             val own = if (stockHome) SystemTile.Home
                 else if (system) SYSTEM_TILES[pkg] ?: byCategory[pkg] else null
             // The order a tile is looked for in, the same on every TV this APK is shared to (2.06):
             // a picture sent from the phone first — a hand-picked one is about that one app — then
-            // the icon library when it is its turn (the phone page's 精选图/App 自带 pick; by
-            // default the library's picture stands over the app's banner, as the phone page's tick
-            // has always claimed), then the banner the app brought for a TV, then Aerial's own tile
+            // the icon library, where the phone page picked 精选图 or the app is on the owner's
+            // default list (1.66; every other app shows the banner it made for a TV), then the
+            // banner the app brought for a TV, then HLine's own tile
             // for a firmware app, and last the app's own icon drawn as a tile. An explicit pick
             // only reorders: a sent picture is kept either way, and "custom" puts it back.
             val pick = IconLibrary.pick(pkg)
+            val bakedArt = bakedTile(context, pkg)
             val custom = if (pick == null || (pick == IconLibrary.Pick.Library && !IconLibrary.has(pkg))) CustomIcons.load(pkg) else null
             val library = if (custom == null && (own == null || pick == IconLibrary.Pick.Library) && IconLibrary.uses(pkg)) IconLibrary.load(pkg) else null
             val recipe = TileRecipes.of(pkg)
@@ -476,6 +469,9 @@ object AppCatalog {
             // Android's default one, so it is always there.
             art = runCatching {
                 when {
+                    // Baked into the APK and fixed: the owner's own artwork stands whatever else
+                    // there is (1.67).
+                    bakedArt != null -> TileArtFactory.fromBanner(bakedArt)
                     // A picture sent by hand is a word about that one app: it stands over the
                     // banner, which is only the app's own guess at art (2.08).
                     custom != null -> TileArtFactory.fromBanner(android.graphics.drawable.BitmapDrawable(android.content.res.Resources.getSystem(), custom))
@@ -493,10 +489,11 @@ object AppCatalog {
             }.getOrThrow()
             synchronized(cache) { cache[pkg] = Cached(stamp, TileArtFactory.W, label, art) }
             DiagLog.i("tile $pkg: ${when {
+                bakedArt != null -> "baked into the APK"
                 custom != null -> "the owner's picture"
                 banner != null && recipe?.useIcon != true -> "the app's own banner"
                 library != null -> "the icon library"
-                own != null -> "Aerial's own"
+                own != null -> "HLine's own"
                 else -> "drawn from its icon"
             }}")
             runCatching { TileDiskCache.write(pkg, TileDiskCache.key(stamp), label, art) }

@@ -12,11 +12,11 @@ import androidx.core.content.getSystemService
 import org.json.JSONObject
 
 /**
- * Apple TV's aerial screensaver films. Aerial ships only the catalogue (assets/aerials.json, built
+ * Apple TV's film screensaver films. HLine ships only the catalogue (assets/films.json, built
  * from Apple's public resources-16.tar): addresses and place names. The films themselves stream from
  * Apple's servers while the screensaver runs, the way the Apple TV plays them.
  */
-class Aerial(
+class HLineFilm(
     val id: String,
     val label: String,
     val category: String,
@@ -35,15 +35,15 @@ class Aerial(
     fun captionAt(seconds: Int, zh: Boolean): String =
         (if (zh) captionsZh else captionsLatin).lastOrNull { it.first <= seconds }?.second ?: label
 
-    fun url(quality: AerialQuality): String = when (quality) {
-        AerialQuality.DolbyVision -> dolbyVision
-        AerialQuality.Uhd -> uhd
+    fun url(quality: HLineQuality): String = when (quality) {
+        HLineQuality.DolbyVision -> dolbyVision
+        HLineQuality.Uhd -> uhd
         else -> url
     }
 }
 
 /** Which of Apple's files the screensaver streams. Auto takes the best this TV can play. */
-enum class AerialQuality(val key: String) {
+enum class HLineQuality(val key: String) {
     Auto("auto"), Hd("1080p"), Uhd("4k"), DolbyVision("dolby_vision");
 
     companion object {
@@ -59,50 +59,50 @@ enum class AerialQuality(val key: String) {
  * lists Dolby Vision: Apple's HDR files are profile 5, which has no HDR10 base layer to fall back
  * on, and decoded by anything else they come out green and purple.
  */
-object AerialFormats {
+object HLineFormats {
     @Volatile
-    private var probed: Set<AerialQuality>? = null
+    private var probed: Set<HLineQuality>? = null
 
-    fun supported(context: Context): Set<AerialQuality> = probed ?: probe(context).also { probed = it }
+    fun supported(context: Context): Set<HLineQuality> = probed ?: probe(context).also { probed = it }
 
     /** [chosen], or for Auto the best supported; a choice the TV cannot play falls back too. */
-    fun resolve(context: Context, chosen: AerialQuality): AerialQuality {
+    fun resolve(context: Context, chosen: HLineQuality): HLineQuality {
         val ok = supported(context)
-        return if (chosen != AerialQuality.Auto && chosen in ok) chosen
-        else listOf(AerialQuality.DolbyVision, AerialQuality.Uhd).firstOrNull { it in ok && (chosen == AerialQuality.Auto || it.ordinal < chosen.ordinal) }
-            ?: AerialQuality.Hd
+        return if (chosen != HLineQuality.Auto && chosen in ok) chosen
+        else listOf(HLineQuality.DolbyVision, HLineQuality.Uhd).firstOrNull { it in ok && (chosen == HLineQuality.Auto || it.ordinal < chosen.ordinal) }
+            ?: HLineQuality.Hd
     }
 
     /**
-     * What the aerial wallpaper plays: as chosen, but never Dolby Vision. A TV in Dolby Vision mode
+     * What the film wallpaper plays: as chosen, but never Dolby Vision. A TV in Dolby Vision mode
      * shows the tiles over the film with Dolby's picture settings. A screensaver that carries the
      * wallpaper's film on plays this too (Screensaver), so the two are one, with no switch.
      */
-    fun forWallpaper(context: Context): AerialQuality =
-        resolve(context, HLineSettings.aerialQuality).let { if (it == AerialQuality.DolbyVision) AerialQuality.Uhd else it }
+    fun forWallpaper(context: Context): HLineQuality =
+        resolve(context, HLineSettings.filmQuality).let { if (it == HLineQuality.DolbyVision) HLineQuality.Uhd else it }
 
     /**
-     * Whether a screensaver of aerials over the aerial wallpaper carries the wallpaper's film on, in
+     * Whether a screensaver of films over the film wallpaper carries the wallpaper's film on, in
      * its format. Auto does: going to Dolby Vision from the wallpaper's SDR showed black for 0.9–3.5 s
      * (Xiaomi MiTV-MFTR0, one 4K decoder) and most TVs blink as they switch modes. Dolby Vision
      * chosen by hand is played whatever that costs, from the wallpaper's film and moment.
      */
     fun screensaverCarriesWallpaper(context: Context): Boolean =
-        !(HLineSettings.aerialQuality == AerialQuality.DolbyVision && AerialQuality.DolbyVision in supported(context))
+        !(HLineSettings.filmQuality == HLineQuality.DolbyVision && HLineQuality.DolbyVision in supported(context))
 
-    /** What a screensaver of aerials starts in; [overWallpaper]: it begins from the aerial wallpaper's film. */
-    fun forScreensaver(context: Context, overWallpaper: Boolean): AerialQuality =
+    /** What a screensaver of films starts in; [overWallpaper]: it begins from the film wallpaper's film. */
+    fun forScreensaver(context: Context, overWallpaper: Boolean): HLineQuality =
         if (overWallpaper && screensaverCarriesWallpaper(context)) forWallpaper(context)
-        else resolve(context, HLineSettings.aerialQuality)
+        else resolve(context, HLineSettings.filmQuality)
 
     /** One step down, after a decoder failed on [quality]. */
-    fun lower(quality: AerialQuality): AerialQuality = when (quality) {
-        AerialQuality.DolbyVision -> AerialQuality.Uhd
-        else -> AerialQuality.Hd
+    fun lower(quality: HLineQuality): HLineQuality = when (quality) {
+        HLineQuality.DolbyVision -> HLineQuality.Uhd
+        else -> HLineQuality.Hd
     }
 
-    private fun probe(context: Context): Set<AerialQuality> {
-        val found = mutableSetOf(AerialQuality.Hd)
+    private fun probe(context: Context): Set<HLineQuality> {
+        val found = mutableSetOf(HLineQuality.Hd)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return found
         val codecs = runCatching { MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.filter { !it.isEncoder } }.getOrDefault(emptyList())
         fun caps(mime: String) = codecs.mapNotNull { info ->
@@ -112,7 +112,7 @@ object AerialFormats {
         val uhd = caps(MediaFormat.MIMETYPE_VIDEO_HEVC).any { c ->
             runCatching { c.videoCapabilities.areSizeAndRateSupported(3840, 2160, 30.0) }.getOrDefault(false)
         }
-        if (uhd) found += AerialQuality.Uhd
+        if (uhd) found += HLineQuality.Uhd
         val dvDecoder = caps(MediaFormat.MIMETYPE_VIDEO_DOLBY_VISION).any { c ->
             c.profileLevels.any {
                 it.profile == MediaCodecInfo.CodecProfileLevel.DolbyVisionProfileDvheStn &&
@@ -124,14 +124,14 @@ object AerialFormats {
             context.getSystemService<WindowManager>()?.defaultDisplay?.hdrCapabilities?.supportedHdrTypes
                 ?.contains(Display.HdrCapabilities.HDR_TYPE_DOLBY_VISION) == true
         }.getOrDefault(false)
-        if (uhd && dvDecoder && dvDisplay) found += AerialQuality.DolbyVision
+        if (uhd && dvDecoder && dvDisplay) found += HLineQuality.DolbyVision
         return found
     }
 }
 
-object Aerials {
+object HLineFilms {
     @Volatile
-    private var cache: List<Aerial>? = null
+    private var cache: List<HLineFilm>? = null
 
     /** The shelf [cache] holds; a shelf chosen since then is read anew. */
     @Volatile
@@ -142,7 +142,7 @@ object Aerials {
      * catalogue is parsed again whenever it changes (1.81), so a film picked while one plays shows
      * on the next start instead of the shelf the app first read.
      */
-    fun all(context: Context): List<Aerial> {
+    fun all(context: Context): List<HLineFilm> {
         val kind = kind()
         cache?.takeIf { cached == kind }?.let { return it }
         return synchronized(this) {
@@ -150,10 +150,10 @@ object Aerials {
         }
     }
 
-    fun kind(): String = HLineSettings.aerialKind.takeIf { it in KINDS } ?: "space"
+    fun kind(): String = HLineSettings.filmKind.takeIf { it in KINDS } ?: "space"
 
-    private fun load(context: Context, kind: String): List<Aerial> {
-        val root = JSONObject(context.assets.open("aerials.json").bufferedReader().use { it.readText() })
+    private fun load(context: Context, kind: String): List<HLineFilm> {
+        val root = JSONObject(context.assets.open("films.json").bufferedReader().use { it.readText() })
         val arr = root.getJSONArray("videos")
         return (0 until arr.length()).map { i ->
             val o = arr.getJSONObject(i)
@@ -161,7 +161,7 @@ object Aerials {
             // The catalogue's marks carry a Chinese and a Latin line; both are kept, and the UI
             // language picks at display time, so a switch after this was loaded still reads right.
             fun lines(at: Int) = (0 until caps.length()).map { j -> caps.getJSONArray(j).let { it.getInt(0) to it.getString(at).replace(' ', ' ') } }
-            Aerial(
+            HLineFilm(
                 id = o.getString("id"),
                 label = o.getString("label"),
                 category = o.getString("category"),
@@ -172,7 +172,7 @@ object Aerials {
                 captionsLatin = lines(2),
             )
         // One shelf of Apple's catalogue at a time, chosen in Personalize (1.80); the whole
-        // catalogue stays in assets/aerials.json. An unknown saved value falls back to space.
+        // catalogue stays in assets/films.json. An unknown saved value falls back to space.
         }.filter { film -> film.category == kind && (PICKED[kind]?.any { film.id.startsWith(it) } ?: true) }
     }
 

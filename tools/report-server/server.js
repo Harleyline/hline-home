@@ -1,7 +1,7 @@
 'use strict'
 
 /**
- * The other end of HLine TV's two reports — an install count and a feedback log.
+ * The other end of HLine Home's two reports — an install count and a feedback log.
  *
  * The app posts JSON to `<this server>/v1/install` and `<this server>/v1/feedback` (see
  * app/src/main/java/app/orchard/tv/system/UsageReport.kt). This server writes every log as a file
@@ -117,7 +117,7 @@ function index() {
     .sort((a, b) => b[1] - a[1])
     .map(([k, n]) => `<tr><td>${k}</td><td>${n}</td></tr>`)
     .join('\n')
-  return `<!doctype html><meta charset="utf-8"><title>HLine TV reports</title>
+  return `<!doctype html><meta charset="utf-8"><title>HLine Home reports</title>
 <style>
  body{font:15px/1.5 -apple-system,system-ui,sans-serif;margin:32px;color:#111;background:#fafafa}
  h1{font-size:20px;margin:0 0 4px} h2{font-size:15px;margin:28px 0 8px;color:#555}
@@ -125,7 +125,7 @@ function index() {
  li{margin:2px 0} small{color:#888;margin-left:8px}
  table{border-collapse:collapse} td{border-bottom:1px solid #e5e5e5;padding:4px 16px 4px 0}
 </style>
-<h1>HLine TV 报告</h1>
+<h1>HLine Home 报告</h1>
 <div>${names.length} 份日志 · ${installs.length} 条安装记录</div>
 <h2>最近的日志</h2><ul>${rows || '<li>还没有日志。</li>'}</ul>
 <h2>安装（按设备与版本）</h2>
@@ -184,7 +184,7 @@ const server = http.createServer(async (req, res) => {
 
   const name = logName(body, now)
   const header = [
-    `HLine TV feedback log`,
+    `HLine Home feedback log`,
     `file      ${name}`,
     `received  ${now.toISOString()}`,
     `brand     ${body.brand || ''} / ${body.manufacturer || ''}`,

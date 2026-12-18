@@ -9,7 +9,7 @@ import java.util.UUID
 
 data class ScreensaverVideo(val id: String, val name: String, val file: File)
 
-/** The owner's local films. No videos are bundled with Aerial or fetched from a third-party host. */
+/** The owner's local films. No videos are bundled with HLine or fetched from a third-party host. */
 object ScreensaverVideos {
     const val MAX_FILE_BYTES = 200L * 1024 * 1024
     private const val MAX_TOTAL_BYTES = 512L * 1024 * 1024
@@ -64,7 +64,7 @@ object ScreensaverVideos {
             check(staging.renameTo(target))
             ScreensaverVideo(id, title, File(target, "video.mp4"))
         } catch (e: Exception) {
-            Log.w("AerialVideos", "could not store a screensaver video", e)
+            Log.w("HLineVideos", "could not store a screensaver video", e)
             null
         } finally { staging.deleteRecursively() }
     }

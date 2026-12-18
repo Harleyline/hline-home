@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HLine TV</string>
-    <string name="guard_name">HLine TV · Proteção da tela inicial</string>
+    <string name="app_name">HLine Home</string>
+    <string name="guard_name">HLine Home · Proteção da tela inicial</string>
     <string name="guard_description">Mantém a tela inicial em primeiro plano nas TVs que não deixam trocar a tela inicial padrão. Não lê nada da tela.</string>
 
     <string name="greeting_morning">Bom dia</string>
@@ -107,7 +107,7 @@
     <string name="wp_auto_note">Pega a cor principal do app selecionado.</string>
     <string name="wp_screensaver">Proteção de tela</string>
     <string name="ss_follow_hint">Ainda sem escolha: segue o papel de parede. Papel aéreo leva o filme aéreo; papel fixo leva a sua imagem. Escolha um e ele fica fixo.</string>
-    <string name="ss_aerial">Aéreo</string>
+    <string name="ss_films">Aéreo</string>
     <string name="ss_photos">Papel de parede</string>
     <string name="ss_clock">Relógio</string>
     <string name="wp_phone_title">Escaneie e configure pelo celular</string>
@@ -302,11 +302,11 @@
     <string name="st_city_no_city">Não há cidades nesta província</string>
     <string name="st_standby">Suspensão automática</string>
     <string name="st_standby_hint">Quanto tempo sem tocar no controle até entrar em espera. Ajuste com esquerda e direita, de 1 a 30 minutos.</string>
-    <string name="st_aerial_kind">Fonte do aéreo</string>
-    <string name="st_aerial_space">Espaço</string>
-    <string name="st_aerial_cities">Cidades</string>
-    <string name="st_aerial_landscapes">Paisagens</string>
-    <string name="st_aerial_underwater">Sob a água</string>
+    <string name="st_films_kind">Fonte do aéreo</string>
+    <string name="st_films_space">Espaço</string>
+    <string name="st_films_cities">Cidades</string>
+    <string name="st_films_landscapes">Paisagens</string>
+    <string name="st_films_underwater">Sob a água</string>
     <string name="wp_name_dunes_gilded">Dunas · ouro</string>
     <string name="wp_name_dunes_edge">Dunas · fio</string>
     <string name="wp_name_waves_tide">Ondas · maré</string>
@@ -332,9 +332,9 @@
     <string name="st_weather_off_hint">Desligado, sobra só o relógio no topo.</string>
     <string name="st_clock_place">Posição do relógio</string>
     <string name="st_stats">Estatísticas anônimas</string>
-    <string name="st_stats_hint">Envia apenas a marca, o modelo, a versão do Android e a versão da HLine TV desta TV; sem conta, fotos ou lista de apps.</string>
+    <string name="st_stats_hint">Envia apenas a marca, o modelo, a versão do Android e a versão da HLine Home desta TV; sem conta, fotos ou lista de apps.</string>
     <string name="st_stats_title">Ajuda a contar as instalações?</string>
-    <string name="st_stats_body">Sobe apenas a marca, o modelo, a versão do Android e a versão da HLine TV desta TV; sem conta, fotos, lista de apps nem nada que identifique você. Dá para desligar aqui a qualquer momento.</string>
+    <string name="st_stats_body">Sobe apenas a marca, o modelo, a versão do Android e a versão da HLine Home desta TV; sem conta, fotos, lista de apps nem nada que identifique você. Dá para desligar aqui a qualquer momento.</string>
     <string name="st_stats_allow">Permitir</string>
     <string name="st_stats_deny">Agora não</string>
     <string name="st_feedback">Registro de diagnóstico</string>
@@ -347,7 +347,7 @@
     <string name="st_feedback_sent_hint">O registro chegou ao desenvolvedor. Obrigado.</string>
     <string name="st_feedback_retry">Tentar de novo</string>
     <string name="st_feedback_failed_hint">Não foi possível enviar; verifique a rede e tente outra vez.</string>
-    <string name="st_version_footer">HLine TV %1$s (%2$d)</string>
+    <string name="st_version_footer">HLine Home %1$s (%2$d)</string>
     <string name="st_check_update">Verificar atualizações</string>
     <string name="st_update_version">Versão</string>
     <string name="st_update_hint">Procura uma versão mais recente. A página de atualização abre com o resultado e instala, se houver.</string>
@@ -358,4 +358,15 @@
     <string name="st_cities_auto_busy">Localizando…</string>
     <string name="st_cities_auto_done">Localização encontrada</string>
     <string name="st_cities_auto_failed">Não foi possível obter a localização — escaneie o código para defini-la.</string>
+
+    <!-- 1.65: clock and temperature settings -->
+    <string name="st_clock_hours">Formato da hora</string>
+    <string name="st_clock_hours_hint">Segue a região da TV ou fixa aqui o formato de 12 ou 24 horas.</string>
+    <string name="st_clock_hours_auto">Automático</string>
+    <string name="st_clock_hours_12">12 horas</string>
+    <string name="st_clock_hours_24">24 horas</string>
+    <string name="st_temp_unit">Unidade de temperatura</string>
+    <string name="st_temp_unit_hint">Celsius por padrão; Fahrenheit converte a mesma leitura.</string>
+    <string name="st_temp_c">°C</string>
+    <string name="st_temp_f">°F</string>
 </resources>

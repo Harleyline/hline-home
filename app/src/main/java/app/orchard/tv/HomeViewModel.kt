@@ -114,7 +114,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     var currentSourceLabel by mutableStateOf<String?>(null); private set
     var homeStatus by mutableStateOf(HomeStatus.NotDefault); private set
 
-    /** Panel brightness 0..1, or null when Aerial cannot change it on this TV. */
+    /** Panel brightness 0..1, or null when HLine cannot change it on this TV. */
     var brightness by mutableStateOf<Float?>(null); private set
 
     /**
@@ -142,13 +142,13 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     /** When a key, a touch or coming back to the front last reset the idle timer (uptime ms). */
     var lastInputAt by mutableLongStateOf(0L)
 
-    /** Home is the resumed activity: the aerial wallpaper only moves while it is. */
+    /** Home is the resumed activity: the film wallpaper only moves while it is. */
     var resumed by mutableStateOf(false)
 
     /**
      * Paused only by Home's bounce on Xiaomi (HomeGuardService.backOnPause), and being brought
      * straight back: the wallpaper's film plays on as if still resumed. Let go, it left the window
-     * black where the film showed through until Aerial was back 150 ms later, and then started over
+     * black where the film showed through until HLine was back 150 ms later, and then started over
      * (MiTV-MFTR0, Android 14).
      */
     var homeBounce by mutableStateOf(false)
@@ -156,7 +156,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     /** In front for the wallpaper's film: resumed, or only bouncing off Home (homeBounce). */
     val filmFront: Boolean get() = resumed || homeBounce
 
-    /** Aerial's screensaver is up (see MainActivity's idle timer). */
+    /** HLine's screensaver is up (see MainActivity's idle timer). */
     var screensaverVisible by mutableStateOf(false)
     val screensaverSkips = ScreensaverSkips()
 
@@ -204,7 +204,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Installed from the APK alone (issue #213): nothing granted Aerial what install.sh does, and
+     * Installed from the APK alone (issue #213): nothing granted HLine what install.sh does, and
      * Home is still the stock launcher. Control Center's setup page says how to finish, once, a
      * few seconds in, when Home Guard would have bound if it were on.
      */
@@ -226,8 +226,8 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     private var packagesSeen = 0
 
     /**
-     * Apps installed or removed while Aerial was in the background (from an app store in front)
-     * send no broadcast Aerial hears: it listens only while started. Catch up when Home comes back
+     * Apps installed or removed while HLine was in the background (from an app store in front)
+     * send no broadcast HLine hears: it listens only while started. Catch up when Home comes back
      * (issue #55). Before Android 8 there is no change counter; the reload is cheap, tiles are cached.
      */
     fun reloadIfPackagesChanged() {
@@ -317,9 +317,9 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Taking over early in a boot, Aerial can list the apps before the system has registered them
+     * Taking over early in a boot, HLine can list the apps before the system has registered them
      * all, and apps that were already installed send no broadcast later: the missing ones stayed
-     * missing until Aerial restarted (Konka LED60R1, issue #394; old Konka on Android 5.1, #170).
+     * missing until HLine restarted (Konka LED60R1, issue #394; old Konka on Android 5.1, #170).
      * Looks again a minute and three minutes into the boot, and changes Home only if the list did.
      */
     private fun catchUpAfterBoot() {
@@ -343,7 +343,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         val pinned = sources.filter { it.id in HLineSettings.pinnedSources }.map { sourceEntry(context, it) }
         AppCatalog.pinnedSources = pinned
         AppCatalog.sources = sources
-        // The inputs Android itself lists can play behind Home through a TvView; the ones Aerial
+        // The inputs Android itself lists can play behind Home through a TvView; the ones HLine
         // makes up for TCL, Skyworth and the like open only in the maker's own player.
         Wallpapers.setSources(
             sources.filter { (it.kind == SourceKind.Hdmi || it.kind == SourceKind.DisplayPort) && '/' in it.id }
@@ -487,14 +487,14 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
 
     /**
      * What Control Center shows that changes while it is open with nothing to tell us: whether Home
-     * Guard is bound (it binds a few seconds after Aerial starts, and the panel kept showing "not the
+     * Guard is bound (it binds a few seconds after HLine starts, and the panel kept showing "not the
      * default home screen" until it was opened again) and the brightness, if something else sets it.
      * The volume and the network have broadcasts of their own (refreshSystem, refreshNetwork), and the
      * input list is not rebuilt here. Assigning equal values redraws nothing.
      */
     /**
      * Inputs again, for the inputs page while it lists none. Skyworth skyT963 (1AA46_V58FP,
-     * Android 9) fills its source list some 30 s after boot, after Aerial has loaded and while it
+     * Android 9) fills its source list some 30 s after boot, after HLine has loaded and while it
      * stays in front, so nothing re-probed it (PR #507, by Sakurasan, checked on that TV).
      */
     fun refreshSources() {
@@ -516,7 +516,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
 
     /**
      * The brightness alone, off the main thread, for the level only the TV can change: XGIMI's DLP
-     * light engine can be moved from the TV's own overlay, which does not pause Aerial, so Control
+     * light engine can be moved from the TV's own overlay, which does not pause HLine, so Control
      * Center polls this while its brightness row is up.
      */
     fun refreshBrightness() {
@@ -576,7 +576,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
             WifiStep.Done
         }
         // One the TV does not know yet: its own page takes the password, with the keyboard the
-        // viewer already knows from every other setting there. Aerial's list joins the networks it
+        // viewer already knows from every other setting there. HLine's list joins the networks it
         // has been on and the open ones, and leaves the typing to the TV (the owner, 1.62).
         else -> WifiStep.InSettings
     }

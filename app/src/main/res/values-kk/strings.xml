@@ -100,7 +100,7 @@
     <string name="wp_auto_note">Жарық таңдалған қолданбаның суретінен алынады.</string>
     <string name="wp_screensaver">Экран қорғаушы</string>
     <string name="ss_follow_hint">Әлі таңдалмаған, сондықтан түсқағазға ілеседі: аэрожиын түсқағазымен аэрожиын, сурет түсқағазымен фотолар, сол суреттен бастап. Бекіту үшін біреуін таңдаңыз.</string>
-    <string name="ss_aerial">Аэрожиын</string>
+    <string name="ss_films">Аэрожиын</string>
     <string name="ss_photos">Тұсқағаз</string>
     <string name="ss_clock">Сағат</string>
     <string name="wp_phone_title">Сканерлеп, телефоннан баптаңыз</string>
@@ -295,11 +295,11 @@
     <string name="st_standby">Күту режимі</string>
     <string name="st_standby_hint">Пульт тимегенде теледидар күту режиміне осынша уақыттан соң өтеді. Бұл қатарда солға және оңға басу бір минут азайтады немесе қосады: 1-ден 30-ға дейін. Жарықтық өзгермейді.</string>
     <string name="st_city_no_city">Бұл провинцияда қала жоқ</string>
-    <string name="st_aerial_kind">Әуе түсірілімі түрі</string>
-    <string name="st_aerial_space">Ғарыш</string>
-    <string name="st_aerial_cities">Қалалар</string>
-    <string name="st_aerial_landscapes">Пейзаждар</string>
-    <string name="st_aerial_underwater">Су астында</string>
+    <string name="st_films_kind">Әуе түсірілімі түрі</string>
+    <string name="st_films_space">Ғарыш</string>
+    <string name="st_films_cities">Қалалар</string>
+    <string name="st_films_landscapes">Пейзаждар</string>
+    <string name="st_films_underwater">Су астында</string>
     <string name="wp_name_dunes_gilded">Құм төбелері · Алтын</string>
     <string name="wp_name_dunes_edge">Құм төбелері · Бір сызық</string>
     <string name="wp_name_waves_tide">Толқын · Іздер</string>
@@ -318,9 +318,9 @@
     <string name="st_weather_off_hint">Өшірсеңіз, жоғарғы жақта тек сағат қалады.</string>
     <string name="st_clock_place">Сағат жағы</string>
     <string name="st_stats">Анонимді статистика</string>
-    <string name="st_stats_hint">Осы теледидардың бренді, үлгісі, Android нұсқасы және HLine TV нұсқасы ғана. Тіркелгі, фото, қолданбалар тізімі жоқ.</string>
+    <string name="st_stats_hint">Осы теледидардың бренді, үлгісі, Android нұсқасы және HLine Home нұсқасы ғана. Тіркелгі, фото, қолданбалар тізімі жоқ.</string>
     <string name="st_stats_title">Орнату санын санауға көмектесесіз бе?</string>
-    <string name="st_stats_body">Осы теледидардың бренді, үлгісі, Android нұсқасы және HLine TV нұсқасы ғана жіберіледі. Тіркелгі, фото, қолданбалар және сізді танытатын ешнәрсе жоқ. Мұнда кез келген уақытта өшіруге болады.</string>
+    <string name="st_stats_body">Осы теледидардың бренді, үлгісі, Android нұсқасы және HLine Home нұсқасы ғана жіберіледі. Тіркелгі, фото, қолданбалар және сізді танытатын ешнәрсе жоқ. Мұнда кез келген уақытта өшіруге болады.</string>
     <string name="st_stats_allow">Рұқсат ету</string>
     <string name="st_stats_deny">Қазір емес</string>
     <string name="st_feedback">Кері байланыс журналы</string>
@@ -333,7 +333,7 @@
     <string name="st_feedback_sent_hint">Журнал әзірлеушіге жетті. Рақмет.</string>
     <string name="st_feedback_retry">Қайталау</string>
     <string name="st_feedback_failed_hint">Жіберілмеді. Желіні тексеріп, қайта көріңіз.</string>
-    <string name="st_version_footer">HLine TV %1$s (%2$d)</string>
+    <string name="st_version_footer">HLine Home %1$s (%2$d)</string>
     <string name="st_check_update">Жаңартуларды тексеру</string>
     <string name="st_update_version">Нұсқа</string>
     <string name="st_update_hint">Жаңарақ нұсқаны іздейді. Нәтижесі жаңарту бетінде ашылады, бар болса сол жерде орнатылады.</string>
@@ -344,5 +344,16 @@
     <string name="st_cities_auto_busy">Анықталуда…</string>
     <string name="st_cities_auto_done">Орны анықталды</string>
     <string name="st_cities_auto_failed">Орныңызды анықтау мүмкін болмады — кодты сканерлеп, қалаңызды көрсетіңіз.</string>
+
+    <!-- 1.65: clock and temperature settings -->
+    <string name="st_clock_hours">Уақыт пішімі</string>
+    <string name="st_clock_hours_hint">Әдепкіде теледидар аймағына бағынады; мұнда 12 немесе 24 сағаттық пішімді бекітуге болады.</string>
+    <string name="st_clock_hours_auto">Авто</string>
+    <string name="st_clock_hours_12">12 сағат</string>
+    <string name="st_clock_hours_24">24 сағат</string>
+    <string name="st_temp_unit">Температура бірлігі</string>
+    <string name="st_temp_unit_hint">Әдепкіде Цельсий; Фаренгейт сол мәнді түрлендіреді.</string>
+    <string name="st_temp_c">°C</string>
+    <string name="st_temp_f">°F</string>
 </resources>
 

@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.Build
 import android.text.format.DateFormat
 import android.graphics.PorterDuff
 import android.graphics.Matrix
@@ -83,6 +84,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntSize
@@ -176,34 +178,102 @@ fun rememberNow(): State<LocalDateTime> {
 @Composable
 fun timeText(now: LocalDateTime): String {
     val context = LocalContext.current
-    // 24-hour unless the owner chose 12-hour. With the setting unset, Android falls back to the
-    // locale, and zh_CN means 12-hour, which TV clocks here never show (TCL 65S515D, issue #15).
-    val twelve = runCatching { android.provider.Settings.System.getString(context.contentResolver, android.provider.Settings.System.TIME_12_24) }.getOrNull() == "12"
-    val pattern = if (twelve) "h:mm" else "H:mm"
-    return now.format(DateTimeFormatter.ofPattern(pattern))
+    // 1.65: the app's own 24-hour choice wins; otherwise DateFormat.is24HourFormat reads the TV's
+    // setting and falls back to the region — 12h in en-US, 24h in zh/ja/ko and across Europe.
+    // Reading TIME_12_24 directly ignored a locale whose system value had never been set
+    // (TCL 65S515D, issue #15) and left Personalize no way to override it.
+    val twentyFour = HLineSettings.clock24Hour ?: DateFormat.is24HourFormat(context)
+    val pattern = if (twentyFour) "H:mm" else "h:mm"
+    return now.format(DateTimeFormatter.ofPattern(pattern, appLocale()))
 }
 
 /**
- * The language Aerial is speaking here: the one chosen in Personalize (MainActivity attaches every
+ * The language HLine is speaking here: the one chosen in Personalize (MainActivity attaches every
  * activity with it), not the process default, which stays the TV's whatever Personalize says.
  */
 @Composable
-fun appLocale(): Locale = LocalConfiguration.current.locales[0]
+fun appLocale(): Locale {
+    val conf = LocalConfiguration.current
+    // Configuration.getLocales() arrived with Android 7.0 (API 24). Home draws the date on its
+    // very first frame, so calling it on a 6.0 set killed the launcher before anything showed
+    // (MiBOX4C / Android 6.0.1 crash report, 11-07). Below N there is only the one locale.
+    @Suppress("Deprecation")
+    val single = conf.locale
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) conf.locales[0] else single
+}
 
 @Composable
 fun dateText(now: LocalDateTime): String {
     val locale = appLocale()
     // zh's best pattern runs the weekday into the date ("M月d日EEEE"); a space keeps them apart.
     val pattern = remember(locale) {
-        DateFormat.getBestDateTimePattern(locale, "MMMMdEEEE")
-            .replace(Regex("(?<=[^\\s,，'])EEEE"), " EEEE")
-            .replace(Regex("EEEE(?=[^\\s,，'])"), "EEEE ")
+        // 1.65: each region's own order rather than ICU's best guess. zh/ja/ko put the weekday
+        // after the date; en-US reads "Thursday, November 12", en-GB "Thursday, 12 November".
+        when {
+            locale.language == "zh" -> "M月d日 EEEE"
+            locale.language == "ja" -> "M月d日 EEEE"
+            locale.language == "ko" -> "M월 d일 EEEE"
+            locale.language == "en" && locale.country == "US" -> "EEEE, MMMM d"
+            locale.language == "en" -> "EEEE, d MMMM"
+            else -> DateFormat.getBestDateTimePattern(locale, "MMMMdEEEE")
+                .replace(Regex("(?<=[^\\s,，'])EEEE"), " EEEE")
+                .replace(Regex("EEEE(?=[^\\s,，'])"), "EEEE ")
+        }
     }
     // Android's SimpleDateFormat (ICU), not java.time: through desugaring, java.time gave the month
     // its stand-alone form, "23 октябрь" in Russian where a date needs "23 октября".
     val millis = now.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
     return SimpleDateFormat(pattern, locale).format(Date(millis))
 }
+
+/**
+ * 1.65: one restrained shadow for the figures and letters in the top line. Each module used to
+ * pick its own (0.28/18, 0.5/12, 0.5/8), so the same wallpaper read three ways. Glyphs keep
+ * their flat look — a drop shadow made the same icon read at two different sizes.
+ */
+internal val ChromeShadow = Shadow(Color.Black.copy(alpha = 0.32f), Offset(0f, 1.5f), blurRadius = 10f)
+
+/**
+ * 1.65: the calendar's second date. Only Simplified Chinese gets the lunar day, and on a solar
+ * term the term takes its place. Korean may follow its date with the term in its own language;
+ * English, Japanese and every other locale get nothing — the Chinese calendar is not theirs.
+ */
+@Composable
+fun calendarAside(now: LocalDateTime): String? {
+    val locale = appLocale()
+    val date = now.toLocalDate()
+    val term = Lunar.solarTermIndex(date)
+    val names = stringArrayResource(R.array.solar_terms)
+    return when (locale.language) {
+        "zh" -> when {
+            locale.country in setOf("TW", "HK", "MO") -> null
+            term != null -> names.getOrNull(term)
+            else -> Lunar.text(date)
+        }
+        "ko" -> term?.let { names.getOrNull(it) }
+        else -> null
+    }
+}
+
+private fun Int.toFahrenheit(): Int = (this * 9f / 5f + 32f).roundToInt()
+
+/** 1.65: the same temperature everywhere on Home, in the unit Personalize chose. */
+@Composable
+fun tempText(celsius: Int): String = if (HLineSettings.tempFahrenheit)
+    stringResource(R.string.weather_temp_f, celsius.toFahrenheit())
+else stringResource(R.string.weather_temp_c, celsius)
+
+/** 1.65: the day's range follows that same unit. */
+@Composable
+fun tempRange(low: Int, high: Int): String = if (HLineSettings.tempFahrenheit)
+    stringResource(R.string.weather_range_f, low.toFahrenheit(), high.toFahrenheit())
+else stringResource(R.string.weather_range, low, high)
+
+/** 1.65: the shelf clock's high/low line follows it too. */
+@Composable
+fun tempHighLow(high: Int, low: Int): String = if (HLineSettings.tempFahrenheit)
+    stringResource(R.string.weather_high_low_f, high.toFahrenheit(), low.toFahrenheit())
+else stringResource(R.string.weather_high_low, high, low)
 
 /**
  * The home background, in two states as on tvOS 26. Focus in the top row: the picture itself, with
@@ -228,12 +298,12 @@ fun HomeBackground(
     plate: Rect?,
     scroll: () -> Float,
     collapse: Float,
-    /** How far the aerial wallpaper's film shows through (LiveWallpaper): picture and plate give way to it. */
+    /** How far the film wallpaper's film shows through (LiveWallpaper): picture and plate give way to it. */
     cover: () -> Float = { 0f },
     /**
      * Shade what shows through as a picture is shaded: an input's picture, which cannot be shaded
      * ahead. A film is not shaded, moving or stopped, nor is its picture (Wallpapers): shaded, the
-     * aerials looked grey, and the screensaver carrying the film on was shaded twice (the owner,
+     * films looked grey, and the screensaver carrying the film on was shaded twice (the owner,
      * Xiaomi MiTV-MFTR0).
      */
     shadeMoving: Boolean = false,
@@ -261,11 +331,11 @@ fun HomeBackground(
     /** The chosen wallpaper: a new [frosted] of the same one waits for the top row (see Pictures). */
     wallpaper: String? = null,
     /**
-     * The film is the aerial wallpaper's, whose glass for where it stopped is ready once
+     * The film is the film wallpaper's, whose glass for where it stopped is ready once
      * [filmStopped]: until then the grid shows [filmGlass], the glass it had while it moved.
      */
     glassAwaitsStop: Boolean = false,
-    /** The grid's own glass, where it is not the picture's ([frosted]): the aerial film's (Wallpapers.clipGlass). */
+    /** The grid's own glass, where it is not the picture's ([frosted]): the film film's (Wallpapers.clipGlass). */
     gridGlass: ImageBitmap? = null,
     /**
      * The plate under the top row as a clear one: the smoke and the lit edge, no frosted picture.
@@ -301,7 +371,7 @@ fun HomeBackground(
  * beneath it: crossfaded, the screen dimmed half-way through.
  *
  * The glass the grid shows stays while it shows (issue #727): a new [frosted] of the same
- * [wallpaper] (the aerial film stopped somewhere new: the exact frame's glass a few seconds after
+ * [wallpaper] (the film film stopped somewhere new: the exact frame's glass a few seconds after
  * it stopped) waits until the glass is out of sight, on the top row, where the plate takes it over
  * with its own fade. A film that has just stopped shows [filmGlass], the glass it had moving, until
  * the glass of where it stopped is in, which is mostly that same frame's (LiveWallpaper): holding
@@ -467,7 +537,7 @@ private fun Plate(glass: ImageBitmap?, film: ImageBitmap?, plate: Rect?, scroll:
         // all over, another colour (the owner, Xiaomi MiTV-MFTR0).
         // [clear]: the plate keeps the smoke and the lit edge and drops the frosted picture, so a
         // still wallpaper reads through it as a film's does (the owner: the dock went milky over a
-        // picture and see-through over an aerial). No glass is baked at all while it is set, which
+        // picture and see-through over an film). No glass is baked at all while it is set, which
         // is the cheaper path too.
         val alpha = if (film != null || clear) 0f else visibility()
         // The film's plate, while the film shows and the plate over a picture does not hide it.
@@ -547,6 +617,68 @@ private const val FILM_SWAP_MS = 700
  */
 private const val CLEAR_SMOKE = 0.5f
 
+/**
+ * The dock's glass under the first row, as tvOS paints its dock's row: drawn first inside Home's
+ * scrolled Box, so it rides with the row — up and away with it as the grid scrolls, nothing pinned.
+ * Where the plate already reads (a still wallpaper) it stands aside — nothing changes from before.
+ * Where the plate cannot read (a moving film, the scroll) it takes over at full dock strength: the
+ * frost is baked from the film's own frosted frame — the same glass the modules ride on — so the
+ * first row always has its glass.
+ */
+@Composable
+internal fun DockGlass(
+    glass: ImageBitmap?,
+    film: ImageBitmap?,
+    plate: Rect?,
+    scroll: () -> Float,
+    collapse: Float,
+    cover: () -> Float,
+    filmStopped: () -> Float,
+    toSaver: () -> Float,
+    modifier: Modifier = Modifier,
+) {
+    if (plate == null) return
+    val density = LocalDensity.current
+    var screen by remember { mutableStateOf(Size.Zero) }
+    var still by remember { mutableStateOf<ImageBitmap?>(null) }
+    var smoke by remember { mutableStateOf<ImageBitmap?>(null) }
+    // The tint goes into the bake's own draw: no full-screen copy of the frost ahead of it (the
+    // copy was 8 MB of allocation and paint on every film frame, a hitch mid-scroll on slow sets).
+    val tint = remember { android.graphics.ColorMatrixColorFilter(PlateTint) }
+    // The smoke never changes with the film: baked once, only when the plate or screen moves.
+    LaunchedEffect(plate, screen) {
+        if (screen == Size.Zero) return@LaunchedEffect
+        val corner = with(density) { PlateCorner.toPx() }
+        val edge = with(density) { 1.2.dp.toPx() }
+        withContext(Dispatchers.Default) {
+            smoke = bakePlate(smokeGlass(), screen, plate!!, corner, edge)
+        }
+    }
+    LaunchedEffect(glass, film, plate, screen) {
+        if (screen == Size.Zero) return@LaunchedEffect
+        val corner = with(density) { PlateCorner.toPx() }
+        val edge = with(density) { 1.2.dp.toPx() }
+        withContext(Dispatchers.Default) {
+            // Over a moving film the frost comes from the film's own frosted frame (the modules'
+            // glass); over a still wallpaper, from the wallpaper's. The smoke and the lit edge
+            // stand alone only where no frame exists.
+            still = (film ?: glass)?.let { bakePlate(it, screen, plate!!, corner, edge, tint = tint) }
+        }
+    }
+    Canvas(modifier.fillMaxSize().onSizeChanged { screen = Size(it.width.toFloat(), it.height.toFloat()) }) {
+        // Full strength exactly where the plate cannot read: over a moving film (it shows only
+        // its smoke), and over the scroll. Over a still wallpaper at rest the plate reads, and
+        // this stands aside. Into the screensaver it gives way.
+        val rest = 1f - smooth(((scroll() / collapse).coerceIn(0f, 1f) / 0.55f).coerceIn(0f, 1f))
+        val alpha = (1f - rest * (1f - cover() * (1f - filmStopped()))) * (1f - toSaver())
+        if (alpha < 0.01f) return@Canvas
+        // Drawn at the plate's own rect inside the scrolled Box: the Box carries it up with the
+        // row, so the glass rides with the first row wherever the grid goes.
+        if (still != null) drawBaked(still!!, plate, alpha)
+        else smoke?.let { drawBaked(it, plate, alpha * CLEAR_SMOKE) }
+    }
+}
+
 /** The Liquid Glass plate under the top row: how far it reaches past the tiles, and its corners. */
 val PlatePadH = 26.dp
 val PlatePadV = 20.dp
@@ -582,7 +714,15 @@ private fun plateTinted(src: ImageBitmap): ImageBitmap {
  * MiTV-ASTP0, Android 9, Mali-G31, issue #183; a HuiQu projector, #181) and drawn apart they cost
  * 3 ms more a frame than the plain rounded plate.
  */
-private fun bakePlate(glass: ImageBitmap, screen: Size, plate: Rect, radius: Float, rim: Float, edge: Boolean = true): ImageBitmap {
+private fun bakePlate(
+    glass: ImageBitmap,
+    screen: Size,
+    plate: Rect,
+    radius: Float,
+    rim: Float,
+    edge: Boolean = true,
+    tint: android.graphics.ColorFilter? = null,
+): ImageBitmap {
     val w = plate.width.roundToInt().coerceAtLeast(1)
     val h = plate.height.roundToInt().coerceAtLeast(1)
     val out = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
@@ -590,7 +730,7 @@ private fun bakePlate(glass: ImageBitmap, screen: Size, plate: Rect, radius: Flo
     canvas.drawBitmap(
         glass.asAndroidBitmap(),
         Matrix().apply { setScale(screen.width / glass.width, screen.height / glass.height); postTranslate(-plate.left, -plate.top) },
-        android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG),
+        android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG).apply { colorFilter = tint },
     )
     canvas.drawBitmap(smoothMask(w, h, radius), 0f, 0f, android.graphics.Paint().apply { xfermode = android.graphics.PorterDuffXfermode(PorterDuff.Mode.DST_IN) })
     if (edge) canvas.drawBitmap(glassEdge(w, h, radius, rim).asAndroidBitmap(), 0f, 0f, null)
@@ -652,7 +792,7 @@ fun ShelfClock(
     away: Boolean = false,
 ) {
     val drift = heldDrift(saving, now)
-    val shadow = Shadow(Color.Black.copy(alpha = 0.28f), Offset(0f, 2f), blurRadius = 18f)
+    val shadow = ChromeShadow
     // The Chinese calendar's date and the weather's details in white too, only lighter in weight:
     // dimmed, they faded into an unshaded film (the owner, Xiaomi MiTV-MFTR0).
     val second = SpanStyle(fontWeight = FontWeight.W500)
@@ -675,11 +815,11 @@ fun ShelfClock(
     }
     Column(modifier, horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start) {
         // On a TV set to Chinese, the Chinese calendar's date follows, as on the iPhone's lock screen.
-        val lunar = if (appLocale().language.let { it == "zh" || it == "ja" }) Lunar.text(now.toLocalDate()) else null
+        val calendar = calendarAside(now)
         BasicText(
             buildAnnotatedString {
                 append(dateText(now))
-                if (lunar != null) withStyle(second) { append("  $lunar") }
+                if (calendar != null) withStyle(second) { append("  $calendar") }
             },
             style = Type.ModuleDetail.copy(shadow = shadow),
             modifier = aside.capBox(Type.ModuleDetail.fontSize),
@@ -694,13 +834,14 @@ fun ShelfClock(
         val slot = Weather.shown
         slot?.now?.takeIf { HLineSettings.showWeather }?.let { w ->
             val place = Weather.placeName(slot, appLocale().language)?.takeIf { it.length <= 12 }
-            val range = if (w.high != null && w.low != null) stringResource(R.string.weather_high_low, w.high, w.low) else null
+            val range = w.high?.let { h -> w.low?.let { l -> tempHighLow(h, l) } }
+            val temp = w.celsius?.let { tempText(it) }
             val detail = listOfNotNull(place, stringResource(conditionName(w.kind)), range).joinToString(" · ")
             Row(aside.padding(top = 18.dp).capBox(Type.ModuleDetail.fontSize), verticalAlignment = Alignment.CenterVertically) {
-                GlyphIcon(glyphFor(w), Color.White, 18.dp, Modifier.padding(end = 7.dp))
+                GlyphIcon(glyphFor(w), Color.White, 16.dp, Modifier.padding(end = 7.dp), shadow = true)
                 BasicText(
                     buildAnnotatedString {
-                        append("${w.celsius}°")
+                        temp?.let { append(it) }
                         withStyle(second) { append("  $detail") }
                     },
                     style = Type.ModuleDetail.copy(shadow = shadow),
@@ -732,19 +873,30 @@ fun WeatherModule(
     headInset: Dp = 0.dp,
     /** Its head sits on the pill's own line: the row is then exactly the pill's height. */
     onPillLine: Boolean = true,
+    /** The screensaver is carrying Home's wallpaper on: the block goes as the date goes (1.66). */
+    away: Boolean = false,
 ) {
     if (!HLineSettings.showWeather) return
+    // Gone in 400 ms, while the time has barely set off, as the date goes (ShelfClock's aside):
+    // left behind, the block sat at its old place alone on a screen the screensaver had taken
+    // (the owner, 1.66).
+    val asideGone by animateFloatAsState(if (away) 1f else 0f, tween(400, easing = Motion.EaseOut), label = "weather-aside")
+    val faded = modifier.graphicsLayer {
+        alpha = 1f - asideGone
+        // No offscreen buffer: it would cut the shadows above and below the lines while fading (#727).
+        compositingStrategy = CompositingStrategy.ModulateAlpha
+    }
     val slot = Weather.shown ?: return
     val w = slot.now ?: return
     val place = Weather.placeName(slot, appLocale().language)?.takeIf { it.length <= 12 }
-    val shadow = Shadow(Color.Black.copy(alpha = 0.5f), blurRadius = 12f)
+    val shadow = ChromeShadow
     // One ink for every glyph and figure in the block (1.81). The degrees, the sky's icon and the
     // air's figure were plain white while the place, the drop and the other glyphs sat at 84%, and
     // the two shades read as two styles side by side (the owner). Size carries the hierarchy now —
     // the degrees are the largest thing here — not opacity.
     val ink = Color.White
     val align = if (alignEnd) Alignment.End else Alignment.Start
-    val range = if (w.high != null && w.low != null) stringResource(R.string.weather_range, w.low, w.high) else null
+    val range = w.high?.let { h -> w.low?.let { l -> tempRange(l, h) } }
     // The town is the head line, and the air's index took its place over the drop (2.12): the two
     // are the readings one checks, and the town names what they are readings of. The range said
     // little that the degrees did not, so it only stands in when the air quality did not arrive.
@@ -777,7 +929,7 @@ fun WeatherModule(
                     if (place != null) {
                         // The pin is the located town's only: the towns the owner added are towns
                         // he put there, not ones the TV found itself (the owner, 1.74).
-                        if (slot.located) GlyphIcon(Glyph.Place, ink, 16.dp, Modifier.padding(end = 5.dp))
+                        if (slot.located) GlyphIcon(Glyph.Place, ink, 16.dp, Modifier.padding(end = 5.dp), shadow = true)
                         BasicText(place, style = detail)
                     }
                 }
@@ -790,7 +942,7 @@ fun WeatherModule(
                         val asideText = air?.toString() ?: range
                         if (asideText != null) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                GlyphIcon(asideGlyph, ink, 16.dp, Modifier.padding(end = 5.dp))
+                                GlyphIcon(asideGlyph, ink, 16.dp, Modifier.padding(end = 5.dp), shadow = true)
                                 BasicText(asideText, style = detail)
                             }
                         }
@@ -799,14 +951,14 @@ fun WeatherModule(
                                 Modifier.padding(top = if (asideText != null) 5.dp else 0.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                GlyphIcon(Glyph.RainDrop, ink, 16.dp, Modifier.padding(end = 5.dp))
+                                GlyphIcon(Glyph.RainDrop, ink, 16.dp, Modifier.padding(end = 5.dp), shadow = true)
                                 BasicText(stringResource(R.string.weather_humidity, it), style = detail)
                             }
                         }
                     }
                     Spacer(Modifier.width(16.dp))
                     BasicText(
-                        "${w.celsius}°",
+                        w.celsius?.let { tempText(it) } ?: "",
                         style = Type.ModuleTemp.copy(shadow = shadow),
                         modifier = Modifier.capBox(Type.ModuleTemp.fontSize),
                     )
@@ -815,21 +967,21 @@ fun WeatherModule(
         } else {
             Row(headRow, verticalAlignment = Alignment.CenterVertically) {
                 if (place != null) {
-                    if (slot.located) GlyphIcon(Glyph.Place, ink, 16.dp, Modifier.padding(end = 4.dp))
+                    if (slot.located) GlyphIcon(Glyph.Place, ink, 16.dp, Modifier.padding(end = 4.dp), shadow = true)
                     BasicText(place, style = Type.ModuleDetail.copy(color = ink, shadow = shadow))
                     Spacer(Modifier.width(12.dp))
                 }
-                GlyphIcon(glyphFor(w), ink, 16.dp, Modifier.padding(end = 6.dp))
+                GlyphIcon(glyphFor(w), ink, 16.dp, Modifier.padding(end = 6.dp), shadow = true)
                 BasicText(
-                    "${w.celsius}°",
+                    w.celsius?.let { tempText(it) } ?: "",
                     style = Type.ModuleDetail.copy(color = ink, shadow = shadow),
                 )
                 if (air != null) {
-                    GlyphIcon(Glyph.Air, ink, 16.dp, Modifier.padding(start = 12.dp, end = 5.dp))
-                    BasicText("$air", style = Type.ModuleDetail.copy(color = ink, shadow = shadow))
+                    GlyphIcon(Glyph.Air, ink, 16.dp, Modifier.padding(start = 12.dp, end = 5.dp), shadow = true)
+                    BasicText(air.toString(), style = Type.ModuleDetail.copy(color = ink, shadow = shadow))
                 }
                 humidity?.let {
-                    GlyphIcon(Glyph.RainDrop, ink, 16.dp, Modifier.padding(start = 12.dp, end = 5.dp))
+                    GlyphIcon(Glyph.RainDrop, ink, 16.dp, Modifier.padding(start = 12.dp, end = 5.dp), shadow = true)
                     BasicText(
                         stringResource(R.string.weather_humidity, it),
                         style = Type.ModuleDetail.copy(color = ink, shadow = shadow),
@@ -846,10 +998,10 @@ fun WeatherModule(
                     .togetherWith(slideOutVertically(tween(380, easing = Motion.EaseOut)) { h -> -h } + fadeOut(tween(160)))
             },
             label = "weather-turn",
-            modifier = modifier,
+            modifier = faded,
         ) { _ -> town() }
     } else {
-        Box(modifier) { town() }
+        Box(faded) { town() }
     }
 }
 
@@ -923,8 +1075,8 @@ fun ClockModule(
     away: Boolean = false,
 ) {
     // On a TV set to Chinese, the Chinese calendar's date follows, as on the iPhone's lock screen.
-    val lunar = if (appLocale().language.let { it == "zh" || it == "ja" }) Lunar.text(now.toLocalDate()) else null
-    val shadow = Shadow(Color.Black.copy(alpha = 0.28f), Offset(0f, 2f), blurRadius = 18f)
+    val calendar = calendarAside(now)
+    val shadow = ChromeShadow
     val dim = Color.White.copy(alpha = 0.72f)
     // The date and the lunar day in white too, only lighter in weight: dimmed, they faded into an
     // unshaded film (the owner, Xiaomi MiTV-MFTR0).
@@ -951,7 +1103,7 @@ fun ClockModule(
                 BasicText(
                     buildAnnotatedString {
                         append(dateText(now))
-                        if (lunar != null) withStyle(second) { append("  $lunar") }
+                        if (calendar != null) withStyle(second) { append("  $calendar") }
                     },
                     style = Type.ModuleDetail.copy(shadow = shadow),
                     modifier = aside,
@@ -979,7 +1131,7 @@ fun ClockModule(
             BasicText(
                 buildAnnotatedString {
                     append(dateText(now))
-                    if (lunar != null) withStyle(second) { append("  $lunar") }
+                    if (calendar != null) withStyle(second) { append("  $calendar") }
                 },
                 style = Type.ModuleDetail.copy(color = dim, shadow = shadow),
                 modifier = aside.padding(start = 12.dp),
@@ -1007,7 +1159,7 @@ private const val CAP_HEIGHT = 0.727f
 
 /**
  * Carries Home's time to where the screensaver shows it, top right and at its size, as [progress]
- * goes from 0 to 1: when the screensaver carries on the aerial wallpaper's film, Home's clock
+ * goes from 0 to 1: when the screensaver carries on the film wallpaper's film, Home's clock
  * becomes the screensaver's rather than one fading out and another in. [fontSize] is the time's
  * size on Home and [capTop] where its digits' cap top lies in this element's box.
  */
@@ -1065,7 +1217,7 @@ private fun conditionName(kind: WeatherKind): Int = when (kind) {
 fun CornerClock(now: LocalDateTime, modifier: Modifier = Modifier, toSaver: () -> Float = { 0f }, saving: Boolean = false) {
     val drift = heldDrift(saving, now)
     val dim = Color.White.copy(alpha = 0.92f)
-    val shadow = Shadow(Color.Black.copy(alpha = 0.5f), blurRadius = 8f)
+    val shadow = ChromeShadow
     Row(modifier.height(34.dp), verticalAlignment = Alignment.CenterVertically) {
         BasicText(
             timeText(now), style = Type.SmallClock.copy(fontSize = Type.Title.fontSize, color = dim, shadow = shadow),
@@ -1077,9 +1229,10 @@ fun CornerClock(now: LocalDateTime, modifier: Modifier = Modifier, toSaver: () -
                 alpha = 1f - (toSaver() * 2.5f).coerceIn(0f, 1f)
                 compositingStrategy = CompositingStrategy.ModulateAlpha
             }
-            GlyphIcon(glyphFor(w), dim, 18.dp, aside.padding(start = 16.dp, end = 6.dp))
+            GlyphIcon(glyphFor(w), dim, 16.dp, aside.padding(start = 16.dp, end = 6.dp), shadow = true)
             val place = Weather.placeName(corner, appLocale().language)?.takeIf { it.length <= 12 }
-            BasicText(listOfNotNull(place, "${w.celsius}°").joinToString(" "), style = Type.Headline.copy(color = dim, shadow = shadow), modifier = aside)
+            val temp = w.celsius?.let { tempText(it) }
+            BasicText(listOfNotNull(place, temp).joinToString(" "), style = Type.Headline.copy(color = dim, shadow = shadow), modifier = aside)
         }
     }
 }
@@ -1146,12 +1299,12 @@ fun StatusPill(
                 NetKind.Ethernet -> Glyph.Ethernet
                 NetKind.Offline -> Glyph.Offline
             }
-            GlyphIcon(glyph, fg, 17.dp, level = network.level)
+            GlyphIcon(glyph, fg, 16.dp, level = network.level, shadow = true)
             if (network.vpn) VpnBadge(fg)
             if (showTime) {
-                BasicText(timeText(now), style = Type.Headline.copy(color = fg))
+                BasicText(timeText(now), style = Type.Headline.copy(color = fg, shadow = ChromeShadow))
             }
-            GlyphIcon(Glyph.Switches, fg, 17.dp)
+            GlyphIcon(Glyph.Switches, fg, 16.dp, shadow = true)
         }
     }
 }

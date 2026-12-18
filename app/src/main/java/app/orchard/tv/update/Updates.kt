@@ -32,10 +32,10 @@ import java.net.URL
 
 /**
  * Whether a newer release is out (issues #24, #76). Most owners stay on the version they installed
- * and report bugs fixed long ago. At most once a day Aerial reads the latest release's tag from the
+ * and report bugs fixed long ago. At most once a day HLine reads the latest release's tag from the
  * website (reachable in China, unlike GitHub); Control Center then names the new version and says
  * how to update. Nothing is downloaded or installed in the background: only when the owner picks
- * "Download and Install" does Aerial fetch the new APK and hand it to the system installer
+ * "Download and Install" does HLine fetch the new APK and hand it to the system installer
  * ([install]).
  *
  * Every three hours, not once a day: several releases can come out in one day, and a TV that had
@@ -46,12 +46,12 @@ object Updates {
     private const val PREFS = "updates"
 
     /**
-     * HLine TV's own release channel (the owner, 2.19): the version file and the APK both hang off
+     * HLine Home's own release channel (the owner, 2.19): the version file and the APK both hang off
      * the latest GitHub release, so a release published there is what every TV sees. GitHub is
      * slow behind some Chinese networks, so the download also tries a mirror; the version file is
      * small enough to come straight from GitHub.
      */
-    private const val REPO = "Harleyline/hline-tv"
+    private const val REPO = "Harleyline/hline-home"
     private const val VERSION_URL = "https://github.com/$REPO/releases/latest/download/version.txt"
     private const val CHECK_EVERY_MS = 3 * 60 * 60 * 1000L
     private const val RETRY_MS = 10 * 60 * 1000L
@@ -138,9 +138,9 @@ object Updates {
     sealed interface Install {
         data object Idle : Install
         data class Downloading(val fraction: Float) : Install
-        /** The system installer is open; it asks the owner and replaces Aerial, which restarts. */
+        /** The system installer is open; it asks the owner and replaces HLine, which restarts. */
         data object Opened : Install
-        /** Aerial may not install apps yet; the TV's setting for it is open. */
+        /** HLine may not install apps yet; the TV's setting for it is open. */
         data object NeedsPermission : Install
         /** Android 6 firmware requires storage access before the APK can be saved. */
         data object NeedsStoragePermission : Install
@@ -286,7 +286,7 @@ object Updates {
         }
     }
 
-    /** Back in Aerial with the installer closed and Aerial not replaced: the owner backed out. */
+    /** Back in HLine with the installer closed and HLine not replaced: the owner backed out. */
     fun onHomeResumed() {
         if (install == Install.Opened) install = Install.Idle
     }

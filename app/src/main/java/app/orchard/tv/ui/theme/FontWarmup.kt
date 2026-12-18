@@ -22,7 +22,7 @@ object FontWarmup {
         if (started) return
         started = true
         val app = context.applicationContext
-        thread(name = "AerialFonts", priority = Thread.NORM_PRIORITY) {
+        thread(name = "HLineFonts", priority = Thread.NORM_PRIORITY) {
             runCatching {
                 val resolver = createFontFamilyResolver(app)
                 val faces = (listOf(
@@ -42,6 +42,6 @@ object FontWarmup {
         }
     }
 
-    private const val SAMPLE = "Aerial 0123456789:° 设置天气相册应用 Настройки 天気予報 날씨 アニメ " +
+    private const val SAMPLE = "HLine 0123456789:° 设置天气相册应用 Настройки 天気予報 날씨 アニメ " +
         "གཙོ་ངོས། གནམ་གཤིས། ھاۋا رايى شەھەرلەر"
 }

@@ -53,13 +53,13 @@ object Brightness {
         runCatching { context.packageManager.getPackageInfo("com.sony.dtv.configsettings", 0) }.isSuccess
 
     /**
-     * Level Aerial last pushed to the MiTV panel. The middleware's getter reports animated values
-     * and the firmware refuses third-party writes to its own setting, so Aerial tracks the level it
+     * Level HLine last pushed to the MiTV panel. The middleware's getter reports animated values
+     * and the firmware refuses third-party writes to its own setting, so HLine tracks the level it
      * set, seeded once per process from the panel itself when it has none.
      */
     private var mitvLevel: Int? = null
 
-    private const val PREFS = "aerial"
+    private const val PREFS = "film"
     private const val KEY_MITV_LEVEL = "mitv_backlight"
 
     /** The veil's level ([Dim]), kept so a restart starts where the owner left it. */
@@ -81,7 +81,7 @@ object Brightness {
         return if (value in 1..100) value else null
     }
 
-    /** Current level as 0..1, or null when Aerial cannot change it on this TV. */
+    /** Current level as 0..1, or null when HLine cannot change it on this TV. */
     fun level(context: Context): Float? {
         // XGIMI: the real brightness is the DLP light-engine level; the system screen_brightness
         // setting does not follow it (issue #241).
@@ -95,7 +95,7 @@ object Brightness {
                 if (ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_SECURE_SETTINGS) != PackageManager.PERMISSION_GRANTED) return null
                 Settings.Global.getInt(r, XIAOMI_BACKLIGHT, 50) / 100f
             }
-            // The MiTV middleware is driven over its own binder and Aerial keeps the level in its own
+            // The MiTV middleware is driven over its own binder and HLine keeps the level in its own
             // preferences, so this path does not need WRITE_SETTINGS.
             MitvPanel.usable(context) -> (mitvLevel ?: MitvPanel.level(context) ?: storedLevel(context) ?: 50) / 100f
             // MiTV firmware whose TvService does not answer: its own settings app moves the
@@ -103,7 +103,7 @@ object Brightness {
             picture != null -> picture / 100f
             // A Xiaomi TV where none of those works: its panel does not follow the standard
             // screen brightness either (79 -> 63 written, picture unchanged: MiTV-MFTP0, the
-            // owner's test 2026-10-30), so the slider dims Aerial's own screen instead ([Dim]).
+            // owner's test 2026-10-30), so the slider dims HLine's own screen instead ([Dim]).
             isXiaomi(context) -> {
                 readDim(context)
                 Dim.level()
@@ -172,7 +172,7 @@ object Brightness {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_MITV_LEVEL, target).apply()
             return true
         }
-        // MiTV firmware whose panel no route reaches: dim Aerial's own screen, as [level] shows it.
+        // MiTV firmware whose panel no route reaches: dim HLine's own screen, as [level] shows it.
         if (isXiaomi(context)) {
             Dim.of(target)
             saveDim(context, target)
@@ -204,7 +204,7 @@ object Brightness {
         // has both never has its panel probed or moved this way.
         if (!isTcl(context) && !usesXiaomiBacklight(context) && MitvPanel.usable(context)) {
             runCatching {
-                // Start the relative step from the level Aerial set last: the middleware's getter is
+                // Start the relative step from the level HLine set last: the middleware's getter is
                 // animated, so a panel reading taken mid-step is only the seed of the first step
                 // after a restart.
                 val from = mitvLevel ?: MitvPanel.level(context) ?: storedLevel(context) ?: percent
@@ -223,7 +223,7 @@ object Brightness {
             // moment later and reading it back mid-step made the slider jump.
             return next / 100f
         }
-        // A Xiaomi TV whose panel no route reaches: dim Aerial's own screen ([Dim]), which at least
+        // A Xiaomi TV whose panel no route reaches: dim HLine's own screen ([Dim]), which at least
         // moves the picture and is what the row shows.
         if (isXiaomi(context)) {
             Dim.of(next)

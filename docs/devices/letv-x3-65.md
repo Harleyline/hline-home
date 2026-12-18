@@ -35,7 +35,7 @@ EUI 的内存管理器会定向强杀非厂商包名的应用（events 日志 `a
 
 ## 为什么接管不稳定：框架层强杀（这台最终不建议）
 
-events 日志的模式：守护拉起 Aerial → 紧接着 system_server 强杀
+events 日志的模式：守护拉起 HLine → 紧接着 system_server 强杀
 （`Force stopping ... from pid <system_server>`），且紧跟
 `PhoneWindowManager.interceptKeyBeforeDispatching`（HOME 键拦截）——
 EUI 5.0.1 的框架在处理 HOME 时会强杀任何非配置桌面的桌面类应用。
@@ -46,7 +46,7 @@ standard/guard 版、改不改包名都一样；强杀还会清空无障碍绑�
 
 ## 和超4 X55 的对照
 
-同品牌较新的超4 X55（Android 6.0，[issue #510](https://github.com/Harleyline/hline-home/issues/510) 第一条评论）
+同品牌较新的超4 X55（Android 6.0，[issue #510](https://github.com/Harleyline/hline-tv/issues/510) 第一条评论）
 改包名后完全稳定——两代 EUI 的内存管理器放行规则不同。
 
 卸载还原：`pm uninstall com.stv.tvhome`

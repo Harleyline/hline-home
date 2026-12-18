@@ -19,6 +19,7 @@ import app.orchard.tv.R
 import app.orchard.tv.guard.GuardSetup
 import app.orchard.tv.settings.HLineSettings
 import app.orchard.tv.settings.AppLanguage
+import app.orchard.tv.settings.MigrationKeys
 import app.orchard.tv.system.DiagLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -48,12 +49,15 @@ data class Wallpaper(
     val caption: String? = null,
 )
 
-/** System: none of Aerial's; the TV's own screensaver starts as the firmware has it (SystemScreensaver). */
+/** System: none of HLine's; the TV's own screensaver starts as the firmware has it (SystemScreensaver). */
 enum class ScreensaverMode(val key: String) {
-    Aerial("aerial"), Photos("photos"), Clock("clock"), Videos("videos"), System("system");
+    Films("films"), Photos("photos"), Clock("clock"), Videos("videos"), System("system");
 
     companion object {
-        fun of(key: String?) = entries.firstOrNull { it.key == key } ?: Aerial
+        fun of(key: String?): ScreensaverMode = when (key) {
+            MigrationKeys.screensaver -> Films
+            else -> entries.firstOrNull { it.key == key } ?: Films
+        }
     }
 }
 
@@ -61,13 +65,13 @@ enum class ScreensaverMode(val key: String) {
  * Everything behind the home screen: which wallpaper is chosen, where pictures come from, and what
  * the screensaver shows. Sources:
  *
- * - Built-in: Aerial's own Mac-style pictures, drawn on the TV ([Gradients]).
+ * - Built-in: HLine's own Mac-style pictures, drawn on the TV ([Gradients]).
  * - Daily: Bing's photo of the day (cn.bing.com, reachable from China without a proxy). The last
  *   eight are kept; "daily:latest" always follows the newest.
  * - Photos: pictures uploaded from a phone through the setup page ([PhoneServer]). "photos:rotate"
  *   shows a different one of them each day (issue #27).
  * - Auto: the previous behaviour, light taken from the focused app's artwork.
- * - Live: Apple's aerial films, moving once Home has sat still a while (ui/home/LiveWallpaper.kt).
+ * - Live: Apple's ambient films, moving once Home has sat still a while (ui/home/LiveWallpaper.kt).
  *   Its picture is the frame the film last stopped on, so the glass and the grid match it.
  * - Video: the owner's own films, sent from the phone (ScreensaverVideos), moving the same way
  *   (ui/home/VideoWallpaper.kt), with the frame they stopped on as the picture (issues #410, #583).
@@ -83,7 +87,7 @@ object Wallpapers {
     private const val DAILY_RETRY_MS = 30 * 60 * 1000L
     const val AUTO = "auto"
     const val ROTATE_PHOTOS = "photos:rotate"
-    const val LIVE = "aerial:live"
+    const val LIVE = "films:live"
     const val VIDEOS = "videos:mine"
     const val VIDEO_PREFIX = "video:"
     const val SOURCE_PREFIX = "source:"
@@ -126,21 +130,21 @@ object Wallpapers {
     var items by mutableStateOf<List<Wallpaper>>(emptyList()); private set
     var selectedId by mutableStateOf(LATEST_DAILY); private set
     /** The screensaver the owner chose; null while it follows the wallpaper ([screensaver]). */
-    private var chosenScreensaver by mutableStateOf<ScreensaverMode?>(ScreensaverMode.Aerial)
+    private var chosenScreensaver by mutableStateOf<ScreensaverMode?>(ScreensaverMode.Films)
 
     /**
-     * The screensaver in effect. Until one is chosen it follows the wallpaper: aerial films with the
-     * aerial wallpaper (and in "Follow App", which has no picture), photos with a picture, starting
+     * The screensaver in effect. Until one is chosen it follows the wallpaper: ambient films with the
+     * film wallpaper (and in "Follow App", which has no picture), photos with a picture, starting
      * from that picture.
      */
     val screensaver: ScreensaverMode
         get() = chosenScreensaver ?: when {
             isVideo(selectedId) -> ScreensaverMode.Videos
-            selectedId == LIVE || selectedId == AUTO || isSource(selectedId) -> ScreensaverMode.Aerial
+            selectedId == LIVE || selectedId == AUTO || isSource(selectedId) -> ScreensaverMode.Films
             else -> ScreensaverMode.Photos
         }
 
-    /** A wallpaper that moves behind Home (aerial films, the owner's videos), with a frame as its picture. */
+    /** A wallpaper that moves behind Home (ambient films, the owner's videos), with a frame as its picture. */
     fun moves(id: String = selectedId) = id == LIVE || isVideo(id)
 
     /** The owner's videos, all in turn or one of them. */
@@ -160,7 +164,7 @@ object Wallpapers {
     }
 
     /**
-     * Plays as soon as Home shows it and keys do not stop it: the aerial wallpaper always; the
+     * Plays as soon as Home shows it and keys do not stop it: the film wallpaper always; the
      * owner's videos when set to (issue #360).
      */
     val keepsMoving: Boolean get() = selectedId == LIVE || HLineSettings.wallpaperAlwaysMoves
@@ -198,16 +202,18 @@ object Wallpapers {
     private fun wipeCacheOnce() {
         if (prefs.getInt("cache_epoch", 0) >= CACHE_EPOCH) return
         prefs.edit { putInt("cache_epoch", CACHE_EPOCH) }
-        val kb = File(app.cacheDir, "aerials").let { dir ->
-            val size = dir.walkBottomUp().sumOf { it.length() } / 1024
-            if (runCatching { dir.deleteRecursively() }.getOrDefault(false)) size else 0
+        val kb = listOf("films", MigrationKeys.cacheDir).sumOf { name ->
+            File(app.cacheDir, name).let { dir ->
+                val size = dir.walkBottomUp().sumOf { it.length() } / 1024
+                if (runCatching { dir.deleteRecursively() }.getOrDefault(false)) size else 0
+            }
         }
         DiagLog.i("film cache wiped on start: $kb KB gone, nothing else touched")
         // A count the owner can be told: the pictures sent from the phone are still here.
         DiagLog.i("owner's pictures: ${CustomIcons.count(app)} app icons kept")
     }
 
-    private const val CACHE_EPOCH = 3
+    private const val CACHE_EPOCH = 4
 
     fun init(context: Context) {
         if (started) {
@@ -226,9 +232,16 @@ object Wallpapers {
             screenW = (maxOf(it.widthPixels, it.heightPixels) * scale).roundToInt()
             screenH = (minOf(it.widthPixels, it.heightPixels) * scale).roundToInt()
         }
-        selectedId = (prefs.getString("selected", LATEST_DAILY) ?: LATEST_DAILY)
+        val storedWallpaper = prefs.getString("selected", LATEST_DAILY) ?: LATEST_DAILY
+        val migratedWallpaper = if (storedWallpaper == MigrationKeys.liveWallpaper) LIVE else storedWallpaper
+        if (migratedWallpaper != storedWallpaper) prefs.edit { putString("selected", migratedWallpaper) }
+        selectedId = migratedWallpaper
             // A built-in wallpaper from before the Mac-style set: its nearest one now.
             .let { if (it.startsWith("grad:")) "grad:" + Gradients.currentKey(it.removePrefix("grad:")) else it }
+            // Input wallpapers are gone: switching HDMI belongs to Control Center alone (11-10).
+            // A set that still has one chosen must not be stuck showing a picture it can no longer
+            // change from Personalize, so it goes back to the everyday wallpaper.
+            .let { if (it.startsWith(SOURCE_PREFIX)) LATEST_DAILY.also { prefs.edit { putString("selected", LATEST_DAILY) } } else it }
         chosenScreensaver = when (val key = prefs.getString("screensaver", null)) {
             null -> firstScreensaver()
             // "wallpaper" was a fourth kind in test builds of 1.38, for what following now is.
@@ -253,7 +266,8 @@ object Wallpapers {
     private var namesIn: String? = null
 
     private fun languageOf(context: Context): String =
-        android.provider.Settings.Global.getString(context.contentResolver, "aerial_locale_preview")
+        (android.provider.Settings.Global.getString(context.contentResolver, "hline_locale_preview")
+            ?: android.provider.Settings.Global.getString(context.contentResolver, MigrationKeys.localePreview))
             ?.takeIf { it.isNotEmpty() }
             ?: HLineSettings.localeTag(context)
             ?: java.util.Locale.getDefault().toLanguageTag()
@@ -268,7 +282,7 @@ object Wallpapers {
     /**
      * Uploads pass through temp files in the cache folder (ours, CustomIcons', and NanoHTTPD's for
      * each part), deleted when the upload ends. One cut off midway, or the process dying, leaves
-     * its file behind, and those piled up (#193). Only those, and only an hour old: the aerial
+     * its file behind, and those piled up (#193). Only those, and only an hour old: the film
      * cache beside them keeps itself under 48 MB.
      */
     private fun clearStaleUploads() {
@@ -287,18 +301,18 @@ object Wallpapers {
 
     /**
      * A new install's screensaver follows the wallpaper. One that was already in use when that came
-     * (1.38) keeps what it showed, aerial films, until the owner chooses. Kept either way, so it
+     * (1.38) keeps what it showed, ambient films, until the owner chooses. Kept either way, so it
      * does not change with a later update.
      */
     private fun firstScreensaver(): ScreensaverMode? {
         val fresh = runCatching {
             app.packageManager.getPackageInfo(app.packageName, 0).let { it.firstInstallTime == it.lastUpdateTime }
         }.getOrDefault(false)
-        prefs.edit { putString("screensaver", if (fresh) FOLLOW else ScreensaverMode.Aerial.key) }
-        return if (fresh) null else ScreensaverMode.Aerial
+        prefs.edit { putString("screensaver", if (fresh) FOLLOW else ScreensaverMode.Films.key) }
+        return if (fresh) null else ScreensaverMode.Films
     }
 
-    /** The wallpaper's picture, when the photo screensaver starts from it: a picture wallpaper, not the aerial one. */
+    /** The wallpaper's picture, when the photo screensaver starts from it: a picture wallpaper, not the film one. */
     fun screensaverPicture(): Wallpaper? =
         if (screensaver != ScreensaverMode.Photos || moves() || isSource() || selectedId == AUTO) null else resolve()
 
@@ -324,7 +338,7 @@ object Wallpapers {
     /** The day the rotating photo was last picked for; a new day picks the next one. */
     private var rotatedOn = 0L
 
-    /** Moves "My Photos, rotating" on to today's photo; Aerial calls it whenever Home comes back. */
+    /** Moves "My Photos, rotating" on to today's photo; HLine calls it whenever Home comes back. */
     fun rotateIfDue() {
         if (!started || selectedId != ROTATE_PHOTOS || rotatedOn == today()) return
         rebuildBackdrop()
@@ -415,7 +429,7 @@ object Wallpapers {
      */
     private var bakedKey: String? = null
 
-    /** Changes with the picture behind [wp], the screen size, and Aerial's version (the baking may change). */
+    /** Changes with the picture behind [wp], the screen size, and HLine's version (the baking may change). */
     private fun bakedKey(wp: Wallpaper): String {
         val stamp = when (wp.kind) {
             WallpaperKind.Daily, WallpaperKind.Photo -> fileFor(wp)?.lastModified() ?: 0L
@@ -508,7 +522,7 @@ object Wallpapers {
     }
 
     /**
-     * Where the aerial film goes on from: where it was let go without a frame taken ([leftLiveSpot]),
+     * Where the film film goes on from: where it was let go without a frame taken ([leftLiveSpot]),
      * else the moment the wallpaper's picture was taken from, so the film starts again on the
      * picture on screen rather than cutting to another place. Null until one has stopped on a frame.
      */
@@ -521,7 +535,7 @@ object Wallpapers {
     }
 
     /**
-     * Where the aerial film was let go with no frame taken, past the picture: Home went behind an
+     * Where the film film was let go with no frame taken, past the picture: Home went behind an
      * app, or the screensaver played its own films on from the wallpaper's. Without it the film
      * started again from the same picture every time, and the wallpaper never changed (Weibo
      * report, 2026-10-28). Null once the picture has caught up ([useLiveFrame]).
@@ -536,7 +550,7 @@ object Wallpapers {
         prefs.edit { remove("live_left_film").remove("live_left_at") }
     }
 
-    /** The aerial film was let go at [atMs] into [film] with no frame taken: it goes on from there. */
+    /** The film film was let go at [atMs] into [film] with no frame taken: it goes on from there. */
     fun leaveLiveFilm(film: String, atMs: Long) {
         if (selectedId != LIVE) return
         val picture = livePictureSpot()
@@ -628,7 +642,7 @@ object Wallpapers {
     private val clipGlassMade = mutableSetOf<String>()
 
     /**
-     * The grid's glass while the aerial wallpaper shows [clip][showClipGlass]: one for each film,
+     * The grid's glass while the film wallpaper shows [clip][showClipGlass]: one for each film,
      * made once from the first frame taken of it ([keepClipGlass]) and kept on disk, so the grid
      * comes in on the same glass wherever the film stopped, and a film met again has it at once
      * (issue #727: a glass made where the film stopped came in seconds late, or changed in sight).
@@ -682,7 +696,7 @@ object Wallpapers {
         val photos = (photoDir.listFiles { f -> f.extension == "jpg" } ?: emptyArray())
             .sortedByDescending { it.lastModified() }
             .map { Wallpaper("photo:${it.nameWithoutExtension}", WallpaperKind.Photo, names.getString(R.string.wp_photo_mine)) }
-        val live = Wallpaper(LIVE, WallpaperKind.Live, names.getString(R.string.ss_aerial))
+        val live = Wallpaper(LIVE, WallpaperKind.Live, names.getString(R.string.ss_films))
         // All of them in turn, then each on its own (#762); the pickers show the first only for two or more.
         val films = ScreensaverVideos.all(app)
         val videos = if (films.isEmpty()) emptyList() else
@@ -720,25 +734,38 @@ object Wallpapers {
     fun refreshDailyIfStale(networkCameUp: Boolean = false) {
         if (!started) return
         val since = System.currentTimeMillis() - lastDailyRefresh
-        val due = since >= 6 * 60 * 60 * 1000L ||
-            (dailyFailed && (networkCameUp || since >= 10 * 60 * 1000L)) ||
-            (!hasTodaysDaily() && since >= DAILY_RETRY_MS)
+        val due = (dailyFailed && (networkCameUp || since >= 10 * 60 * 1000L)) ||
+            (!hasFreshDaily() && since >= DAILY_RETRY_MS)
         if (due) scope.launch { refreshDaily() }
     }
 
-    /** Bing's dates are China's, as yyyyMMdd. */
-    private fun hasTodaysDaily(): Boolean {
+    /**
+     * Whether this day already got its picture, whatever source delivered it. The day, not the
+     * picture's date, is the thing: the satellite's archive trails the present by about three
+     * days, so a "no picture dated today" answer would retry every half hour against a feed that
+     * cannot say yes. Once the day is done, the next look comes when the day turns — which is
+     * also how a Home that stays up all night sees the new picture within half an hour of
+     * midnight (issue #286), without the old six-hour sweep.
+     */
+    private fun hasFreshDaily(): Boolean {
+        val done = File(dailyDir, "done").takeIf { it.isFile }?.readText()
         val today = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai"))
             .format(java.time.format.DateTimeFormatter.BASIC_ISO_DATE)
-        return readDailyIndex().any { it.first >= today }
+        return done == today
+    }
+
+    private fun markDailyDone() {
+        val today = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai"))
+            .format(java.time.format.DateTimeFormatter.BASIC_ISO_DATE)
+        File(dailyDir, "done").writeText(today)
     }
 
     private var dailyRetry: Job? = null
 
-    /** Looks again in half an hour while today's photo is not out; Home may stay up all night. */
+    /** Looks again in half an hour while this day has no picture yet; Home may stay up all night. */
     private fun retryDailyLater() {
         dailyRetry?.cancel()
-        if (hasTodaysDaily()) return
+        if (hasFreshDaily()) return
         dailyRetry = scope.launch {
             kotlinx.coroutines.delay(DAILY_RETRY_MS)
             refreshDailyIfStale()
@@ -748,45 +775,20 @@ object Wallpapers {
     suspend fun refreshDaily() = io.withLock {
         lastDailyRefresh = System.currentTimeMillis()
         val added = withContext(Dispatchers.IO) {
-            runCatching {
-                // The market sets the language of the captions; Bing has no Russian, Ukrainian or
-                // Korean ones (it answers those markets in English), so everything but Chinese asks
-                // for English. The app's own language leads; System falls back to the TV's.
-                val market = when (HLineSettings.language) {
-                    AppLanguage.Zh, AppLanguage.ZhTw -> "zh-CN"
-                    AppLanguage.System -> if (Locale.getDefault().language == "zh") "zh-CN" else "en-US"
-                    else -> "en-US"
-                }
-                // Each market has its own photo for a given date, and the files are named by date.
-                val marketFile = File(dailyDir, "market")
-                // No file: kept before markets were told apart, which was always zh-CN.
-                val before = marketFile.takeIf { it.exists() }?.readText() ?: "zh-CN"
-                val json = JSONObject(get("https://cn.bing.com/HPImageArchive.aspx?format=js&idx=0&n=8&mkt=$market").decodeToString())
-                // Only once the new market's list is here: offline, the photos on hand stay.
-                if (before != market) dailyDir.listFiles { f -> f.extension == "jpg" }?.forEach { it.delete() }
-                if (before != market || !marketFile.exists()) marketFile.writeText(market)
-                val images = json.getJSONArray("images")
-                val index = JSONArray()
-                for (i in 0 until images.length()) {
-                    val img = images.getJSONObject(i)
-                    val date = img.getString("startdate")
-                    val file = File(dailyDir, "$date.jpg")
-                    if (!file.exists()) {
-                        // url is the 1920×1080 picture; a UI drawn above 1080p gets the UHD one.
-                        val path = if (screenW > 1920) img.getString("urlbase") + "_UHD.jpg" else img.getString("url")
-                        val bytes = get("https://cn.bing.com" + path)
-                        file.writeBytes(bytes)
-                    }
-                    val copyright = img.optString("copyright")
-                    val title = img.optString("title").ifBlank { copyright.substringBefore(" (").ifBlank { date } }
-                    index.put(JSONObject().put("date", date).put("title", title).put("caption", copyright))
-                }
-                File(dailyDir, "index.json").writeText(index.toString())
-                // Keep only what Bing still lists.
-                val keep = (0 until index.length()).map { index.getJSONObject(it).getString("date") + ".jpg" }.toSet()
-                dailyDir.listFiles { f -> f.extension == "jpg" && f.name !in keep }?.forEach { it.delete() }
-                true
-            }.onFailure { Log.w(TAG, "daily photos unavailable", it) }.isSuccess.also { dailyFailed = !it }
+            // Three sources, tried in order; the first one that brings a picture wins, and the
+            // rest of the day leaves it alone (see hasFreshDaily). The satellite's daily Earth
+            // goes first: public domain, one picture a day, reachable from everywhere. The
+            // astronomy picture of the day is second — its API answers, though its picture feed
+            // has been answering placeholders since the site's rework. The original source is
+            // last, exactly as it was.
+            if (hasFreshDaily()) return@withContext false
+            val ok = runCatching { epicDaily() }
+                .onFailure { DiagLog.e("daily: the Earth source failed", it) }.getOrDefault(false) ||
+                runCatching { apodDaily() }
+                    .onFailure { DiagLog.e("daily: the astronomy source failed", it) }.getOrDefault(false) ||
+                runCatching { bingDaily() }
+                    .onFailure { DiagLog.e("daily photos unavailable", it) }.getOrDefault(false)
+            ok.also { dailyFailed = !it }
         }
         retryDailyLater()
         if (added) {
@@ -794,6 +796,121 @@ object Wallpapers {
             rebuildList()
             if (selectedId.startsWith("daily:")) rebuildBackdrop()
         }
+    }
+
+    /**
+     * The day's Earth, from the camera that watches it from a million miles sunward. One picture
+     * a day, public domain, and the archive trails the present by about three days — the day
+     * counter reads the day it fetched on, not the day the picture shows.
+     */
+    private fun epicDaily(): Boolean {
+        val arr = JSONArray(get("https://api.nasa.gov/EPIC/api/natural?api_key=${BuildConfig.APOD_KEY}").decodeToString())
+        if (arr.length() == 0) return false
+        val last = arr.getJSONObject(arr.length() - 1)
+        val image = last.getString("image")              // epic_1b_20261103112447
+        val date = image.substringAfter("epic_1b_").take(8)
+        val file = File(dailyDir, "$date.jpg")
+        if (!file.exists()) {
+            val y = date.slice(0..3); val m = date.slice(4..5); val d = date.slice(6..7)
+            val bytes = get("https://api.nasa.gov/EPIC/archive/natural/$y/$m/$d/jpg/$image.jpg?api_key=${BuildConfig.APOD_KEY}")
+            if (bytes.size < 10_000) return false        // an error page is not a picture
+            file.writeBytes(bytes)
+        }
+        writeDailyIndex(date, earthTitle(date), last.optString("caption"))
+        return true
+    }
+
+    /** The card's name, in the reader's language: the picture has no title of its own, the day is it. */
+    private fun earthTitle(date: String): String {
+        val y = date.slice(0..3); val m = date.slice(4..5); val d = date.slice(6..7)
+        val zh = when (HLineSettings.language) {
+            AppLanguage.Zh, AppLanguage.ZhTw -> true
+            AppLanguage.System -> Locale.getDefault().language == "zh"
+            else -> false
+        }
+        return if (zh) "地球 · ${y}年${m.toInt()}月${d.toInt()}日" else "Earth · $y-$m-$d"
+    }
+
+    /**
+     * The astronomy picture of the day. Its API answers, but since the site's rework every date
+     * comes back as a logo placeholder (title "NASA Science"), so nothing that is not a real
+     * photograph gets in — and third-party pictures are skipped too, as the feed says whose they
+     * are. When the placeholder goes away this source starts working again, unchanged.
+     */
+    private fun apodDaily(): Boolean {
+        val end = java.time.LocalDate.now(java.time.ZoneId.of("UTC"))
+        val json = get("https://api.nasa.gov/planetary/apod?api_key=${BuildConfig.APOD_KEY}&start_date=${end.minusDays(7)}&end_date=$end").decodeToString()
+        val arr = JSONArray(json)
+        val index = JSONArray()
+        for (i in arr.length() - 1 downTo 0) {
+            val o = arr.getJSONObject(i)
+            if (o.optString("media_type") != "image") continue
+            if (o.optString("copyright").isNotBlank()) continue
+            val title = o.optString("title")
+            val url = o.optString("url")
+            if (url.isBlank() || title == "NASA Science" || "logo" in url) continue
+            val date = o.getString("date").replace("-", "")
+            val file = File(dailyDir, "$date.jpg")
+            if (!file.exists()) {
+                val bytes = get(url)
+                if (bytes.size < 10_000) continue
+                file.writeBytes(bytes)
+            }
+            index.put(JSONObject().put("date", date).put("title", title)
+                .put("caption", o.optString("explanation").take(300)))
+        }
+        if (index.length() == 0) return false
+        writeDailyIndex(index)
+        return true
+    }
+
+    private fun bingDaily(): Boolean {
+        // The market sets the language of the captions; Bing has no Russian, Ukrainian or
+        // Korean ones (it answers those markets in English), so everything but Chinese asks
+        // for English. The app's own language leads; System falls back to the TV's.
+        val market = when (HLineSettings.language) {
+            AppLanguage.Zh, AppLanguage.ZhTw -> "zh-CN"
+            AppLanguage.System -> if (Locale.getDefault().language == "zh") "zh-CN" else "en-US"
+            else -> "en-US"
+        }
+        // Each market has its own photo for a given date, and the files are named by date.
+        val marketFile = File(dailyDir, "market")
+        // No file: kept before markets were told apart, which was always zh-CN.
+        val before = marketFile.takeIf { it.exists() }?.readText() ?: "zh-CN"
+        val json = JSONObject(get("https://cn.bing.com/HPImageArchive.aspx?format=js&idx=0&n=8&mkt=$market").decodeToString())
+        // Only once the new market's list is here: offline, the photos on hand stay.
+        if (before != market) dailyDir.listFiles { f -> f.extension == "jpg" }?.forEach { it.delete() }
+        if (before != market || !marketFile.exists()) marketFile.writeText(market)
+        val images = json.getJSONArray("images")
+        val index = JSONArray()
+        for (i in 0 until images.length()) {
+            val img = images.getJSONObject(i)
+            val date = img.getString("startdate")
+            val file = File(dailyDir, "$date.jpg")
+            if (!file.exists()) {
+                // url is the 1920×1080 picture; a UI drawn above 1080p gets the UHD one.
+                val path = if (screenW > 1920) img.getString("urlbase") + "_UHD.jpg" else img.getString("url")
+                val bytes = get("https://cn.bing.com" + path)
+                file.writeBytes(bytes)
+            }
+            val copyright = img.optString("copyright")
+            val title = img.optString("title").ifBlank { copyright.substringBefore(" (").ifBlank { date } }
+            index.put(JSONObject().put("date", date).put("title", title).put("caption", copyright))
+        }
+        writeDailyIndex(index)
+        return true
+    }
+
+    /** The index is the whole truth of the daily folder: whatever it does not list is deleted. */
+    private fun writeDailyIndex(index: JSONArray) {
+        File(dailyDir, "index.json").writeText(index.toString())
+        val keep = (0 until index.length()).map { index.getJSONObject(it).getString("date") + ".jpg" }.toSet()
+        dailyDir.listFiles { f -> f.extension == "jpg" && f.name !in keep }?.forEach { it.delete() }
+        markDailyDone()
+    }
+
+    private fun writeDailyIndex(date: String, title: String, caption: String) {
+        writeDailyIndex(JSONArray().put(JSONObject().put("date", date).put("title", title).put("caption", caption)))
     }
 
     private fun get(url: String): ByteArray {

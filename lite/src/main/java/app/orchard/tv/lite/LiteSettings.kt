@@ -15,12 +15,15 @@ enum class FocusStyle(val key: String) {
     }
 }
 
-/** As the full app's UiSounds: the TV's own key sounds, Aerial's, or none. */
+/** As the full app's UiSounds: the TV's own key sounds, HLine's, or none. */
 enum class UiSounds(val key: String) {
-    Tv("tv"), Aerial("aerial"), Off("off");
+    Tv("tv"), HLine("hline"), Off("off");
 
     companion object {
-        fun of(key: String?) = entries.firstOrNull { it.key == key }
+        fun of(key: String?) = when (key) {
+            MigrationKeys.sound -> HLine
+            else -> entries.firstOrNull { it.key == key }
+        }
     }
 }
 
@@ -83,10 +86,10 @@ object LiteSettings {
         showWeather = prefs.getBoolean("show_weather", true)
         screensaverClock = prefs.getBoolean("screensaver_clock", true)
         backStartsScreensaver = prefs.getBoolean("back_starts_screensaver", true)
-        // As the full app: the TV's own sounds where its key sound switch is on, else Aerial's.
+        // As the full app: the TV's own sounds where its key sound switch is on, else HLine's.
         uiSounds = UiSounds.of(prefs.getString("ui_sounds_kind", null)) ?: if (
             runCatching { Settings.System.getInt(context.contentResolver, Settings.System.SOUND_EFFECTS_ENABLED, 1) }.getOrDefault(1) == 1
-        ) UiSounds.Tv else UiSounds.Aerial
+        ) UiSounds.Tv else UiSounds.HLine
         effects = Effects.of(prefs.getString("effects", null))
         screensaverMinutes = prefs.getInt("screensaver_minutes", 5)
         bootApp = prefs.getString("boot_app", null)
@@ -121,7 +124,13 @@ object LiteSettings {
     val locked: Boolean get() = pinSet && SystemClock.elapsedRealtime() > unlockedUntil
 
     fun unlock(pin: String): Boolean {
-        if (hash(pin) != pinHash) return false
+        val current = hash(pin)
+        val legacy = legacyHash(pin)
+        if (current != pinHash && legacy != pinHash) return false
+        if (legacy == pinHash && current != pinHash) {
+            pinHash = current
+            put { putString("pin_hash", current) }
+        }
         unlockedUntil = SystemClock.elapsedRealtime() + UNLOCK_MS
         return true
     }
@@ -140,6 +149,10 @@ object LiteSettings {
     }
 
     /** The full app's hash, so a PIN reads the same in both. */
-    private fun hash(pin: String): String =
-        MessageDigest.getInstance("SHA-256").digest("aerial:$pin".toByteArray()).joinToString("") { "%02x".format(it) }
+    private fun hash(pin: String): String = hashWithSalt("hline", pin)
+
+    private fun legacyHash(pin: String): String = hashWithSalt(MigrationKeys.pinSalt, pin)
+
+    private fun hashWithSalt(salt: String, pin: String): String =
+        MessageDigest.getInstance("SHA-256").digest("$salt:$pin".toByteArray()).joinToString("") { "%02x".format(it) }
 }

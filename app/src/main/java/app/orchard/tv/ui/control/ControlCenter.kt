@@ -235,7 +235,7 @@ private fun MainPage(vm: HomeViewModel, now: LocalDateTime, takeFocus: Boolean, 
         }
         // The source list has arrived: name the Inputs button after the source on screen.
         vm.refreshCurrentSource()
-        // And read the network again: the reading taken while Aerial started can predate the Wi-Fi
+        // And read the network again: the reading taken while HLine started can predate the Wi-Fi
         // service handing out the SSID, and the panel then said a bare "Wi-Fi" for ever.
         vm.refreshNetwork()
     }
@@ -302,7 +302,7 @@ private fun MainPage(vm: HomeViewModel, now: LocalDateTime, takeFocus: Boolean, 
                 focusRequester = networkFocus,
                 modifier = Modifier.onFocusChanged { if (it.isFocused) cameFrom = networkFocus },
             ) {
-                // Aerial's own list of what the Wi-Fi sees, as the inputs have theirs; the TV's
+                // HLine's own list of what the Wi-Fi sees, as the inputs have theirs; the TV's
                 // network page is the last row of it, what it always opened before.
                 vm.whenUnlocked { vm.overlay = Overlay.ControlCenter(CcPage.Wifi) }
             }
@@ -345,7 +345,7 @@ private fun MainPage(vm: HomeViewModel, now: LocalDateTime, takeFocus: Boolean, 
         if (vm.homeStatus == HomeStatus.NotDefault) {
             MenuRow(Glyph.Shield, stringResource(R.string.cc_setup_title), onClick = { vm.overlay = Overlay.ControlCenter(CcPage.Setup) }, trailing = "›")
         }
-        // No standing "Aerial is your home screen" line: the owner knows (the owner, 1.76). The
+        // No standing "HLine is your home screen" line: the owner knows (the owner, 1.76). The
         // only standing word is the update row above, and only while there is one.
     }
 }
@@ -436,7 +436,7 @@ private fun UpdatePage(vm: HomeViewModel, takeFocus: Boolean) {
 }
 
 /**
- * For a TV where Aerial was installed from the APK alone (a USB stick, an app store): it opens, but
+ * For a TV where HLine was installed from the APK alone (a USB stick, an app store): it opens, but
  * Home, power-on and wake still go to the stock launcher (issue #213). The settings pages that can
  * fix that on the TV itself, where the TV has them, and a QR code to the website's page with this
  * TV's install command, which does all of it.
@@ -651,7 +651,7 @@ private fun VolumeRow(vm: HomeViewModel, returnTo: FocusRequester) {
 }
 
 /**
- * Brightness where Aerial may change it; otherwise a row that opens the TV's picture settings, and
+ * Brightness where HLine may change it; otherwise a row that opens the TV's picture settings, and
  * says so: a bare "Brightness" with no slider read as broken (Vidda 85V1F-S, FFalcon, issue #130).
  */
 @Composable
@@ -661,7 +661,7 @@ private fun BrightnessRow(vm: HomeViewModel) {
     // class (SystemProbe.xgimiBrightnessLevel) and, on this firmware, writes through it too, so the
     // row is a slider of the light engine's own levels (1..10) rather than a percentage of the
     // system setting that moves nothing. Poll the HAL while the row is on screen: the level can be
-    // changed from the TV's own overlay, which does not pause Aerial, so no onResume or
+    // changed from the TV's own overlay, which does not pause HLine, so no onResume or
     // screen_brightness observer ever fires for it.
     val xgimi = remember { SystemProbe.xgimiBrightnessLevel() != null }
     LaunchedEffect(xgimi) {
@@ -727,7 +727,7 @@ private fun InputsPage(vm: HomeViewModel, takeFocus: Boolean, onOpen: (android.c
                 onClick = { onOpen(source.intent) },
             )
         }
-        // Switching is this page's one job; what Aerial does with the inputs is a page further in.
+        // Switching is this page's one job; what HLine does with the inputs is a page further in.
         if (vm.sources.isNotEmpty()) {
             Spacer(Modifier.height(10.dp))
             MenuRow(Glyph.Gear, stringResource(R.string.cc_inputs_settings), onClick = { vm.overlay = Overlay.ControlCenter(CcPage.InputSettings) })
@@ -767,7 +767,7 @@ private fun WifiPage(vm: HomeViewModel, takeFocus: Boolean, onOpen: (android.con
     val connected = stringResource(R.string.input_connected)
     val saved = stringResource(R.string.wifi_saved)
     val openLabel = stringResource(R.string.wifi_open)
-    /** The TV's own network page, the last row here and what Aerial falls back on. */
+    /** The TV's own network page, the last row here and what HLine falls back on. */
     fun tvSettings() {
         val pages = SystemProbe.networkSettingsIntents(context, ethernet = vm.network.kind == NetKind.Ethernet)
         LaunchFallback.arm(pages.drop(1))
@@ -822,7 +822,7 @@ private fun WifiPage(vm: HomeViewModel, takeFocus: Boolean, onOpen: (android.con
 }
 
 /**
- * The password of one network: the only place Aerial asks for typing, and so the only place it
+ * The password of one network: the only place HLine asks for typing, and so the only place it
  * puts the TV's own keyboard on screen. Its Done key joins.
  */
 @Composable
@@ -841,7 +841,7 @@ private fun WifiPasswordPage(vm: HomeViewModel, takeFocus: Boolean) {
         if (!takeFocus) return@LaunchedEffect
         withFrameNanos { }
         runCatching { field.requestFocus() }
-        // The TV's keyboard, as the owner asked: nothing else types into Aerial.
+        // The TV's keyboard, as the owner asked: nothing else types into HLine.
         keyboard?.show()
     }
     DisposableEffect(Unit) { onDispose { keyboard?.hide() } }
@@ -889,7 +889,7 @@ private fun WifiPasswordPage(vm: HomeViewModel, takeFocus: Boolean) {
 }
 
 /**
- * What Aerial does with the inputs: which ones are tiles on Home (any number) and which one the
+ * What HLine does with the inputs: which ones are tiles on Home (any number) and which one the
  * TV starts on (one, or none). Kept apart from the list that switches inputs.
  */
 @Composable

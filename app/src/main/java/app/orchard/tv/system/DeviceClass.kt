@@ -27,11 +27,11 @@ object DeviceClass {
     }
 
     /**
-     * Whether this TV has the headroom for the most expensive thing Aerial can ask of it: running
+     * Whether this TV has the headroom for the most expensive thing HLine can ask of it: running
      * Home at twice the refresh rate (MainActivity.preferSmoothestRefreshRate). A 120 Hz panel on a
      * two-core box drops every other frame instead of looking smoother, so the rate is only raised
      * where the GPU can keep the budget: not a low-end set, at least 2 GB, four cores and OpenGL ES 3
-     * (the glass and the tile's light need it; TV GPUs without it are the ones Aerial draws Lite for).
+     * (the glass and the tile's light need it; TV GPUs without it are the ones HLine draws Lite for).
      * Read from the system, like [lowEnd], not from a list of models.
      */
     fun capable(context: Context): Boolean = fast ?: run {

@@ -13,7 +13,7 @@ import app.orchard.tv.settings.HLineSettings
  * PowerManager.goToSleep (that needs DEVICE_POWER), and drawing a black rectangle over the desktop
  * would save nothing: on an LCD the backlight is the power.
  *
- * Aerial used to dim the picture on the way there. It stopped: the dim was two things at once, the
+ * HLine used to dim the picture on the way there. It stopped: the dim was two things at once, the
  * window's own brightness override and wherever this TV keeps its backlight, and neither moved the
  * panel on the TVs that matter — the override alone was recorded by the power service and still
  * left the picture exactly as bright as before (MiTV-NSOP0, 2026-10-29 00:39), because these

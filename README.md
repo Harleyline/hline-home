@@ -8,20 +8,17 @@ The first thing your TV shows when it wakes up: the time, the weather, your apps
 that moves. No ads, no sponsored rows, no membership badges. Installed on a plain TV, it looks
 like it cost a lot more than it did.
 
-[![English](https://img.shields.io/badge/English-111111?style=for-the-badge)](README.md) [![简体中文](https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-5856d6?style=for-the-badge)](docs/i18n/zh-CN/README.md)
-
-<sub>App interface languages (14):<br>简体中文 · 繁體中文 · English · 日本語 · 한국어<br>Русский · Українська · Қазақша · Français · Español<br>Deutsch · ไทย · Português · العربية</sub>
-
-[![Download APK](https://img.shields.io/badge/Download%20APK-34a853?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Harleyline/hline-home/releases/latest)
-[![Website](https://img.shields.io/badge/Website-hline--tv-111111?style=for-the-badge)](https://hlinetv.com)
-[![Version](https://img.shields.io/github/v/release/Harleyline/hline-home?style=flat-square&label=version&color=2997ff)](https://github.com/Harleyline/hline-home/releases/latest)
+[![Download APK](https://img.shields.io/badge/Download%20APK-34a853?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Harleyline/hline-tv/releases/latest)
+[![Website](https://img.shields.io/badge/Website-hline--tv-111111?style=for-the-badge)](https://harleyline.github.io/hline-tv/)
+[![Version](https://img.shields.io/github/v/release/Harleyline/hline-tv?style=flat-square&label=version&color=2997ff)](https://github.com/Harleyline/hline-tv/releases/latest)
 ![Android 5.0+](https://img.shields.io/badge/Android-5.0%2B-3ddc84?style=flat-square&logo=android&logoColor=white)
 ![Size 11 MB](https://img.shields.io/badge/size-11%20MB-8e8e93?style=flat-square)
 ![Languages 14](https://img.shields.io/badge/languages-14-5856d6?style=flat-square)
 [![MIT](https://img.shields.io/badge/license-MIT-555555?style=flat-square)](LICENSE)
 
+[English](README.md) · [简体中文](docs/i18n/zh-CN/README.md)
 
-<img src="docs/img/home-en.jpg" alt="HLine Home home: aerial wallpaper, date and weather, a row of apps on a glass shelf" width="100%">
+<img src="docs/img/home-en.jpg" alt="HLine Home home: film wallpaper, date and weather, a row of apps on a glass shelf" width="100%">
 
 <img src="docs/img/apps.jpg" width="49%" alt="All apps: banner tiles in rows, focus on one">
 <img src="docs/img/home.jpg" width="49%" alt="The same home screen in Chinese">
@@ -37,7 +34,7 @@ like it cost a lot more than it did.
 | Reorder, rename, hide, uninstall apps | Partial, and only what the brand allows | Any app, plus folders and hidden apps |
 | App icons | Fixed | Replace any icon, from your phone |
 | Wallpaper | A fixed set | Five built in, your own photos, one new photo a day, or the colours of the app you're opening |
-| Screensaver | Brand logo, or nothing | Aerial films with a clock and place names, 4K where the TV allows |
+| Screensaver | Brand logo, or nothing | HLine films with a clock and place names, 4K where the TV allows |
 | Footprint | Dozens of processes | 11 MB, no background services |
 
 ## What you get
@@ -53,7 +50,7 @@ No account, no app to install on the phone. <!-- TODO(gif): phone page, drag + i
 **Wallpaper that isn't a stock photo.** Five built-in photographs (dunes, surf, city), your own
 pictures and videos, one new photo a day, or a colour pulled from the app you're launching.
 
-**A screensaver worth leaving on.** Aerial films over dunes and coastlines with the time and place
+**A screensaver worth leaving on.** HLine films over dunes and coastlines with the time and place
 on screen; 4K, and Dolby Vision on TVs that support it. Or just the wallpaper, or just the clock.
 
 **HDMI inputs become tiles.** Pin the set-top box or the console to the home screen, name it, give
@@ -69,7 +66,7 @@ No root. No system apps touched. Uninstall any time and the stock launcher is ex
 **One command.** Turn on ADB debugging on the TV (table below), then from your computer:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Harleyline/hline-home/main/tools/install.sh | TV=192.168.1.20 bash
+curl -fsSL https://raw.githubusercontent.com/Harleyline/hline-tv/main/tools/install.sh | TV=192.168.1.20 bash
 ```
 
 **Or by hand:**
@@ -81,7 +78,7 @@ adb install HLine-TV.apk
 
 Then accept the prompt that offers HLine Home as the home app.
 
-| File (on the [Releases](https://github.com/Harleyline/hline-home/releases/latest) page) | What it is |
+| File (on the [Releases](https://github.com/Harleyline/hline-tv/releases/latest) page) | What it is |
 |---|---|
 | `HLine-TV.apk` | Standard build, Android 5.0+. Try this one first |
 | `HLine-TV-Guard.apk` | For TVs that refuse to install a launcher — same app, different package handling |
@@ -124,7 +121,7 @@ called on each, what breaks, and what to do about it.
 - No account, no sign-in, no analytics, no ad SDK.
 - Nothing is collected and nothing is uploaded about you or what you watch.
 - The network is used for four things only: the weather, one photo a day, the update check, and
-  the aerial films. Turn the TV's network off and the home screen still works.
+  the ambient films. Turn the TV's network off and the home screen still works.
 - It is a launcher, so it can see which app is in front — that is how the wallpaper follows the
   app's colours. It is not sent anywhere.
 
@@ -159,7 +156,7 @@ Thai.
 
 Installed once, updated from the TV: when the control centre offers a new version, tap
 "Download and install". Everything is kept. Every build is on the
-[Releases](https://github.com/Harleyline/hline-home/releases) page, and
+[Releases](https://github.com/Harleyline/hline-tv/releases) page, and
 [CHANGELOG.md](CHANGELOG.md) has the details.
 
 ## Credits and licence

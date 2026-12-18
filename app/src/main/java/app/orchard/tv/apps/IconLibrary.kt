@@ -21,17 +21,19 @@ import java.net.URL
 /**
  * Ready-made 16:9 tile pictures for popular apps, from the website (issues #575 #429 #307: tiles
  * drawn from an app's own icon read rougher than other launchers' hand-made ones). The site keeps
- * an index of package → picture; Aerial reads it at most twice a day and downloads only the
+ * an index of package → picture; HLine reads it at most twice a day and downloads only the
  * pictures of apps installed on this TV, into files/library. A picture the owner chose on the
- * phone page (CustomIcons) still wins. Every app with a picture here uses it, unless the phone page
- * picked the app's own art for it. (Personalize had a switch for all apps at once until 1.55; with
+ * phone page (CustomIcons) still wins. The library's picture stands in front where the phone page
+ * picked it, and for the apps in [defaultLibrary]; every other app shows its own banner by
+ * default (1.66; until then every app with a picture here used it, which covered the banners the
+ * apps made for a TV). (Personalize had a switch for all apps at once until 1.55; with
  * most apps picked one by one it seemed to do nothing, and it was dropped.)
  *
  * Only this object writes files/library, and it removes a file only when the index names a newer
  * picture for that app or drops the app.
  */
 object IconLibrary {
-    private const val TAG = "AerialIcons"
+    private const val TAG = "HLineIcons"
     private const val BASE = "https://hlinetv.com/icons/"
     private const val CHECK_EVERY_MS = 12 * 60 * 60 * 1000L
     private const val RETRY_MS = 10 * 60 * 1000L
@@ -67,12 +69,25 @@ object IconLibrary {
     /** The library's picture of [pkg] as stored, for the phone page; null without one. */
     fun file(pkg: String): File? = if (::dir.isInitialized) fileFor(pkg)?.takeIf { it.exists() } else null
 
-    /** Whether [pkg]'s tile uses the library: unless the phone page picked the app's own art. */
+    /** Whether [pkg]'s tile uses the library: where the phone page picked the library's picture, or the owner's default list (1.66). The app's own banner is the default otherwise. */
     fun uses(pkg: String): Boolean = when (pick(pkg)) {
         Pick.Library -> true
         Pick.Own -> false
-        null -> true
+        null -> pkg in defaultLibrary
     }
+
+    /**
+     * The apps whose library picture stands in front without a pick from the phone page (1.66):
+     * the ones whose own art reads badly, the owner names them here. An app not in the library
+     * (no picture in the index yet) is unaffected: its own banner shows until a picture arrives.
+     */
+    private val defaultLibrary = setOf(
+        "com.quark.yun.tv", // 夸克网盘
+        "com.tencent.qqmusictv", // QQ音乐
+        "com.newtv.cboxtv", // 央视频
+        "com.netease.cloudmusic.tv", // 网易云音乐
+        "com.xiaomi.mitv.systemui", // 通知中心
+    )
 
     private fun usable(pkg: String): File? = if (uses(pkg)) file(pkg) else null
 

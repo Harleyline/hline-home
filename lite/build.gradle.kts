@@ -1,7 +1,7 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
 
-// Aerial Lite: Home for Android 4.0-4.4 TVs, which the Compose app cannot run on (Compose needs
+// HLine Lite: Home for Android 4.0-4.4 TVs, which the Compose app cannot run on (Compose needs
 // Android 5.0). Plain Views, no AndroidX, so the APK stays small and Dalvik has little to load.
 // Performance comes before looks here: see docs/LITE.md.
 plugins {
@@ -19,16 +19,16 @@ android {
         // Android 4.0.
         minSdk = 14
         targetSdk = 34
-        versionCode = 8
-        versionName = "1.7"
+        versionCode = 9
+        versionName = "1.8"
     }
 
-    // Signed with the same key as Aerial (see app/build.gradle.kts and docs/HANDOFF.md).
+    // Signed with the same key as HLine (see app/build.gradle.kts and docs/HANDOFF.md).
     val signingProps = rootProject.file("local/signing.properties")
     signingConfigs {
         if (signingProps.exists()) {
             val p = Properties().apply { signingProps.inputStream().use { load(it) } }
-            create("hline") {
+            create("film") {
                 storeFile = rootProject.file("local/" + p.getProperty("storeFile"))
                 storePassword = p.getProperty("storePassword")
                 keyAlias = p.getProperty("keyAlias")
@@ -42,11 +42,11 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.findByName("hline") ?: signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("film") ?: signingConfigs.getByName("debug")
         }
     }
 
-    // The Apple aerial catalog is shared with the full app.
+    // The Apple film catalog is shared with the full app.
     sourceSets["main"].assets.srcDir("lite-assets")
 
     compileOptions {
@@ -66,11 +66,11 @@ kotlin {
     compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
 }
 
-// Shared with the full app and copied from it at build time rather than kept twice: the aerial
+// Shared with the full app and copied from it at build time rather than kept twice: the film
 // catalog, the Inter font and the Chinese city list (assets), the glyphs' path data, the hand-made
 // tile recipes and the city lookup (sources, moved into Lite's package).
-val copyAerials by tasks.registering(Copy::class) {
-    from(rootProject.file("app/src/main/assets/aerials.json"))
+val copyHLineFilms by tasks.registering(Copy::class) {
+    from(rootProject.file("app/src/main/assets/films.json"))
     from(rootProject.file("app/src/main/res/font/inter.ttf"))
     from(rootProject.file("app/src/main/assets/cities-cn.tsv"))
     // Per-model corrections, read by DeviceProfile (MitvPanel and Brightness ask it).
@@ -114,7 +114,7 @@ val copyStrings by tasks.registering(Copy::class) {
     filter { line -> if (line.contains("name=\"app_name\"")) "" else line }
 }
 android.sourceSets["main"].res.srcDir(sharedRes)
-tasks.named("preBuild") { dependsOn(copyAerials, copySources, copyStrings) }
+tasks.named("preBuild") { dependsOn(copyHLineFilms, copySources, copyStrings) }
 
 dependencies {
     // The phone page's server and its QR code. ZXing 3.3.0, the last before it used
@@ -125,7 +125,7 @@ dependencies {
 }
 
 // `./gradlew :lite:assembleRelease -Pnohome`: a build for trying Lite on a TV that runs the full
-// app, as a plain app from Aerial's grid. Without the HOME declaration it leaves the TV's choice
+// app, as a plain app from HLine's grid. Without the HOME declaration it leaves the TV's choice
 // of Home alone (a new Home candidate can reset it).
 if (project.hasProperty("nohome")) {
     val noHomeManifest = layout.buildDirectory.file("generated/nohome/AndroidManifest.xml")

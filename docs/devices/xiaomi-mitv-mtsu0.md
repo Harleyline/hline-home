@@ -22,7 +22,7 @@ HOME 锁定、屏保、待机唤醒的结论和 MFFU0 一致，见 [xiaomi-mitv-
 ## HOME 锁定
 
 - `cmd role add-role-holder` / `cmd package set-home-activity` 都不报错，但 `resolve-activity` 仍然返回 `com.mitv.tvhome/.MainActivityUserMode`，和 finch 一样。
-- `install.sh` 因此转用桌面守护，输出 `The firmware still sends Home to com.mitv.tvhome/.MainActivityUserMode; turning on Aerial Home Guard.`。
+- `install.sh` 因此转用桌面守护，输出 `The firmware still sends Home to com.mitv.tvhome/.MainActivityUserMode; turning on HLine Home Guard.`。
 - 装完后 `enabled_accessibility_services` 里只有 `app.orchard.tv/app.orchard.tv.guard.HomeGuardService`。这台的小爱（`com.xiaomi.voicecontrol`）虽然装着，但它的无障碍服务本来就没启用，安装过程没有替它打开；`accessibility_enabled` 为 `1`。
 
 ## 开机自启
@@ -39,12 +39,12 @@ HOME 锁定、屏保、待机唤醒的结论和 MFFU0 一致，见 [xiaomi-mitv-
 
 ## 待机与唤醒
 
-- 实机确认待机后唤醒能回到 Aerial。没有像 MFTR0 那样单独记录待机时长和复活耗时。
+- 实机确认待机后唤醒能回到 HLine。没有像 MFTR0 那样单独记录待机时长和复活耗时。
 
 ## 屏保
 
 - `screensaver_enabled=0`、`screensaver_components=null`，默认组件是 `com.android.deskclock/com.android.deskclock.Screensaver`，但屏保本身是关的。
-- 所以 `install.sh` 不会改写屏保设置，Aerial 靠桌面空闲时自己启动屏保。
+- 所以 `install.sh` 不会改写屏保设置，HLine 靠桌面空闲时自己启动屏保。
 
 ## 信号源
 
@@ -56,15 +56,15 @@ HOME 锁定、屏保、待机唤醒的结论和 MFFU0 一致，见 [xiaomi-mitv-
 
 ```bash
 adb connect <电视IP>:5555
-curl -fsSL https://raw.githubusercontent.com/Harleyline/hline-home/main/tools/get.sh | KEEP_ADB=1 TV=<电视IP> bash
+curl -fsSL https://raw.githubusercontent.com/Harleyline/hline-tv/main/tools/get.sh | KEEP_ADB=1 TV=<电视IP> bash
 ```
 
 输出：
 
 ```text
-Installing .../aerial-standard.apk
-Aerial will switch ADB debugging back on whenever the TV turns it off.
-The firmware still sends Home to com.mitv.tvhome/.MainActivityUserMode; turning on Aerial Home Guard.
+Installing .../HLine-TV.apk
+HLine will switch ADB debugging back on whenever the TV turns it off.
+The firmware still sends Home to com.mitv.tvhome/.MainActivityUserMode; turning on HLine Home Guard.
 Home Guard is running. Press Home on the remote.
 ```
 
@@ -75,6 +75,6 @@ $ adb shell "dumpsys package app.orchard.tv | grep versionName"
     versionName=1.31
 $ adb shell settings get secure enabled_accessibility_services
 app.orchard.tv/app.orchard.tv.guard.HomeGuardService
-$ adb shell "dumpsys accessibility | grep -c -E 'label=(Aerial|app.orchard.tv)'"
+$ adb shell "dumpsys accessibility | grep -c -E 'label=(HLine|app.orchard.tv)'"
 1
 ```

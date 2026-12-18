@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HLine TV</string>
-    <string name="guard_name">HLine TV · Startschutz</string>
+    <string name="app_name">HLine Home</string>
+    <string name="guard_name">HLine Home · Startschutz</string>
     <string name="guard_description">Hält den Startbildschirm im Vordergrund, auf Fernsehern, die keinen anderen Standard-Startbildschirm zulassen. Liest nichts vom Bildschirm ab.</string>
 
     <string name="greeting_morning">Guten Morgen</string>
@@ -107,7 +107,7 @@
     <string name="wp_auto_note">Nimmt die Hauptfarbe der gewählten App.</string>
     <string name="wp_screensaver">Bildschirmschoner</string>
     <string name="ss_follow_hint">Noch nichts gewählt: folgt dem Hintergrund. Ein Luft-Hintergrund bringt den Luftfilm mit, ein Standbild sein Bild. Einmal gewählt, bleibt es fest.</string>
-    <string name="ss_aerial">Luftaufnahmen</string>
+    <string name="ss_films">Luftaufnahmen</string>
     <string name="ss_photos">Hintergrund</string>
     <string name="ss_clock">Uhr</string>
     <string name="wp_phone_title">Scannen und am Handy einrichten</string>
@@ -302,11 +302,11 @@
     <string name="st_city_no_city">In dieser Provinz gibt es keine Stadt</string>
     <string name="st_standby">Automatisches Standby</string>
     <string name="st_standby_hint">Wie lange ohne Tastendruck es dauert, bis der Fernseher in den Standby geht. Mit links und rechts einstellen, 1 bis 30 Minuten.</string>
-    <string name="st_aerial_kind">Quelle der Luftbilder</string>
-    <string name="st_aerial_space">Weltraum</string>
-    <string name="st_aerial_cities">Städte</string>
-    <string name="st_aerial_landscapes">Landschaften</string>
-    <string name="st_aerial_underwater">Unterwasser</string>
+    <string name="st_films_kind">Quelle der Luftbilder</string>
+    <string name="st_films_space">Weltraum</string>
+    <string name="st_films_cities">Städte</string>
+    <string name="st_films_landscapes">Landschaften</string>
+    <string name="st_films_underwater">Unterwasser</string>
     <string name="wp_name_dunes_gilded">Dünen · Gold</string>
     <string name="wp_name_dunes_edge">Dünen · Kante</string>
     <string name="wp_name_waves_tide">Wellen · Gezeiten</string>
@@ -347,7 +347,7 @@
     <string name="st_feedback_sent_hint">Das Protokoll ist beim Entwickler angekommen. Danke.</string>
     <string name="st_feedback_retry">Erneut versuchen</string>
     <string name="st_feedback_failed_hint">Das Senden hat nicht geklappt; Netz prüfen und erneut versuchen.</string>
-    <string name="st_version_footer">HLine TV %1$s (%2$d)</string>
+    <string name="st_version_footer">HLine Home %1$s (%2$d)</string>
     <string name="st_check_update">Nach Updates suchen</string>
     <string name="st_update_version">Version</string>
     <string name="st_update_hint">Sucht nach einer neueren Version. Die Update-Seite öffnet sich mit dem Ergebnis und installiert sie, falls es eine gibt.</string>
@@ -358,4 +358,15 @@
     <string name="st_cities_auto_busy">Standort wird ermittelt…</string>
     <string name="st_cities_auto_done">Standort gefunden</string>
     <string name="st_cities_auto_failed">Kein Standort gefunden – scannen Sie den Code, um einen zu setzen.</string>
+
+    <!-- 1.65: clock and temperature settings -->
+    <string name="st_clock_hours">Uhrzeitformat</string>
+    <string name="st_clock_hours_hint">Standardmäßig folgt die Anzeige der Region des Fernsehers; hier lässt sich die 12- oder 24-Stunden-Anzeige festlegen.</string>
+    <string name="st_clock_hours_auto">Automatisch</string>
+    <string name="st_clock_hours_12">12-Stunden</string>
+    <string name="st_clock_hours_24">24-Stunden</string>
+    <string name="st_temp_unit">Temperatureinheit</string>
+    <string name="st_temp_unit_hint">Standardmäßig Celsius; Fahrenheit rechnet denselben Messwert um.</string>
+    <string name="st_temp_c">°C</string>
+    <string name="st_temp_f">°F</string>
 </resources>

@@ -24,7 +24,7 @@ import android.widget.Toast
 import java.util.concurrent.Executors
 
 /**
- * Aerial Lite's only Activity: Home. Holds Home, the panels and the screensaver, and routes every
+ * HLine Lite's only Activity: Home. Holds Home, the panels and the screensaver, and routes every
  * key itself; loading runs on one background thread so the main thread only places views. Home is
  * arranged as the full app's HomeViewModel arranges it: the shared LayoutStore (order, folders,
  * hidden apps, the first run's order) over the apps with the names typed on the phone page.
@@ -579,7 +579,7 @@ class HomeActivity : Activity(), HomeView.Host {
     }
 
     /**
-     * The full app's rule: Aerial's screensaver has to start before the firmware's (ad-carrying)
+     * The full app's rule: HLine's screensaver has to start before the firmware's (ad-carrying)
      * one. Xiaomi keeps that delay in system/screen_saver_timeout; start 15 s ahead of it when it
      * is shorter than the chosen delay, and never sooner than 30 s.
      */
@@ -667,7 +667,7 @@ class HomeActivity : Activity(), HomeView.Host {
     }
 
     private companion object {
-        const val TAG = "AerialLite"
+        const val TAG = "HLineLite"
         const val SCREENSAVER_HOLD_MS = 4 * 60 * 60 * 1000L
         /** The TVs' settings apps, kept behind the PIN (the full app's SystemProbe.isSettingsApp). */
         val SETTINGS_APPS = setOf("com.android.settings", "com.android.tv.settings", "com.xiaomi.mitv.settings", "com.tcl.settings", "com.haier.tv.menusetting", "com.pptv.setting")

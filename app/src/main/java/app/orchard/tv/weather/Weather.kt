@@ -34,12 +34,12 @@ enum class WeatherKind { Clear, PartlyCloudy, Cloudy, Fog, Rain, Snow, Thunder }
 /**
  * [high] and [low] are today's, shown under the large clock; null in a reading saved by an older
  * version. [celsius], [humidity] and [usAqi] are the station's three figures, read from 在意空气
- * in one answer (1.14) so they are true of the same moment; any one of them that the station does
- * not carry falls back to Open-Meteo's own, and the weather itself stands whatever happens to
- * them. [usAqi] keeps its old name — the field is written to prefs — but its scale is now the one
- * 在意空气 publishes, which for a Chinese station is the national index, lower than the EPA's for
- * the same air; only the fallback is on the EPA's scale. Nor is it an hourly model any more: it is
- * the nearest station's own reading, which usually moves once an hour.
+ * in one answer (1.14) so they are true of the same moment; the first two fall back to Open-Meteo
+ * when the station does not carry them. [usAqi] has exactly one source: the index the station
+ * publishes itself — the number its site and app show. No second feed, no re-grading: both made
+ * the figure change between refreshes (owner, 11-10). It keeps its old name because that is the
+ * field written to prefs. Nor is it an hourly model any more: it is the nearest station's own
+ * reading, which usually moves once an hour.
  */
 data class WeatherNow(
     val celsius: Int, val kind: WeatherKind, val day: Boolean,
@@ -274,7 +274,10 @@ object Weather {
             prefs.getString("place_ascii", null)?.let { placeAscii = it }
             failed = reading == null
             if (reading != null) {
-                now = reading
+                // One source only. When it did not answer this time, keep the number it did answer
+                // with last time: neither blank it nor let any other feed stand in for it.
+                val aqi = reading.usAqi ?: now?.usAqi
+                now = reading.copy(usAqi = aqi)
                 prefs.edit {
                     putLong("fetched_at", System.currentTimeMillis())
                     putInt("celsius", reading.celsius)
@@ -283,7 +286,7 @@ object Weather {
                     putInt("high", reading.high ?: NONE)
                     putInt("low", reading.low ?: NONE)
                     putInt("humidity", reading.humidity ?: NONE)
-                    putInt("aqi", reading.usAqi ?: NONE)
+                    if (aqi != null) putInt("aqi", aqi) else remove("aqi")
                 }
             }
             if (extraReadings.isNotEmpty()) {
@@ -376,7 +379,7 @@ object Weather {
 
     /**
      * The town a fix belongs to: the listed city nearest to it, or the one the geocoder names for
-     * the point where Aerial's own list does not reach. Null when neither can name it; the weather
+     * the point where HLine's own list does not reach. Null when neither can name it; the weather
      * still stands at the point. Off the main thread: the geocoder is a request.
      */
     fun nameAt(lat: Double, lon: Double): Pair<String, String>? {
@@ -386,7 +389,7 @@ object Weather {
 
     /**
      * Names a point from BigDataCloud's reverse geocoder: no key, and it answers in Chinese. Only
-     * for a fix outside Aerial's own list — abroad, or a place the list misses.
+     * for a fix outside HLine's own list — abroad, or a place the list misses.
      */
     private fun reverseGeocode(lat: Double, lon: Double): Pair<String, String>? = runCatching {
         fun town(json: JSONObject) = json.optString("city").ifBlank { json.optString("locality") }
@@ -443,9 +446,11 @@ object Weather {
         fun today(key: String) = daily?.optJSONArray(key)?.optDouble(0)?.takeIf { !it.isNaN() }?.roundToInt()
         // The degrees, the humidity and the air's index come from the one station (the owner,
         // 1.14); the sky's icon and today's range stay Open-Meteo's, which is the only one of the
-        // two that knows what the sky is doing. 在意空气's ground is Greater China, where its
-        // stations are dense; abroad the free sources answer for themselves (the owner, 1.6).
-        val air = if (inGreaterChina(lat, lon)) airReading(lat, lon) else AirReading()
+        // two that knows what the sky is doing. The index has exactly one source: the station's
+        // own. If it did not answer this time, yesterday's number stays — another feed must never
+        // stand in, because two feeds answering the same question is what made the figure jump on
+        // refresh (owner, 11-10).
+        val air = airReading(lat, lon)
         return WeatherNow(
             celsius = air.celsius ?: current.getDouble("temperature_2m").roundToInt(),
             kind = kindOf(current.getInt("weather_code")),
@@ -454,7 +459,7 @@ object Weather {
             low = today("temperature_2m_min"),
             humidity = air.humidity
                 ?: current.optDouble("relative_humidity_2m").takeIf { !it.isNaN() }?.roundToInt(),
-            usAqi = air.aqi ?: openMeteoAqi(lat, lon),
+            usAqi = air.aqi,
         )
     }
 
@@ -465,9 +470,6 @@ object Weather {
      * back to Open-Meteo's own, so a station without a thermometer costs only the thermometer.
      */
     private data class AirReading(val celsius: Int? = null, val humidity: Int? = null, val aqi: Int? = null)
-
-    /** Greater China — the mainland with 香港、澳门、台湾 — where 在意空气's stations stand. */
-    private fun inGreaterChina(lat: Float, lon: Float) = lat in 17f..55f && lon in 73f..135.5f
 
     /**
      * 在意空气's own source (aqicn.org, the WAQI feed), by coordinates so no town needs naming.
@@ -484,76 +486,19 @@ object Weather {
         val data = json.getJSONObject("data")
         val iaqi = data.optJSONObject("iaqi")
         fun figure(key: String) = iaqi?.optJSONObject(key)?.optDouble("v")?.takeIf { !it.isNaN() }
-        // The feed's own "aqi" is the Chinese scale for stations in China: 30 µg/m³ of PM2.5 read
-        // 30 there and 88 on the US scale every other app shows (the owner, 1.63). Its
-        // concentrations are the same wherever they are read, so the index is worked out here
-        // from those — the same EPA breakpoints the model's numbers go through below.
+        // iaqi.*.v is each pollutant's *individual AQI* — the site's widget prints "PM2.5 AQI 68"
+        // — not a concentration. data.aqi already is the station's index, the very number its site
+        // and app show, and the largest of those individual figures. It must not be graded again:
+        // treating an index as a µg/m³ reading and running it through EPA breakpoints once turned
+        // a real 68 into a 155 (owner, 11-10).
+        val aqi = data.optDouble("aqi").takeIf { !it.isNaN() && it > 0 }?.roundToInt()
+        Log.i(TAG, "air: station index $aqi")
         AirReading(
             celsius = figure("t")?.roundToInt(),
             humidity = figure("h")?.roundToInt()?.takeIf { it in 0..100 },
-            aqi = listOfNotNull(
-                figure("pm25")?.let { epaAqi(it, Pm25) },
-                figure("pm10")?.let { epaAqi(it, Pm10) },
-                // Ozone and nitrogen dioxide come in µg/m³ and are graded in ppb.
-                figure("o3")?.let { epaAqi(it / 1.963, O3) },
-                figure("no2")?.let { epaAqi(it / 1.88, No2) },
-            ).maxOrNull() ?: data.optString("aqi").toDoubleOrNull()?.roundToInt()?.takeIf { it > 0 },
+            aqi = aqi,
         )
     }.onFailure { Log.w(TAG, "aqicn unavailable", it) }.getOrNull() ?: AirReading()
-
-    /**
-     * The air's index abroad, worked out here rather than taken from the model's own [us_aqi]: that
-     * figure does not agree with the concentrations it reports (Tokyo read 139 while its own PM2.5,
-     * 16.8 µg/m³, is an AQI of about 60 — the owner, 11-03). EPA's breakpoints over the reported
-     * PM2.5, PM10 and ozone give the number every other app shows.
-     */
-    private fun openMeteoAqi(lat: Float, lon: Float): Int? = runCatching {
-        val json = JSONObject(
-            get("https://air-quality-api.open-meteo.com/v1/air-quality?latitude=$lat&longitude=$lon" +
-                "&current=pm2_5,pm10,ozone,nitrogen_dioxide&timezone=auto")
-        )
-        val c = json.getJSONObject("current")
-        fun v(key: String) = c.optDouble(key).takeIf { !it.isNaN() }
-        listOfNotNull(
-            v("pm2_5")?.let { epaAqi(it, Pm25) },
-            v("pm10")?.let { epaAqi(it, Pm10) },
-            // Ozone and nitrogen dioxide come in µg/m³ and are graded in ppb.
-            v("ozone")?.let { epaAqi(it / 1.963, O3) },
-            v("nitrogen_dioxide")?.let { epaAqi(it / 1.88, No2) },
-        ).maxOrNull()
-    }.onFailure { Log.w(TAG, "air quality unavailable", it) }.getOrNull()
-
-    /** One pollutant's part of the index: EPA's ranges, low to high, as (concentration, AQI). */
-    private fun epaAqi(conc: Double, table: List<Pair<Double, Double>>): Int? {
-        val c = conc.coerceAtLeast(0.0)
-        for (i in 1 until table.size) {
-            val (cHigh, iHigh) = table[i]
-            val (cLow, iLow) = table[i - 1]
-            if (c <= cHigh) {
-                val aqi = iLow + (iHigh - iLow) * (c - cLow) / (cHigh - cLow)
-                return Math.round(aqi).toInt().coerceIn(0, 500)
-            }
-        }
-        return 500
-    }
-
-    /** EPA's breakpoints for the pollutants the model reports, concentrations in µg/m³ except the
-     *  gases, which [epaAqi] is given in ppb. */
-    private val Pm25 = listOf(
-        0.0 to 0.0, 12.0 to 50.0, 35.4 to 100.0, 55.4 to 150.0,
-        150.4 to 200.0, 250.4 to 300.0, 500.4 to 500.0,
-    )
-    private val Pm10 = listOf(
-        0.0 to 0.0, 54.0 to 50.0, 154.0 to 100.0, 254.0 to 150.0,
-        354.0 to 200.0, 424.0 to 300.0, 604.0 to 500.0,
-    )
-    private val O3 = listOf(
-        0.0 to 0.0, 54.0 to 50.0, 70.0 to 100.0, 85.0 to 150.0, 105.0 to 200.0, 200.0 to 300.0,
-    )
-    private val No2 = listOf(
-        0.0 to 0.0, 53.0 to 50.0, 100.0 to 100.0, 360.0 to 150.0,
-        649.0 to 200.0, 1249.0 to 300.0, 2049.0 to 500.0,
-    )
 
     /**
      * A place chosen before 1.29 came from Open-Meteo's geocoder, which took 安庆 for a village in
@@ -576,7 +521,7 @@ object Weather {
 
     /**
      * Names the place (from the phone page) and fetches its weather at once. Chinese names are
-     * looked up in Aerial's own list first, others (pinyin, places abroad) in Open-Meteo's geocoder.
+     * looked up in HLine's own list first, others (pinyin, places abroad) in Open-Meteo's geocoder.
      * False when there is no such place.
      */
     suspend fun choose(name: String): Boolean {

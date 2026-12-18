@@ -27,6 +27,7 @@ import android.view.View
 import android.view.ViewTreeObserver
 import android.view.WindowManager
 import android.provider.Settings
+import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.getSystemService
 import androidx.activity.ComponentActivity
@@ -71,7 +72,7 @@ import app.orchard.tv.system.DeviceClass
 import app.orchard.tv.system.DiagLog
 import app.orchard.tv.system.FrameStats
 import app.orchard.tv.system.Shots
-import app.orchard.tv.wallpaper.AerialFormats
+import app.orchard.tv.wallpaper.HLineFormats
 import app.orchard.tv.wallpaper.ScreensaverMode
 import app.orchard.tv.system.SystemScreensaver
 import app.orchard.tv.system.Diagnostics
@@ -101,7 +102,7 @@ class MainActivity : ComponentActivity() {
     // The language chosen in Personalize, applied to everything this activity resolves: strings,
     // dates, the weather's place. Read straight from the prefs, as attach runs before HLineSettings
     // has necessarily started. A test hook on top: `adb shell settings put global
-    // aerial_locale_preview ja-JP` renders this build in that locale whatever the setting says.
+    // hline_locale_preview ja-JP` renders this build in that locale whatever the setting says.
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(app.orchard.tv.settings.HLineSettings.localized(newBase))
     }
@@ -152,8 +153,7 @@ class MainActivity : ComponentActivity() {
         override fun onReceive(context: Context, intent: Intent) = startReal(null)
     }
 
-    private fun showLocked() {
-        locked = true
+    private fun showLocked() {        locked = true
         DiagLog.i("onCreate before the user is unlocked; showing the kept backdrop")
         val picture = Wallpapers.lockedBootBackdrop(this)?.takeIf { it.exists() }
             ?.let { runCatching { BitmapFactory.decodeFile(it.path) }.getOrNull() }
@@ -163,18 +163,66 @@ class MainActivity : ComponentActivity() {
         if (GuardSetup.isUserUnlocked(this)) startReal(null)
     }
 
+    /**
+     * Plain text over everything else — a photograph of this screen is the whole report, and any
+     * key goes on to Home. A diagnostic build restarts itself the moment it dies, so the report is
+     * the first thing this start draws: no "open the app again", no waiting for two dead starts
+     * (owner, 11-11). A release build keeps the quiet rule: only after two failed starts, once.
+     * The record stays on disk either way.
+     */
+    private fun showCrashScreen(safe: Boolean): Boolean {
+        if (showingCrash) return false
+        val unread = DiagLog.takeUnreadCrash(this)
+        val report: String
+        if (unread != null) {
+            report = unread
+        } else {
+            if (!safe) return false
+            val prefs = getSharedPreferences("system", MODE_PRIVATE)
+            if (prefs.getBoolean("crash_shown", false)) return false
+            report = DiagLog.lastCrash(this) ?: return false
+            prefs.edit().putBoolean("crash_shown", true).commit()
+        }
+        showingCrash = true
+        hideSystemBars()
+        val screen = TextView(this).apply {
+            setBackgroundColor(Color.BLACK)
+            setTextColor(Color.WHITE)
+            // One screen, readable from a sofa: the head of the trace is what says where it broke,
+            // and a photograph has to hold all of it — the rest is in the file beside it.
+            textSize = 19f
+            setPadding(56, 44, 56, 44)
+            isFocusable = true
+            isVerticalScrollBarEnabled = true
+            movementMethod = android.text.method.ScrollingMovementMethod()
+            text = buildString {
+                appendLine("HLine Home 上次没有启动起来")
+                appendLine()
+                appendLine("请把这一屏拍照发给开发者，按任意键进入桌面。")
+                appendLine("完整记录在 Android/data/app.orchard.tv/files/film-crash.log")
+                appendLine()
+                appendLine("────────────────────────────")
+                appendLine()
+                append(report.lines().filter { it.isNotBlank() }.take(24).joinToString("\n"))
+            }
+        }
+        setContentView(screen)
+        return true
+    }
+
     private var realStarted = false
+    private var showingCrash = false
 
     /**
      * Where the firmware ships its own FallbackHome (not one of AOSP's), leaves the locked boot to
-     * it: Aerial only comes back once the user is unlocked, by the guard or the boot receiver.
+     * it: HLine only comes back once the user is unlocked, by the guard or the boot receiver.
      * Redmi Projector 4 and 5 Pro (ASU mt5873, Android 13, com.asu.settings.FallbackHome) stayed
      * on the boot animation for good, with no network and no ADB, from 1.47 on, when Home Guard
      * stopped crashing the process before the unlock and the locked start below got to stay in
      * front; 1.36, before Home was direct-boot aware, booted fine (issues #684 #688). Not seen on
      * that TV: we have none; the hand-over itself was walked on the Android 13 Google TV emulator.
      * Once per process, so a FallbackHome that steps aside before the unlock cannot start a loop;
-     * and only when it starts, or Home would be restarted to Aerial again.
+     * and only when it starts, or Home would be restarted to HLine again.
      */
     private fun handOverToFirmwareFallbackHome(): Boolean {
         if (handedOverAtBoot) return false
@@ -220,7 +268,12 @@ class MainActivity : ComponentActivity() {
             runCatching { unregisterReceiver(unlocked) }
         }
         DiagLog.init(this)
-        DiagLog.i("onCreate ${intent.action} restored=${savedInstanceState != null}; ${DiagLog.device()}")
+        // Two starts in a row that never reached a frame mean Home could not come up on this set:
+        // the next try draws with what no firmware can refuse (see DiagLog.safeStart).
+        val safe = DiagLog.safeStart(this)
+        DiagLog.i("onCreate ${intent.action} restored=${savedInstanceState != null}${if (safe) " compat mode" else ""}; ${DiagLog.device()}")
+        // Nothing else happens on this start: the screen holds the crash, and a key goes on to Home.
+        if (showCrashScreen(safe)) return
         hideSystemBars()
         // Unlocked at power-on: what the system kept. Unlocked under the locked window: nothing to
         // restore, and this is the boot's first real start.
@@ -245,7 +298,7 @@ class MainActivity : ComponentActivity() {
         // After the settings: the artwork's size follows the number of apps a row.
         TileArtFactory.useCanvasDensity(canvasDensity(resources.displayMetrics) * uhd)
         Sounds.init(this)
-        val reducedMotion = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+        val reducedMotion = safe || Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
 
         // The home screen paints every pixel itself; a window background would be one more
         // full-screen fill per frame for the TV's GPU. Only until Home's first frame, the backdrop
@@ -259,19 +312,24 @@ class MainActivity : ComponentActivity() {
             override fun onDraw() {
                 // Not from inside the draw itself.
                 idleHandler.post {
+                    DiagLog.alive(this@MainActivity) // Home is up: this start is not one that failed
                     window.setBackgroundDrawable(null)
                     window.decorView.viewTreeObserver.removeOnDrawListener(this)
                 }
             }
         })
         if (DiagLog.modeSwitch(this)) preferSmoothestRefreshRate() else DiagLog.i("refresh rate left as it is (mode_switch off)")
-        if (DiagLog.softLayer(this) && uhd == 1f) window.decorView.setLayerType(View.LAYER_TYPE_SOFTWARE, null)
+        // Software rendering used to be the compat mode's fallback. It cannot be one: on Android 8+
+        // any Bitmap.Config.HARDWARE image throws "Software rendering doesn't support hardware
+        // bitmaps" the moment a panel draws it. Home's first frame draws none, so the set looked
+        // healthy until the control centre opened and died (owner, 11-10). Compat mode now only
+        // stills the animations and offers the crash screen; the GPU layer stays as the system made it.
         FrameStats.attach(window)
         logWindow()
 
         val home: @Composable () -> Unit = {
             // TVs ship at different densities for the same 1080p panel (Xiaomi 320dpi, TCL 240dpi),
-            // which would make the same layout bigger on one and smaller on the other. Aerial is
+            // which would make the same layout bigger on one and smaller on the other. HLine is
             // designed on a 960×540 canvas, so it scales that canvas to whatever the panel is.
             val canvas = Density(
                 density = canvasDensity(resources.displayMetrics),
@@ -303,7 +361,7 @@ class MainActivity : ComponentActivity() {
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
         // Control Center shows things that change while it is open (Home Guard binds a few seconds
-        // after Aerial starts): look again every few seconds, only while it is open and Aerial is on screen.
+        // after HLine starts): look again every few seconds, only while it is open and HLine is on screen.
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 snapshotFlow { vm.overlay is Overlay.ControlCenter }.collectLatest { open ->
@@ -321,7 +379,7 @@ class MainActivity : ComponentActivity() {
             // This window already went through onStart and onResume while locked (both returned
             // early) and the system will not call them again unless it stops and starts the
             // activity: do their work for the state it is in now. Doing it unconditionally would
-            // register receivers while stopped, or mark Aerial resumed with the screen off.
+            // register receivers while stopped, or mark HLine resumed with the screen off.
             if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) startWork()
             if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) resumeWork()
         }
@@ -336,14 +394,14 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * The system is short of memory. On a 1-2 GB TV Aerial is killed in the background while a
+     * The system is short of memory. On a 1-2 GB TV HLine is killed in the background while a
      * video plays, and Home then starts cold at the next press of Home (issue #294); what it can
      * make again cheaply goes first, so that it is less likely to be the process picked.
      */
     @Suppress("DEPRECATION")
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        // Memory running low, or Aerial in the background on the system's list to kill. Not merely
+        // Memory running low, or HLine in the background on the system's list to kill. Not merely
         // Home out of sight (UI_HIDDEN, every time an app opens): coming back, the first moves along
         // the row would make the focused faces again on the main thread.
         if (level < TRIM_MEMORY_RUNNING_LOW || level == TRIM_MEMORY_UI_HIDDEN) return
@@ -363,8 +421,8 @@ class MainActivity : ComponentActivity() {
     private var bootSourceOpenedAt = Long.MIN_VALUE / 2
 
     /**
-     * Woken with Aerial still in front (TCL keeps it through standby). Where the firmware killed
-     * Aerial instead (Xiaomi), Home Guard brings it back with [EXTRA_WOKE].
+     * Woken with HLine still in front (TCL keeps it through standby). Where the firmware killed
+     * HLine instead (Xiaomi), Home Guard brings it back with [EXTRA_WOKE].
      */
     private val screenOnReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -402,8 +460,8 @@ class MainActivity : ComponentActivity() {
         bootSourceOpenedAt = SystemClock.elapsedRealtime()
         lifecycleScope.launch {
             // An app opens from its own entry at once: listing every app took 6.5 s at power-on on
-            // Xiaomi MiTV-MFTR0 once Aerial came up earlier in the boot, all of it on PatchWall's
-            // heels. Inputs and Aerial's own tiles (AppCatalog.shortcuts) only Home lists.
+            // Xiaomi MiTV-MFTR0 once HLine came up earlier in the boot, all of it on PatchWall's
+            // heels. Inputs and HLine's own tiles (AppCatalog.shortcuts) only Home lists.
             val direct = pkg?.let { p ->
                 runCatching {
                     val launch = packageManager.getLeanbackLaunchIntentForPackage(p) ?: packageManager.getLaunchIntentForPackage(p)
@@ -529,12 +587,12 @@ class MainActivity : ComponentActivity() {
         if (args?.contains("report") == true) writer.print(Diagnostics.report(this)) else DiagLog.dump(writer)
     }
 
-    // ---- Screensaver: Aerial's own, before the firmware's ad-carrying one can start ----
+    // ---- Screensaver: HLine's own, before the firmware's ad-carrying one can start ----
 
     private val idleHandler = Handler(Looper.getMainLooper())
     private val showScreensaver = Runnable { startScreensaver(asked = false) }
 
-    /** Home's bounce did not bring Aerial back in time: the film lets its decoder go as usual. */
+    /** Home's bounce did not bring HLine back in time: the film lets its decoder go as usual. */
     private val endHomeBounce = Runnable {
         if (vm.homeBounce) DiagLog.i("not back from Home's bounce; the film lets go")
         vm.homeBounce = false
@@ -543,7 +601,7 @@ class MainActivity : ComponentActivity() {
     /**
      * The minutes chosen in Personalize without a key, and the TV goes to standby: the window lets
      * go of the screen so the TV's own delay — the same minutes, see [IdlePower.arm] — can put it
-     * to sleep. The picture keeps the brightness it had: Aerial no longer dims it on the way there
+     * to sleep. The picture keeps the brightness it had: HLine no longer dims it on the way there
      * (the owner, 1.74). Not while an app is in front: then the key is not aimed at the desktop at
      * all.
      */
@@ -563,9 +621,9 @@ class MainActivity : ComponentActivity() {
     /**
      * [asked]: Back, or "Start now", rather than the idle timer.
      *
-     * Where Aerial's dream is the TV's screensaver (TCL), that dream is the one shown either way:
+     * Where HLine's dream is the TV's screensaver (TCL), that dream is the one shown either way:
      * Home's own screensaver was a second one, which the TV's timer then replaced with the dream
-     * (in its own quality), and which never held it off (TCL MT5879). With "System" chosen, Aerial
+     * (in its own quality), and which never held it off (TCL MT5879). With "System" chosen, HLine
      * starts nothing on the timer, and Back starts the firmware's.
      */
     private fun startScreensaver(asked: Boolean) {
@@ -574,13 +632,13 @@ class MainActivity : ComponentActivity() {
             if (asked && !SystemScreensaver.startFirmware(this)) DiagLog.i("no system screensaver to start")
             return
         }
-        // Aerials over the aerial wallpaper: Home carries the wallpaper's film on, the same player in
+        // HLineFilms over the film wallpaper: Home carries the wallpaper's film on, the same player in
         // the same format, so there is no black between them; the dream would be a new player in a
         // new window, and showed black even in 4K (TCL MT5879). Not with Dolby Vision chosen by hand,
-        // which the wallpaper does not play (AerialFormats.screensaverCarriesWallpaper).
-        val carry = Wallpapers.selectedId == Wallpapers.LIVE && Wallpapers.screensaver == ScreensaverMode.Aerial &&
-            AerialFormats.screensaverCarriesWallpaper(this)
-        if (!carry && !dreamFails && SystemScreensaver.isAerials(this)) {
+        // which the wallpaper does not play (HLineFormats.screensaverCarriesWallpaper).
+        val carry = Wallpapers.selectedId == Wallpapers.LIVE && Wallpapers.screensaver == ScreensaverMode.Films &&
+            HLineFormats.screensaverCarriesWallpaper(this)
+        if (!carry && !dreamFails && SystemScreensaver.isHLineFilms(this)) {
             // The dream's film needs the decoder the wallpaper's holds: TCL MT5879 failed Dolby
             // Vision beside it and the dream fell back to 4K HEVC.
             LiveFilm.onHome?.letDecoderGo()
@@ -596,14 +654,14 @@ class MainActivity : ComponentActivity() {
         // Holding the screen on keeps the firmware's screensaver from starting over ours. After a
         // long stretch, let go so the TV's own power policy can still turn the panel off. Not
         // where the screen never goes off: letting go only handed it to the firmware's
-        // screensaver, Xiaomi's a minute later, 4 h into Aerial's (MiTV-MFTR0, 2026-10-27 03:35).
+        // screensaver, Xiaomi's a minute later, 4 h into HLine's (MiTV-MFTR0, 2026-10-27 03:35).
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         if (!screenNeverOff()) idleHandler.postDelayed(releaseScreen, SCREENSAVER_HOLD_MS)
     }
     private val releaseScreen = Runnable { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
 
     /**
-     * When Aerial last asked the system for its dream. The dream's starter closes at once and Home
+     * When HLine last asked the system for its dream. The dream's starter closes at once and Home
      * resumes; a dream that shows pauses it again within a moment. Hisense VIDAA (MT9655, Android
      * 14, issue #525; T963D4, Android 11, issue #533) never shows it, so Home stayed in front, its
      * wallpaper's film let go for nothing.
@@ -613,7 +671,7 @@ class MainActivity : ComponentActivity() {
         // Up to Android 10 the dream is a window over Home, which stays resumed: the focus says.
         if (!vm.resumed || !hasWindowFocus()) return@Runnable
         dreamFails = true
-        DiagLog.i("the system's dream did not show; Aerial's own screensaver instead")
+        DiagLog.i("the system's dream did not show; HLine's own screensaver instead")
         LiveFilm.onHome?.goOn()
         startScreensaver(asked = false)
     }
@@ -653,7 +711,7 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Aerial's screensaver has to start before the firmware's (ad-carrying) one. Xiaomi keeps its
+     * HLine's screensaver has to start before the firmware's (ad-carrying) one. Xiaomi keeps its
      * delay in system/screen_saver_timeout: 120000 on some MiTV-MFTR0 units, 480000 on others, -1
      * when off. Start 15 s ahead of it when it is shorter than the delay chosen in Personalize.
      */
@@ -668,9 +726,9 @@ class MainActivity : ComponentActivity() {
 
     private fun idleBeforeScreensaver(): Long {
         val chosen = HLineSettings.screensaverMinutes * 60_000L
-        // Where Aerial's dream is the TV's screensaver, the TV starts it on its own after
+        // Where HLine's dream is the TV's screensaver, the TV starts it on its own after
         // screen_off_timeout (TCL MT5879: 2 minutes); Home starts its own first, so that the
-        // aerial wallpaper's film can carry on (startScreensaver).
+        // film wallpaper's film can carry on (startScreensaver).
         val firmware = firmwareScreensaverDelay() ?: dreamDelay()?.takeUnless { holdsOffTheDream() }
         return if (firmware != null && firmware > 0) minOf(chosen, maxOf(30_000L, firmware - 15_000L))
         else chosen
@@ -680,13 +738,13 @@ class MainActivity : ComponentActivity() {
         runCatching { Settings.System.getLong(contentResolver, "screen_saver_timeout") }.getOrNull()?.takeIf { it > 0 }
 
     private fun dreamDelay(): Long? =
-        if (SystemScreensaver.isAerials(this)) runCatching { Settings.System.getLong(contentResolver, Settings.System.SCREEN_OFF_TIMEOUT) }.getOrNull()?.takeIf { it > 0 } else null
+        if (SystemScreensaver.isHLineFilms(this)) runCatching { Settings.System.getLong(contentResolver, Settings.System.SCREEN_OFF_TIMEOUT) }.getOrNull()?.takeIf { it > 0 } else null
 
     /**
-     * Where the TV's own delay for Aerial's dream is shorter than the one chosen in Personalize,
+     * Where the TV's own delay for HLine's dream is shorter than the one chosen in Personalize,
      * Home holds the screen on until its own screensaver starts, rather than starting 15 s ahead
      * of the TV: Coocaa C10 keeps screen_off_timeout at 60 s and its settings do not change it, so
-     * every choice came out as 45 s (#732). Only Aerial's dream is held off this way; a firmware
+     * every choice came out as 45 s (#732). Only HLine's dream is held off this way; a firmware
      * screensaver of its own (screen_saver_timeout) is still beaten to it. The flag is the Home
      * window's, so it lets go as the dream covers Home and the TV's power policy goes on from there.
      */
@@ -704,6 +762,13 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (showingCrash) {
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                showingCrash = false
+                idleHandler.post { recreate() } // not from inside the key dispatch
+            }
+            return true
+        }
         if (locked) return super.dispatchKeyEvent(event)
         if (event.keyCode == dreamWokeKey) {
             DiagLog.i("key ${KeyEvent.keyCodeToString(event.keyCode)} #${event.repeatCount} is the rest of the press that woke the dream")
@@ -762,7 +827,7 @@ class MainActivity : ComponentActivity() {
             return
         }
         if (intent.hasCategory(Intent.CATEGORY_HOME) || intent.action == Intent.ACTION_MAIN) {
-            // Since 1.11 Home Guard answers Home from an app by bringing Aerial back with this same
+            // Since 1.11 Home Guard answers Home from an app by bringing HLine back with this same
             // intent, so the intent alone cannot tell Home-on-Home from coming back from an app.
             vm.onHomePressed(resetFocus = !openedAppSinceHome)
             openedAppSinceHome = false
@@ -809,13 +874,12 @@ class MainActivity : ComponentActivity() {
             },
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
-        runCatching {
-            getSystemService<ConnectivityManager>()?.let { cm ->
-                if (Build.VERSION.SDK_INT >= 24) cm.registerDefaultNetworkCallback(networkCallback)
-                else cm.registerNetworkCallback(NetworkRequest.Builder().removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN).build(), networkCallback)
-            }
+        getSystemService<ConnectivityManager>()?.let { cm ->
+            if (Build.VERSION.SDK_INT >= 24) cm.registerDefaultNetworkCallback(networkCallback)
+            // A request leaves VPNs out unless told otherwise; the status pill shows one coming up (issue #809).
+            else cm.registerNetworkCallback(NetworkRequest.Builder().removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN).build(), networkCallback)
         }
-        // Apps can change while Aerial is in the background without it hearing about it.
+        // Apps can change while HLine is in the background without it hearing about it.
         vm.reload()
         Wallpapers.refreshDailyIfStale()
         Wallpapers.rotateIfDue()
@@ -841,7 +905,7 @@ class MainActivity : ComponentActivity() {
         if (SystemClock.uptimeMillis() - dreamAskedAt < 1_000) idleHandler.postDelayed(dreamCheck, 1_500)
         restartIdleTimer()
         GuardSetup.setHomeInFront(this, true)
-        HomeGuardService.onHomeResumed()
+        HomeGuardService.onHLineResumed()
         Updates.onHomeResumed()
         vm.refreshSystem()
         // Back in front by any route (Home was handled in onNewIntent, which runs first; Back from
@@ -861,8 +925,8 @@ class MainActivity : ComponentActivity() {
         vm.resumed = false
         DiagLog.i("onPause")
         GuardSetup.setHomeInFront(this, false)
-        if (HomeGuardService.onHomePaused()) {
-            // Only Home's bounce: the film plays on, unless Aerial is not back soon after all
+        if (HomeGuardService.onHLinePaused()) {
+            // Only Home's bounce: the film plays on, unless HLine is not back soon after all
             // (Home pressed again and again, the recent apps opened).
             vm.homeBounce = true
             idleHandler.removeCallbacks(endHomeBounce)
@@ -905,8 +969,8 @@ class MainActivity : ComponentActivity() {
             ActivityOptions.makeScaleUpAnimation(
                 window.decorView, it.left.toInt(), it.top.toInt(), it.width.toInt(), it.height.toInt(),
             ).toBundle().apply {
-                // The options name Aerial's package, and on TCL 65C6 (MStar m7221, Android 8) the
-                // app opened with them ran as Aerial's: 云视听极光 failed its settings read for a
+                // The options name HLine's package, and on TCL 65C6 (MStar m7221, Android 8) the
+                // app opened with them ran as HLine's: 云视听极光 failed its settings read for a
                 // package not its own and 凤凰秀's packer refused to load; both opened from adb
                 // (issue #590). A scale-up needs no package; not yet tried on that TV.
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) remove("android:activity.packageName")
@@ -936,7 +1000,7 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
-        /** How long the film waits for Aerial to come back from Home's bounce (MFTR0: 120-290 ms). */
+        /** How long the film waits for HLine to come back from Home's bounce (MFTR0: 120-290 ms). */
         private const val HOME_BOUNCE_MS = 500L
 
         /**
@@ -953,7 +1017,7 @@ class MainActivity : ComponentActivity() {
         private var handedOverAtBoot = false
         private val AOSP_FALLBACK_HOMES = setOf("com.android.settings.FallbackHome", "com.android.tv.settings.system.FallbackHome", "com.android.tv.settings.ui.activity.FallbackHome")
 
-        /** How Home Guard and the boot receiver bring Aerial back: the same task the launcher entry uses. */
+        /** How Home Guard and the boot receiver bring HLine back: the same task the launcher entry uses. */
         fun bringBackIntent(context: Context): Intent =
             Intent(context, MainActivity::class.java)
                 .setAction(Intent.ACTION_MAIN)
@@ -970,7 +1034,7 @@ class MainActivity : ComponentActivity() {
         /** `adb shell am start -a app.orchard.tv.PREVIEW_SCREENSAVER -n app.orchard.tv/.MainActivity` */
         const val ACTION_PREVIEW_SCREENSAVER = "app.orchard.tv.PREVIEW_SCREENSAVER"
 
-        /** Set by Home Guard when it brings Aerial back after standby or a boot. */
+        /** Set by Home Guard when it brings HLine back after standby or a boot. */
         const val EXTRA_WOKE = "app.orchard.tv.WOKE"
 
         /** Set by Home Guard when the stock launcher came down over what the TV starts on. */

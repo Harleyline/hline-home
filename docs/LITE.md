@@ -1,4 +1,4 @@
-# Aerial Lite（Android 4.0–4.4）
+# HLine Lite（Android 4.0–4.4）
 
 给 Android 4.x 老电视用的精简版桌面，模块是 `lite/`，包名 `app.orchard.tv.lite`，minSdk 14（Android 4.0），和完整版用同一把签名。
 
@@ -9,7 +9,7 @@
 **外观和完整版一致**（户主的要求，2026-10-26）：同样的磁贴、玻璃底板、焦点框、时钟、控制中心、长按菜单、个性化面板和屏保，尺寸、颜色、字体按完整版的代码逐项搬过来。改了完整版的外观，Lite 要跟着改。
 
 - 包名独立：4.x 电视本来就装不了完整版，两者分开发版、分开升级，versionCode 也互不影响。
-- **构建时从完整版复制、不在仓库里存两份的**（`lite/build.gradle.kts`）：`aerials.json`、Inter 字体、`cities-cn.tsv`（assets，复制到 `lite/lite-assets/`，不进版本库）；`GlyphPaths.kt`（图标路径）、`TileRecipes.kt`（精选图标配方）、`Cities.kt`（源码，改包名后放进 `build/generated/shared`）；完整版五种语言的 `strings.xml`（去掉 `app_name`，界面用词和完整版完全一样）。
+- **构建时从完整版复制、不在仓库里存两份的**（`lite/build.gradle.kts`）：`films.json`、Inter 字体、`cities-cn.tsv`（assets，复制到 `lite/lite-assets/`，不进版本库）；`GlyphPaths.kt`（图标路径）、`TileRecipes.kt`（精选图标配方）、`Cities.kt`（源码，改包名后放进 `build/generated/shared`）；完整版五种语言的 `strings.xml`（去掉 `app_name`，界面用词和完整版完全一样）。
 - **移植过来、要手动同步的代码**：磁贴算法 `TileArt.kt`（完整版的 `TileArtFactory`，规则和数字不变，Compose 类型换成 Bitmap/Canvas，前景层直接合成进一张图，没有视差）、平滑圆角和焦点框/阴影/玻璃边 `Shapes.kt`（`SmoothCorners.kt`、`AppTile.kt`、`LiquidGlass.kt`）、`Gradients.kt`、`Images.kt` 的一部分、`Lunar.kt`（`java.time` 换成 `Calendar`，4.x 上用 `java.time` 要脱糖、多一个 dex）、`IconLibrary.kt`、`Weather.kt`、`SystemIntents.kt`（`SystemProbe` 里各厂商的设置/网络/信号源入口）。
 - 4.x 没有的：SVG 路径解析（`SvgPath`，完整版用 Compose 的 PathParser）、`letterSpacing`（Android 5.0 起；之前逐字画）、可变字体（Android 8.0 起；之前用系统的 Roboto，和完整版在老系统上一样）。
 
@@ -80,11 +80,11 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17
 adb install -r lite/build/outputs/apk/release/lite-release.apk
 ```
 
-`tools/install.sh` 在 `ro.build.version.sdk` 低于 21 时自动装 Lite（`install.sh lite` 明确指定）。两边互相拒绝：5.0 及以上写 `lite` 会报错退出（系统不拦 Lite，装上会多一个 HOME 候选），要在新电视上试 Lite 时加 `FORCE_LITE=1`，并且用 `-Pnohome` 的包；4.x 上明确写 `standard`/`guard`/`repair` 也报错退出（完整版本来就装不上）。流程：下载 `aerial-lite.apk`（官网，失败再 GitHub Release），`adb install -r`，`pm grant WRITE_SECURE_SETTINGS`（亮度；4.0 不支持 shell 授权，失败忽略），打开 `HomeActivity`，然后提示用户按 HOME 键，在系统弹出的选择框里选 Aerial Lite 并选「始终」（4.x 没有能从 shell 设默认桌面的命令）。`tools/restore.sh --uninstall` 也会卸载 Lite。
+`tools/install.sh` 在 `ro.build.version.sdk` 低于 21 时自动装 Lite（`install.sh lite` 明确指定）。两边互相拒绝：5.0 及以上写 `lite` 会报错退出（系统不拦 Lite，装上会多一个 HOME 候选），要在新电视上试 Lite 时加 `FORCE_LITE=1`，并且用 `-Pnohome` 的包；4.x 上明确写 `standard`/`guard`/`repair` 也报错退出（完整版本来就装不上）。流程：下载 `HLine-TV-Lite.apk`（官网，失败再 GitHub Release），`adb install -r`，`pm grant WRITE_SECURE_SETTINGS`（亮度；4.0 不支持 shell 授权，失败忽略），打开 `HomeActivity`，然后提示用户按 HOME 键，在系统弹出的选择框里选 HLine Lite 并选「始终」（4.x 没有能从 shell 设默认桌面的命令）。`tools/restore.sh --uninstall` 也会卸载 Lite。
 
-发版：1.59 起 Release 里多一个 `aerial-lite.apk`（`lite/build/outputs/apk/release/lite-release.apk` 改名），官网 `download/aerial-lite.apk` 由 `tools/deploy-site.sh` 一起下载。注意 `-Pnohome` 构建会覆盖同一个输出文件，发版前要重新 `./gradlew :lite:assembleRelease`。第一版（versionName 1.0，versionCode 1）在官网和 README 标为测试版。
+发版：1.59 起 Release 里多一个 `HLine-TV-Lite.apk`（`lite/build/outputs/apk/release/lite-release.apk` 改名），官网 `download/HLine-TV-Lite.apk` 由 `tools/deploy-site.sh` 一起下载。注意 `-Pnohome` 构建会覆盖同一个输出文件，发版前要重新 `./gradlew :lite:assembleRelease`。第一版（versionName 1.0，versionCode 1）在官网和 README 标为测试版。
 
-**在装着完整版的电视上试 Lite**：用 `./gradlew :lite:assembleRelease -Pnohome` 构建，`FORCE_LITE=1 BUILD=1 TV=… tools/install.sh lite` 安装。这个包不声明 HOME（新增一个 HOME 候选可能让系统清掉现在的默认桌面），只作为普通 App 出现在 Aerial 的网格里。
+**在装着完整版的电视上试 Lite**：用 `./gradlew :lite:assembleRelease -Pnohome` 构建，`FORCE_LITE=1 BUILD=1 TV=… tools/install.sh lite` 安装。这个包不声明 HOME（新增一个 HOME 候选可能让系统清掉现在的默认桌面），只作为普通 App 出现在 HLine 的网格里。
 
 ## 接手说明（2026-10-27）
 

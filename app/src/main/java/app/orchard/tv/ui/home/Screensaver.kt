@@ -59,9 +59,9 @@ import app.orchard.tv.ui.theme.Motion
 import app.orchard.tv.ui.theme.Type
 import app.orchard.tv.wallpaper.HLineStream
 import app.orchard.tv.settings.HLineSettings
-import app.orchard.tv.wallpaper.AerialFormats
-import app.orchard.tv.wallpaper.AerialQuality
-import app.orchard.tv.wallpaper.Aerials
+import app.orchard.tv.wallpaper.HLineFormats
+import app.orchard.tv.wallpaper.HLineQuality
+import app.orchard.tv.wallpaper.HLineFilms
 import app.orchard.tv.wallpaper.ScreensaverMode
 import app.orchard.tv.wallpaper.WallpaperKind
 import app.orchard.tv.wallpaper.Wallpapers
@@ -78,22 +78,22 @@ import kotlin.math.roundToInt
 import kotlin.random.Random
 
 /**
- * Aerial's screensaver, shown on Home after a few idle minutes, before the firmware's
+ * HLine's screensaver, shown on Home after a few idle minutes, before the firmware's
  * (ad-carrying) one would start. Four kinds, chosen in Personalize:
  *
- * - Aerial: Apple TV's aerial films, streamed from Apple, with the place named as the camera moves.
+ * - HLine: Apple TV's ambient films, streamed from Apple, with the place named as the camera moves.
  * - Photos: the owner's own photos (the daily ones when there are none), slowly drifting, each
  *   with where it was taken.
  * - Clock: a large clock over the wallpaper, moving once a minute so nothing burns in.
  * - Videos: the owner's local films, uploaded from the phone page, playing silently offline.
  *
- * If the films cannot be reached, Aerial falls back to Photos. Left and right step to the previous
+ * If the films cannot be reached, HLine falls back to Photos. Left and right step to the previous
  * or next film or photo, as on Apple TV; see [ScreensaverSkips].
  *
- * Until one is chosen the kind follows the wallpaper (Wallpapers.screensaver): aerial films with the
- * aerial wallpaper, photos with a picture, starting from that picture.
+ * Until one is chosen the kind follows the wallpaper (Wallpapers.screensaver): ambient films with the
+ * film wallpaper, photos with a picture, starting from that picture.
  *
- * With [carry], Home's own wallpaper carries on as the screensaver: the aerial wallpaper's film
+ * With [carry], Home's own wallpaper carries on as the screensaver: the film wallpaper's film
  * already moving behind Home, or its picture beginning to draw in there, before the photos move on
  * from it. Home fades away around it (HomeScreen, whose clock becomes the screensaver's).
  */
@@ -115,15 +115,15 @@ fun Screensaver(visible: Boolean, apps: List<AppEntry>, now: LocalDateTime, skip
             is SaverCarry.Still -> { PhotoSaver(now, skips.steps, carried.wallpaper, carried); return@AnimatedVisibility }
             null -> Unit
         }
-        var aerialFailed by remember { mutableStateOf(false) }
+        var filmFailed by remember { mutableStateOf(false) }
         var videosFailed by remember { mutableStateOf(false) }
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             when (Wallpapers.screensaver) {
-                ScreensaverMode.Aerial -> if (aerialFailed) PhotoSaver(now, skips.steps) else AerialSaver(
-                    now, skips.steps, onUnavailable = { aerialFailed = true }, startAt = remember {
+                ScreensaverMode.Films -> if (filmFailed) PhotoSaver(now, skips.steps) else FilmSaver(
+                    now, skips.steps, onUnavailable = { filmFailed = true }, startAt = remember {
                         // A paused wallpaper film still holds the decoder (one 4K decoder, MiTV-MFTR0).
                         LiveFilm.onHome?.letDecoderGo()
-                        AerialStart.wallpaper()
+                        HLineStart.wallpaper()
                     },
                 )
                 ScreensaverMode.Photos -> PhotoSaver(now, skips.steps, remember { Wallpapers.screensaverPicture() })
@@ -157,7 +157,7 @@ class ScreensaverSkips {
 
 /** What of Home's wallpaper carries on as the screensaver. */
 sealed interface SaverCarry {
-    /** The aerial wallpaper's film, moving on behind Home. */
+    /** The film wallpaper's film, moving on behind Home. */
     class Film(val film: LiveFilm) : SaverCarry
 
     /** The wallpaper's picture, drawing in behind Home (HomeBackground) as the photos' first. */
@@ -205,10 +205,10 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDrawingIn(image: ImageB
     }
 }
 
-/** Where a screensaver of aerials starts when it cannot carry Home's player on (HLineDream). */
-object AerialStart {
+/** Where a screensaver of films starts when it cannot carry Home's player on (HLineDream). */
+object HLineStart {
     /**
-     * Where the aerial wallpaper is, for a screensaver no one started from Home: TCL's own timer
+     * Where the film wallpaper is, for a screensaver no one started from Home: TCL's own timer
      * starting HLineDream over it. Null with any other wallpaper.
      */
     fun wallpaper(): Pair<String, Long>? =
@@ -216,9 +216,9 @@ object AerialStart {
 }
 
 /**
- * The aerial wallpaper's film carried on as the screensaver, one shot from Home: the same player,
+ * The film wallpaper's film carried on as the screensaver, one shot from Home: the same player,
  * in the wallpaper's own format, through to the films after it. Not with Dolby Vision chosen by hand
- * (AerialFormats.screensaverCarriesWallpaper): these TVs have one 4K decoder, and the switch showed
+ * (HLineFormats.screensaverCarriesWallpaper): these TVs have one 4K decoder, and the switch showed
  * black for 1–3.5 s (Xiaomi MiTV-MFTR0), which only an owner who asked for Dolby Vision should get.
  */
 @Composable
@@ -265,7 +265,7 @@ private fun Labels(
     caption: String?,
     now: LocalDateTime,
     showTime: Boolean = true,
-    /** A shade under the labels: over photos. The aerial films are left as they are, as on Home. */
+    /** A shade under the labels: over photos. The ambient films are left as they are, as on Home. */
     shade: Boolean = true,
 ) {
     // Fades in where Home's own clock has moved to, as the photos cover it.
@@ -358,21 +358,21 @@ internal val SaverClockSide = 56.dp
  * minute (34 s on TCL 75S365C). Those versions start on HTTP. From 7.0 on this is set for the rest of
  * the process once a film fails over HTTPS.
  */
-private var aerialsOverHttp by mutableStateOf(Build.VERSION.SDK_INT < Build.VERSION_CODES.N)
+private var filmsOverHttp by mutableStateOf(Build.VERSION.SDK_INT < Build.VERSION_CODES.N)
 
 /**
  * The quality a decoder gave up on, for the rest of the process: the screensaver then starts one
  * step lower. A TV can list a decoder it cannot drive at that size or profile.
  */
-private var aerialQualityCap: AerialQuality? = null
+private var filmQualityCap: HLineQuality? = null
 
 /**
- * [startAt]: the aerial wallpaper's film and moment to begin with, played in the wallpaper's format
- * so it goes on as the wallpaper looked; not with Dolby Vision chosen (AerialFormats.forScreensaver),
+ * [startAt]: the film wallpaper's film and moment to begin with, played in the wallpaper's format
+ * so it goes on as the wallpaper looked; not with Dolby Vision chosen (HLineFormats.forScreensaver),
  * which begins on a film whose start is on disk.
  */
 @Composable
-private fun AerialSaver(
+private fun FilmSaver(
     now: LocalDateTime,
     steps: SharedFlow<Int>,
     onUnavailable: () -> Unit,
@@ -380,22 +380,22 @@ private fun AerialSaver(
 ) {
     val context = LocalContext.current
     var quality by remember {
-        val wanted = AerialFormats.forScreensaver(context, overWallpaper = startAt != null)
-        mutableStateOf(aerialQualityCap?.takeIf { it.ordinal < wanted.ordinal } ?: wanted)
+        val wanted = HLineFormats.forScreensaver(context, overWallpaper = startAt != null)
+        mutableStateOf(filmQualityCap?.takeIf { it.ordinal < wanted.ordinal } ?: wanted)
     }
     // Read anew when the shelf changes in Personalize (1.81): a shelf chosen while this was up
     // used to keep the films read at the start.
-    val films = remember(HLineSettings.aerialKind, startAt) {
-        val all = Aerials.all(context).shuffled()
+    val films = remember(HLineSettings.filmKind, startAt) {
+        val all = HLineFilms.all(context).shuffled()
         // In another format than the wallpaper's (Dolby Vision chosen by hand) there is no going on
         // from it: the screen goes black as the TV changes mode whatever plays. A film whose start
         // is on disk shows first instead: 0.5 s to its first frame, where the wallpaper's moment,
         // mid-film from Apple, took 0.8-3.3 s of black more (Xiaomi MiTV-MFTR0).
-        val from = startAt?.takeIf { AerialFormats.screensaverCarriesWallpaper(context) }
+        val from = startAt?.takeIf { HLineFormats.screensaverCarriesWallpaper(context) }
         val first = from?.let { (id, _) -> all.firstOrNull { it.id == id } }
         if (first != null) listOf(first) + (all - first) else HLineStream.withOpenerFirst(context, all, quality)
     }
-    val firstAtMs = remember { startAt?.takeIf { (id, _) -> films.first().id == id && AerialFormats.screensaverCarriesWallpaper(context) }?.second ?: 0L }
+    val firstAtMs = remember { startAt?.takeIf { (id, _) -> films.first().id == id && HLineFormats.screensaverCarriesWallpaper(context) }?.second ?: 0L }
     // Its decoder starts on the film's own surface, not ExoPlayer's placeholder (HLineStream.player).
     val player = remember { HLineStream.player(context, quality, decodeOnScreen = true) }
     var index by remember { mutableIntStateOf(0) }
@@ -415,7 +415,7 @@ private fun AerialSaver(
     val veil by animateFloatAsState(if (playing) 0f else 1f, tween(if (playing) 1500 else 400), label = "veil")
 
     fun load(at: Int, fromMs: Long = 0L) {
-        player.setMediaItems(films.map { HLineStream.mediaItem(it, quality, aerialsOverHttp) }, at, fromMs)
+        player.setMediaItems(films.map { HLineStream.mediaItem(it, quality, filmsOverHttp) }, at, fromMs)
         player.prepare()
         player.playWhenReady = true
     }
@@ -444,7 +444,7 @@ private fun AerialSaver(
             }
 
             override fun onPlayerError(error: PlaybackException) {
-                DiagLog.i("aerial film failed (${error.errorCodeName}): ${player.currentMediaItem?.localConfiguration?.uri}")
+                DiagLog.i("film film failed (${error.errorCodeName}): ${player.currentMediaItem?.localConfiguration?.uri}")
                 playing = false
                 // Before anything has shown, the decoder may still be held by Home's wallpaper film,
                 // which is let go as Home goes behind the dream (TCL MT5879): once more at this
@@ -457,9 +457,9 @@ private fun AerialSaver(
                     return
                 }
                 // The decoder could not play this quality: the same film one step lower.
-                if (quality != AerialQuality.Hd && error.errorCode in DECODER_ERRORS) {
-                    aerialQualityCap = AerialFormats.lower(quality)
-                    quality = AerialFormats.lower(quality)
+                if (quality != HLineQuality.Hd && error.errorCode in DECODER_ERRORS) {
+                    filmQualityCap = HLineFormats.lower(quality)
+                    quality = HLineFormats.lower(quality)
                     load(player.currentMediaItemIndex)
                     attempt++
                     return
@@ -467,8 +467,8 @@ private fun AerialSaver(
                 // Apple's video host chains to Apple Root CA, which Android does not ship. From 7.0 on
                 // network_security_config trusts it for this host; 5.0 and 6.0 ignore that file and
                 // start on HTTP. The same files are served over plain HTTP; try that before giving up.
-                if (!aerialsOverHttp) {
-                    aerialsOverHttp = true
+                if (!filmsOverHttp) {
+                    filmsOverHttp = true
                     load(player.currentMediaItemIndex)
                 } else {
                     failures++
@@ -515,10 +515,10 @@ private fun AerialSaver(
     }
     // While a film plays, get the next screensaver's first film ready on disk.
     LaunchedEffect(playing) {
-        if (playing) HLineStream.prepareOpener(context, films, film, quality, aerialsOverHttp)
+        if (playing) HLineStream.prepareOpener(context, films, film, quality, filmsOverHttp)
     }
 
-    // A picture wallpaper is not carried into the aerial screensaver: the two cannot blend (another
+    // A picture wallpaper is not carried into the film screensaver: the two cannot blend (another
     // plane, Dolby Vision or HDR on the film), and holding the picture until the film moved kept
     // Home's wallpaper on screen for seconds (Xiaomi MiTV-MFTR0, 1.61 to 1.63).
     AndroidView(

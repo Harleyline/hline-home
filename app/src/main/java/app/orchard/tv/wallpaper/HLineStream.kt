@@ -33,7 +33,7 @@ import kotlinx.coroutines.runInterruptible
 import java.io.File
 
 /**
- * Streams Apple's aerial films with Media3 ExoPlayer rather than the platform MediaPlayer, which on
+ * Streams Apple's ambient films with Media3 ExoPlayer rather than the platform MediaPlayer, which on
  * TVs is the maker's own fork with its own network handling (TclNuPlayer on TCL 75S365C retried a
  * failing load 10 times over 34 s before reporting it, and every film started on a fresh connection).
  *
@@ -56,7 +56,7 @@ object HLineStream {
     private const val TAIL_BYTES = 1L * 1024 * 1024
 
     /**
-     * Openers kept ready for the next screensavers, and for the aerial wallpaper after a Dolby
+     * Openers kept ready for the next screensavers, and for the film wallpaper after a Dolby
      * Vision screensaver: three of each quality, about 9 MB each; the cache never holds more.
      */
     private const val OPENERS = 3
@@ -68,7 +68,7 @@ object HLineStream {
     /** One instance per process: SimpleCache locks its folder, and Home and the system screensaver share it. */
     private fun cache(context: Context): SimpleCache = cache ?: synchronized(this) {
         cache ?: SimpleCache(
-            File(context.applicationContext.cacheDir, "aerials"),
+            File(context.applicationContext.cacheDir, "films"),
             LeastRecentlyUsedCacheEvictor(CACHE_BYTES),
             StandaloneDatabaseProvider(context.applicationContext),
         ).also { cache = it }
@@ -78,13 +78,13 @@ object HLineStream {
         .setConnectTimeoutMs(5_000)
         .setReadTimeoutMs(8_000)
 
-    fun url(film: Aerial, quality: AerialQuality, overHttp: Boolean): String =
+    fun url(film: HLineFilm, quality: HLineQuality, overHttp: Boolean): String =
         film.url(quality).let { if (overHttp) it.replaceFirst("https://", "http://") else it }
 
     /** Keyed by film and quality, not address, so the cached opener serves HTTP and HTTPS alike. */
-    private fun key(film: Aerial, quality: AerialQuality) = "${film.id}@${quality.key}"
+    private fun key(film: HLineFilm, quality: HLineQuality) = "${film.id}@${quality.key}"
 
-    fun mediaItem(film: Aerial, quality: AerialQuality, overHttp: Boolean): MediaItem =
+    fun mediaItem(film: HLineFilm, quality: HLineQuality, overHttp: Boolean): MediaItem =
         MediaItem.Builder().setUri(url(film, quality, overHttp)).setMediaId(film.id).setCustomCacheKey(key(film, quality)).build()
 
     /**
@@ -93,7 +93,7 @@ object HLineStream {
      * the placeholder copies its frames out through the GPU (MStar's DIP), and keeps doing so on the
      * SurfaceView it is handed later: the film plays, but not in Dolby Vision (issue #754).
      */
-    fun player(context: Context, quality: AerialQuality, decodeOnScreen: Boolean = false): ExoPlayer {
+    fun player(context: Context, quality: HLineQuality, decodeOnScreen: Boolean = false): ExoPlayer {
         val source = CacheDataSource.Factory()
             .setCache(cache(context))
             .setUpstreamDataSourceFactory(http())
@@ -106,8 +106,8 @@ object HLineStream {
             .setBufferDurationsMs(10_000, 30_000, 1_000, 2_000)
             .setTargetBufferBytes(
                 when (quality) {
-                    AerialQuality.DolbyVision -> 48
-                    AerialQuality.Uhd -> 32
+                    HLineQuality.DolbyVision -> 48
+                    HLineQuality.Uhd -> 32
                     else -> 24
                 } * 1024 * 1024,
             )
@@ -132,7 +132,7 @@ object HLineStream {
      * bytes (a prefetch cut short once read as complete), and no amount of retrying plays them.
      * The next attempt fetches the opener anew.
      */
-    fun dropOpener(context: Context, film: Aerial, quality: AerialQuality) {
+    fun dropOpener(context: Context, film: HLineFilm, quality: HLineQuality) {
         runCatching { cache(context).removeResource(key(film, quality)) }
     }
 
@@ -157,7 +157,7 @@ object HLineStream {
         }
     }
 
-    private fun isReady(cache: SimpleCache, film: Aerial, quality: AerialQuality): Boolean {
+    private fun isReady(cache: SimpleCache, film: HLineFilm, quality: HLineQuality): Boolean {
         val key = key(film, quality)
         val length = ContentMetadata.getContentLength(cache.getContentMetadata(key))
         return length > 0 && cache.isCached(key, 0, HEAD_BYTES) &&
@@ -165,7 +165,7 @@ object HLineStream {
     }
 
     /** [films] with one of the films fetched ahead, if any, moved to the front. */
-    fun withOpenerFirst(context: Context, films: List<Aerial>, quality: AerialQuality): List<Aerial> {
+    fun withOpenerFirst(context: Context, films: List<HLineFilm>, quality: HLineQuality): List<HLineFilm> {
         val cache = cache(context)
         val opener = films.filter { isReady(cache, it, quality) }.randomOrNull() ?: return films
         return listOf(opener) + (films - opener)
@@ -175,7 +175,7 @@ object HLineStream {
      * Fetches the start and the index of one more film for the next screensaver, unless [OPENERS]
      * are ready already. Runs while a film plays; about 9 MB.
      */
-    suspend fun prepareOpener(context: Context, films: List<Aerial>, playing: Aerial, quality: AerialQuality, overHttp: Boolean) =
+    suspend fun prepareOpener(context: Context, films: List<HLineFilm>, playing: HLineFilm, quality: HLineQuality, overHttp: Boolean) =
         runInterruptible(Dispatchers.IO) {
             val cache = cache(context)
             val candidates = films.filter { it != playing }

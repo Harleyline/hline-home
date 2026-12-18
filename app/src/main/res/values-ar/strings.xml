@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HLine TV</string>
-    <string name="guard_name">HLine TV · حماية الشاشة الرئيسية</string>
+    <string name="app_name">HLine Home</string>
+    <string name="guard_name">HLine Home · حماية الشاشة الرئيسية</string>
     <string name="guard_description">يُبقي الشاشة الرئيسية في المقدمة على التلفازات التي لا تسمح بتغيير الشاشة الرئيسية الافتراضية. لا يقرأ شيئًا من الشاشة.</string>
 
     <string name="greeting_morning">صباح الخير</string>
@@ -107,7 +107,7 @@
     <string name="wp_auto_note">يأخذ اللون الغالب من التطبيق المحدد.</string>
     <string name="wp_screensaver">شاشة التوقف</string>
     <string name="ss_follow_hint">لم يُختر شيء بعد: يتبع الخلفية. الخلفية الجوية تأتي بالفيلم الجوي، والثابتة بصورتها. اختر واحدة فتثبت.</string>
-    <string name="ss_aerial">تصوير جوي</string>
+    <string name="ss_films">تصوير جوي</string>
     <string name="ss_photos">الخلفية</string>
     <string name="ss_clock">الساعة</string>
     <string name="wp_phone_title">امسح الرمز واضبط من هاتفك</string>
@@ -302,11 +302,11 @@
     <string name="st_city_no_city">لا توجد مدن في هذه المقاطعة</string>
     <string name="st_standby">السكون التلقائي</string>
     <string name="st_standby_hint">كم يمضي دون لمس جهاز التحكم قبل وضع الاستعداد. يُضبط باليسار واليمين، من دقيقة إلى 30 دقيقة.</string>
-    <string name="st_aerial_kind">مصدر التصوير الجوي</string>
-    <string name="st_aerial_space">الفضاء</string>
-    <string name="st_aerial_cities">المدن</string>
-    <string name="st_aerial_landscapes">المناظر</string>
-    <string name="st_aerial_underwater">تحت الماء</string>
+    <string name="st_films_kind">مصدر التصوير الجوي</string>
+    <string name="st_films_space">الفضاء</string>
+    <string name="st_films_cities">المدن</string>
+    <string name="st_films_landscapes">المناظر</string>
+    <string name="st_films_underwater">تحت الماء</string>
     <string name="wp_name_dunes_gilded">كثبان · ذهب</string>
     <string name="wp_name_dunes_edge">كثبان · حدّ</string>
     <string name="wp_name_waves_tide">أمواج · مدّ</string>
@@ -332,9 +332,9 @@
     <string name="st_weather_off_hint">عند إغلاقه لا يبقى في الأعلى إلا الساعة.</string>
     <string name="st_clock_place">موضع الساعة</string>
     <string name="st_stats">إحصاء مجهول</string>
-    <string name="st_stats_hint">يُرسل فقط ماركة هذا التلفاز وطرازه وإصدار Android وإصدار HLine TV، بلا حسابات أو صور أو قائمة تطبيقات.</string>
+    <string name="st_stats_hint">يُرسل فقط ماركة هذا التلفاز وطرازه وإصدار Android وإصدار HLine Home، بلا حسابات أو صور أو قائمة تطبيقات.</string>
     <string name="st_stats_title">هل تساعد في إحصاء التثبيتات؟</string>
-    <string name="st_stats_body">يُرفع فقط ماركة هذا التلفاز وطرازه وإصدار Android وإصدار HLine TV، بلا حسابات أو صور أو قائمة تطبيقات أو أي شيء يدل عليك. يمكن إغلاقه من هنا في أي وقت.</string>
+    <string name="st_stats_body">يُرفع فقط ماركة هذا التلفاز وطرازه وإصدار Android وإصدار HLine Home، بلا حسابات أو صور أو قائمة تطبيقات أو أي شيء يدل عليك. يمكن إغلاقه من هنا في أي وقت.</string>
     <string name="st_stats_allow">السماح</string>
     <string name="st_stats_deny">ليس الآن</string>
     <string name="st_feedback">سجل التشخيص</string>
@@ -347,7 +347,7 @@
     <string name="st_feedback_sent_hint">وصل السجل إلى المطوّر. شكرًا لك.</string>
     <string name="st_feedback_retry">إعادة المحاولة</string>
     <string name="st_feedback_failed_hint">لم يتم الإرسال؛ تحقق من الشبكة وحاول مرة أخرى.</string>
-    <string name="st_version_footer">HLine TV %1$s (%2$d)</string>
+    <string name="st_version_footer">HLine Home %1$s (%2$d)</string>
     <string name="st_check_update">التحقق من التحديثات</string>
     <string name="st_update_version">الإصدار</string>
     <string name="st_update_hint">ابحث عن إصدار أحدث. تُفتح صفحة التحديث بنتيجة البحث، وتثبّت الإصدار إن وُجد.</string>
@@ -358,4 +358,15 @@
     <string name="st_cities_auto_busy">جارٍ تحديد الموقع…</string>
     <string name="st_cities_auto_done">تم تحديد الموقع</string>
     <string name="st_cities_auto_failed">تعذّر تحديد الموقع — امسح الرمز لتعيين مدينتك.</string>
+
+    <!-- 1.65: clock and temperature settings -->
+    <string name="st_clock_hours">تنسيق الوقت</string>
+    <string name="st_clock_hours_hint">يتبع منطقة التلفاز افتراضيًا، أو يمكن تثبيت نظام 12 أو 24 ساعة هنا.</string>
+    <string name="st_clock_hours_auto">تلقائي</string>
+    <string name="st_clock_hours_12">12 ساعة</string>
+    <string name="st_clock_hours_24">24 ساعة</string>
+    <string name="st_temp_unit">وحدة الحرارة</string>
+    <string name="st_temp_unit_hint">الدرجة المئوية افتراضيًا؛ الفهرنهايت يحوّل القراءة نفسها.</string>
+    <string name="st_temp_c">°C</string>
+    <string name="st_temp_f">°F</string>
 </resources>

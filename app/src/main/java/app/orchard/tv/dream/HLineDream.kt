@@ -31,10 +31,10 @@ import app.orchard.tv.ui.home.rememberNow
 import app.orchard.tv.wallpaper.Wallpapers
 
 /**
- * Aerial's screensaver as the TV's system screensaver, so it starts from any app, as on Apple TV,
+ * HLine's screensaver as the TV's system screensaver, so it starts from any app, as on Apple TV,
  * rather than only on Home. TVs that use Android's standard screensaver (TCL among them) get it
  * set by tools/install.sh in place of the maker's own, which on TCL advertises a paid membership.
- * Xiaomi runs its own screensaver outside this mechanism; there Aerial's Home timer covers it.
+ * Xiaomi runs its own screensaver outside this mechanism; there HLine's Home timer covers it.
  */
 class HLineDream : DreamService(), LifecycleOwner, SavedStateRegistryOwner {
     private val registry = LifecycleRegistry(this)
@@ -120,7 +120,7 @@ class HLineDream : DreamService(), LifecycleOwner, SavedStateRegistryOwner {
         runCatching { unregisterReceiver(screenOff) }
         // Since Android 11 the dream lives in an activity: a key press finishes it, the window is
         // detached first (DESTROYED), and only then is the dream stopped. Moving back to CREATED
-        // from there throws and took Aerial down on every wake (TCL MT5879).
+        // from there throws and took HLine down on every wake (TCL MT5879).
         if (registry.currentState.isAtLeast(Lifecycle.State.CREATED)) registry.currentState = Lifecycle.State.CREATED
         super.onDreamingStopped()
     }

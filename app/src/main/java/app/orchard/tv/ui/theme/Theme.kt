@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.sp
 import app.orchard.tv.R
 
 /**
- * Pixels per dp of Aerial's 960×540 design canvas on this screen: 2 for a 1080p UI, 4 for a TV
+ * Pixels per dp of HLine's 960×540 design canvas on this screen: 2 for a 1080p UI, 4 for a TV
  * that draws its UI at 4K. Anything rasterized ahead of time (tile art, wallpapers) is sized from
  * this too, so it stays as sharp as the text drawn live.
  */
@@ -189,7 +189,7 @@ object Type {
     )
 
     /**
-     * Every figure Aerial draws — the clock, the degrees, the air quality, the date's numbers —
+     * Every figure HLine draws — the clock, the degrees, the air quality, the date's numbers —
      * comes from this one scale: Inter Display, one weight (W400), tabular figures, and tracking
      * that closes by size (a fixed sp, not em, so a widening asked for by hand stays put). That is
      * what makes the digits look like one typeface from Home to Control Center to the screensaver;

@@ -117,9 +117,9 @@ import app.orchard.tv.ui.theme.Type
 import app.orchard.tv.ui.theme.scriptFamily
 import androidx.compose.ui.text.font.FontFamily
 import app.orchard.tv.wallpaper.PhoneServer
-import app.orchard.tv.wallpaper.AerialFormats
-import app.orchard.tv.wallpaper.Aerials
-import app.orchard.tv.wallpaper.AerialQuality
+import app.orchard.tv.wallpaper.HLineFormats
+import app.orchard.tv.wallpaper.HLineFilms
+import app.orchard.tv.wallpaper.HLineQuality
 import app.orchard.tv.wallpaper.ScreensaverMode
 import app.orchard.tv.system.SystemScreensaver
 import app.orchard.tv.wallpaper.Wallpaper
@@ -136,6 +136,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 import androidx.compose.ui.geometry.Size
+import app.orchard.tv.ui.home.tempText
 
 /**
  * Wallpaper and screensaver, chosen on the TV. A sheet rises from the bottom and leaves the top of
@@ -325,8 +326,8 @@ fun WallpaperSheet(
             // came to three or four screens of scrolling (the owner, 2.20). A section is one screen,
             // and a row holds two of the shorter settings side by side.
             var tab by remember { mutableStateOf(PersonalizeTab.Wallpaper) }
-            // Which card the cursor is standing on in the wallpaper row. The aerial's source row
-            // belongs to the aerial card and nothing else: stepping right onto 每日照片 takes it
+            // Which card the cursor is standing on in the wallpaper row. The film's source row
+            // belongs to the film card and nothing else: stepping right onto 每日照片 takes it
             // away at once, and stepping back onto 航拍 brings it back (the owner, 2.24). Null
             // until a card has taken the cursor, where the picture in use decides.
             var focusedWallpaper by remember { mutableStateOf<Wallpaper?>(null) }
@@ -340,7 +341,7 @@ fun WallpaperSheet(
             LaunchedEffect(tab) {
                 scroll.scrollTo(0)
                 book.last = null
-                // A section opens at its top, so its cards have no cursor yet either: the aerial's
+                // A section opens at its top, so its cards have no cursor yet either: the film's
                 // source row would otherwise stay hidden from the section the cursor last stood in.
                 focusedWallpaper = null
             }
@@ -420,29 +421,29 @@ fun WallpaperSheet(
                                 // not grab it; Right out of 壁纸 hands it to the first card.
                                 WallpaperRows(false, focusRequester = firstRow, onCard = { focusedWallpaper = it })
                                 Spacer(Modifier.height(10.dp))
-                                // Only under the aerial card: a second-level choice of the aerial has
+                                // Only under the film card: a second-level choice of the film has
                                 // no business standing under a static picture, where picking it did
                                 // nothing (the owner, 1.94). Which card the cursor is on decides, so
                                 // the row goes the moment the cursor leaves 航拍 for 每日照片 and
                                 // comes back with it (2.24); with no cursor yet, the picture in use
                                 // decides, so the section never opens without the row it used to keep.
-                                val underAerial = (focusedWallpaper ?: Wallpapers.resolve())?.kind == WallpaperKind.Live
-                                if (underAerial && Aerials.KINDS.size > 1) Group { note ->
+                                val underHLine = (focusedWallpaper ?: Wallpapers.resolve())?.kind == WallpaperKind.Live
+                                if (underHLine && HLineFilms.KINDS.size > 1) Group { note ->
                                     Choices(
-                                        R.string.st_aerial_kind, null, note,
+                                        R.string.st_films_kind, null, note,
                                         listOf(
-                                            "space" to R.string.st_aerial_space,
-                                            "cities" to R.string.st_aerial_cities,
-                                            "underwater" to R.string.st_aerial_underwater,
+                                            "space" to R.string.st_films_space,
+                                            "cities" to R.string.st_films_cities,
+                                            "underwater" to R.string.st_films_underwater,
                                         ),
-                                        HLineSettings.aerialKind, HLineSettings::chooseAerialKind, first = true,
-                                        // The kinds belong to the aerial card above them: Up goes back
+                                        HLineSettings.filmKind, HLineSettings::chooseFilmKind, first = true,
+                                        // The kinds belong to the film card above them: Up goes back
                                         // to it, then Down returns here with the cursor where it was
                                         // (the owner, 2.23).
                                         up = { runCatching { firstRow.requestFocus() } },
                                     )
                                 }
-                                // Only for the owner's videos: whether keys stop them. The aerial films always move.
+                                // Only for the owner's videos: whether keys stop them. The ambient films always move.
                                 if (Wallpapers.isVideo()) Group { note ->
                                     Choices(
                                         R.string.st_play, stringResource(R.string.st_play_hint), note,
@@ -509,16 +510,16 @@ fun WallpaperSheet(
                                         note, first = true,
                                     ) { ScreensaverChoice(onStartScreensaver, firstRow) }
                                     // Only the qualities this TV can play; a 1080p-only TV has nothing to choose.
-                                    val qualities = remember { AerialFormats.supported(context) }
+                                    val qualities = remember { HLineFormats.supported(context) }
                                     if (qualities.size > 1) SettingRow(R.string.ss_quality, stringResource(R.string.ss_quality_hint), note) {
                                         Picker(
-                                            listOf(AerialQuality.Auto to R.string.ss_quality_auto, AerialQuality.Hd to R.string.ss_quality_hd) +
-                                                listOf(AerialQuality.Uhd to R.string.ss_quality_uhd, AerialQuality.DolbyVision to R.string.ss_quality_dv)
+                                            listOf(HLineQuality.Auto to R.string.ss_quality_auto, HLineQuality.Hd to R.string.ss_quality_hd) +
+                                                listOf(HLineQuality.Uhd to R.string.ss_quality_uhd, HLineQuality.DolbyVision to R.string.ss_quality_dv)
                                                     .filter { it.first in qualities },
-                                            HLineSettings.aerialQuality, HLineSettings::chooseAerialQuality,
+                                            HLineSettings.filmQuality, HLineSettings::chooseFilmQuality,
                                         )
                                     }
-                                    // The firmware's screensaver starts on the firmware's timer: Aerial's
+                                    // The firmware's screensaver starts on the firmware's timer: HLine's
                                     // delay did nothing there, and Xiaomi's 1 minute came before the 5
                                     // chosen (issue #675).
                                     if (Wallpapers.screensaver == ScreensaverMode.System) SettingRow(R.string.ss_delay, null, note) {
@@ -544,7 +545,7 @@ fun WallpaperSheet(
                                         )
                                     }
                                     // The clock screensaver is its clock, and the others show none.
-                                    val showClock = Wallpapers.screensaver == ScreensaverMode.Aerial || Wallpapers.screensaver == ScreensaverMode.Photos
+                                    val showClock = Wallpapers.screensaver == ScreensaverMode.Films || Wallpapers.screensaver == ScreensaverMode.Photos
                                     SettingRow(R.string.ss_back, stringResource(R.string.ss_back_choice_hint), note) {
                                         SwitchPill(HLineSettings.backStartsScreensaver, choose = HLineSettings::chooseBackStartsScreensaver)
                                     }
@@ -582,8 +583,8 @@ fun WallpaperSheet(
                                         // thing only, add a town, and says so (the owner, 11-03).
                                         val reading = Weather.slots.firstOrNull { it.located }?.let { slot ->
                                             val here = Weather.placeName(slot, appLocale().language)
-                                            val temp = slot.now?.celsius
-                                            if (here == null) null else if (temp != null) "$here $temp°" else here
+                                            val temp = slot.now?.celsius?.let { tempText(it) }
+                                            if (here == null) null else if (temp != null) "$here $temp" else here
                                         }
                                         SettingRow(
                                             R.string.st_cities_title,
@@ -620,6 +621,25 @@ fun WallpaperSheet(
                                         Picker(
                                             listOf(false to R.string.st_clock_left, true to R.string.st_clock_right),
                                             HLineSettings.clockRight, HLineSettings::chooseClockRight,
+                                        )
+                                    }
+                                    // 1.65: three answers — follow the TV's region, or fix one.
+                                    SettingRow(R.string.st_clock_hours, stringResource(R.string.st_clock_hours_hint), note) {
+                                        Picker(
+                                            listOf(
+                                                null to R.string.st_clock_hours_auto,
+                                                true to R.string.st_clock_hours_24,
+                                                false to R.string.st_clock_hours_12,
+                                            ),
+                                            HLineSettings.clock24Hour,
+                                            HLineSettings::chooseClock24Hour,
+                                        )
+                                    }
+                                    SettingRow(R.string.st_temp_unit, stringResource(R.string.st_temp_unit_hint), note) {
+                                        Picker(
+                                            listOf(false to R.string.st_temp_c, true to R.string.st_temp_f),
+                                            HLineSettings.tempFahrenheit,
+                                            HLineSettings::chooseTempFahrenheit,
                                         )
                                     }
                                 }
@@ -770,7 +790,7 @@ fun WallpaperSheet(
         }
     }
 
-    // Aerial's language: five to choose from beside Follow TV, applied at once (the activity is
+    // HLine's language: five to choose from beside Follow TV, applied at once (the activity is
     // rebuilt, as every string and date in it was resolved with the old one). Declared after the
     // sheet's Box below: Compose paints late declarations on top, and these were painted under the
     // sheet — two glass panels interleaved, each showing through the other (the owner, 1.74).
@@ -902,7 +922,7 @@ fun WallpaperSheet(
 }
 
 /**
- * Every wallpaper in one row, in the order most people want them: the moving aerial, Bing's photo
+ * Every wallpaper in one row, in the order most people want them: the moving film, Bing's photo
  * of the day, the owner's own photos, then a few of the built-in pictures and "Follow App". Past
  * daily photos and the rest of the built-ins are left out unless one of them is the current
  * choice. The focused card's note is under the row, as under a group of settings.
@@ -935,8 +955,10 @@ private fun WallpaperRows(takeFocus: Boolean, focusRequester: FocusRequester? = 
             addAll(photos)
             addAll(Wallpapers.offeredBuiltins)
             addAll(items.filter { it.kind == WallpaperKind.Auto })
-            // The inputs' pictures last: a choice for a home with a set-top box, not the usual one.
-            addAll(items.filter { it.kind == WallpaperKind.Source })
+            // HDMI and the other TV inputs are switched from Control Center's Inputs page, and
+            // nowhere else. They used to be offered here too: two places to change one thing, and
+            // the TvView playing behind Home kept the input's path busy so the Control Center
+            // could not switch it afterwards (owner, 11-10). No Source cards in this row.
         }
     }
     var note by remember { mutableStateOf<String?>(null) }
@@ -989,7 +1011,7 @@ private fun WallpaperCard(wp: Wallpaper, focusRequester: FocusRequester?, atStar
         // Left walks the row card by card — 沙丘 → 每日照片 → 航拍 — and only from the leftmost
         // card does it step out to the rail (the owner, 2.23). Walking it here rather than in the
         // section keeps the row's own order in charge of where the cursor can go. Down goes back to
-        // the row the cursor was in last — the aerial's kinds, with the cursor still on 城市 — so
+        // the row the cursor was in last — the film's kinds, with the cursor still on 城市 — so
         // the pair reads as one level under the card it belongs to.
         onKey = { e ->
             when {
@@ -1035,7 +1057,7 @@ private fun WallpaperCard(wp: Wallpaper, focusRequester: FocusRequester?, atStar
                         contentAlignment = Alignment.Center,
                     ) { GlyphIcon(Glyph.Check, Palette.OnFocus, 13.dp) }
                 }
-                // The aerial wallpaper moves; its card shows the last frame it stopped on.
+                // The film wallpaper moves; its card shows the last frame it stopped on.
                 if (wp.kind == WallpaperKind.Live || wp.kind == WallpaperKind.Video) {
                     GlyphIcon(Glyph.Play, Color.White, 22.dp, Modifier.align(Alignment.BottomStart).padding(7.dp))
                 }
@@ -1228,7 +1250,7 @@ private fun FeedbackChip(sending: Boolean, outcome: UsageReport.Sent?, focusRequ
 }
 
 /**
- * The one question Aerial asks about itself, once, at the top of General: whether the anonymous
+ * The one question HLine asks about itself, once, at the top of General: whether the anonymous
  * install line may go (system/UsageReport). It stays until it is answered — silence is not a yes —
  * and the same answer can be changed afterwards on the row below.
  */
@@ -1465,8 +1487,8 @@ private fun <T> OptionRow(
                     // on, which is what takes it out to the rail.
                     if (i in 0..last) { cursor = i; true } else false
                 }
-                // Up is one level up, not a walk of the grid: the aerial's kinds belong to the
-                // aerial card above them, and Up goes there rather than to a neighbour (2.23).
+                // Up is one level up, not a walk of the grid: the film's kinds belong to the
+                // film card above them, and Up goes there rather than to a neighbour (2.23).
                 NativeKeyEvent.KEYCODE_DPAD_UP -> if (up != null) { up(); true } else false
                 else -> false
             }
@@ -1708,8 +1730,9 @@ private fun WeatherValue() {
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
     ) {
         if (slot?.located == true) GlyphIcon(Glyph.Place, Palette.SecondaryLabel, 15.dp)
+        val reading = w?.celsius?.let { tempText(it) }
         BasicText(
-            if (w != null) listOfNotNull(place, "${w.celsius}° $kind").joinToString(" · ") else stringResource(R.string.wp_weather_none),
+            if (w != null) listOfNotNull(place, reading?.let { "$it $kind" }).joinToString(" · ") else stringResource(R.string.wp_weather_none),
             style = Type.Body.copy(color = Palette.SecondaryLabel),
         )
     }
@@ -1774,7 +1797,7 @@ private fun ScreensaverChoice(onStart: () -> Unit, focusRequester: FocusRequeste
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Picker(
             listOf(
-                ScreensaverMode.Aerial to R.string.ss_aerial,
+                ScreensaverMode.Films to R.string.ss_films,
                 ScreensaverMode.Photos to R.string.ss_photos,
                 ScreensaverMode.Clock to R.string.ss_clock,
             ),
@@ -1877,7 +1900,7 @@ private fun WeatherPhoneCard(url: String?, qr: ImageBitmap?) {
     }
 }
 
-/** Aerial's languages by the names their readers know them by. */
+/** HLine's languages by the names their readers know them by. */
 @Composable
 private fun languageName(language: AppLanguage): String = stringResource(
     when (language) {
@@ -1926,7 +1949,7 @@ private fun TownRow(name: String, hint: String?, note: (String?) -> Unit, focusR
 }
 
 /**
- * A panel over the sheet for choosing one of a few: Aerial's language, a town. [rows] gets the
+ * A panel over the sheet for choosing one of a few: HLine's language, a town. [rows] gets the
  * requester of the panel's first line: the sheet under the panel keeps taking the remote's keys
  * otherwise, and a picked town could never be reached. (The sheet is kept out of the search from
  * the other side — an [enter] block on the sheet's root — so the panel's own rows, down from the

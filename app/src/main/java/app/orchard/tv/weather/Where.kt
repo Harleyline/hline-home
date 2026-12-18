@@ -79,7 +79,7 @@ object Where {
         PROVIDERS.filter { p -> runCatching { lm.isProviderEnabled(p) }.getOrDefault(false) }.joinToString().ifEmpty { "none" }
 
     private fun allowed(context: Context): Boolean {
-        // ContextCompat, not Context: the latter's check is Android 6 and up, and Aerial runs on 5.
+        // ContextCompat, not Context: the latter's check is Android 6 and up, and HLine runs on 5.
         val fine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
         val coarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
         return fine || coarse

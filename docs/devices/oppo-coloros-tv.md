@@ -5,7 +5,7 @@
 不是从别的 OPPO 机型推断的。
 
 - 原桌面：`com.heytap.tv.launcher`（这台已禁用，系统的兜底是 FallbackHome）。
-- 现在用的桌面：Aerial 的 `standard` 版，改成 `com.oneplus.tv.launcher2` 后安装。
+- 现在用的桌面：HLine 的 `standard` 版，改成 `com.oneplus.tv.launcher2` 后安装。
 - 实测版本：**1.47 起**（1.48 是 versionCode 56）。
 
 ## 先打开 ADB
@@ -30,7 +30,7 @@ INSTALL_FAILED_DUPLICATE_PERMISSION: App installation is banned, because of laun
 这句报错既不是权限冲突，也不是签名问题。能用的包名只有
 `com.heytap.tv.launcher`、`com.oneplus.tv.launcher2`、`com.oppo.tv.launcher2`。
 
-所以要把 Aerial 的 `standard` 版改成其中一个包名再签名安装。`guard` 版不声明桌面，
+所以要把 HLine 的 `standard` 版改成其中一个包名再签名安装。`guard` 版不声明桌面，
 可以用原包名直接装（实测），但它接管桌面的效果没在这台机器上验证过。
 
 ### 改包名时，另外两处内部名字也要改
@@ -48,10 +48,10 @@ INSTALL_FAILED_DUPLICATE_PERMISSION: App installation is banned, because of laun
 
 ## 不要停用原桌面（#862）
 
-另一台 K9（`OPPOCNM632`，ColorOS TV 2.4 / Android 9，m7642，2026-10-29 报告人实测）**原桌面 `com.heytap.tv.launcher` 保持启用**也能开机直进 Aerial：改包名、在 HOME 里加下面的 `MODERN_HOME` 标记，然后
+另一台 K9（`OPPOCNM632`，ColorOS TV 2.4 / Android 9，m7642，2026-10-29 报告人实测）**原桌面 `com.heytap.tv.launcher` 保持启用**也能开机直进 HLine：改包名、在 HOME 里加下面的 `MODERN_HOME` 标记，然后
 `cmd package set-home-activity com.oneplus.tv.launcher2/app.orchard.tv.MainActivity`，`resolve-activity` 显示 `isDefault=true`。
 
-- 停用原桌面后，如果第三方桌面没被系统认可，系统只剩 FallbackHome，会一直停在开机动画（系统其实已经起来了，`adb` 还能连）。所以先 `cmd package query-activities -a android.intent.action.MAIN -c android.intent.category.HOME -c com.heytap.tv.launcher.category.MODERN_HOME` 确认 Aerial 在里面，再设默认桌面；原桌面一直留着当兜底。
+- 停用原桌面后，如果第三方桌面没被系统认可，系统只剩 FallbackHome，会一直停在开机动画（系统其实已经起来了，`adb` 还能连）。所以先 `cmd package query-activities -a android.intent.action.MAIN -c android.intent.category.HOME -c com.heytap.tv.launcher.category.MODERN_HOME` 确认 HLine 在里面，再设默认桌面；原桌面一直留着当兜底。
 - 想退回原桌面：`adb shell cmd package set-home-activity com.heytap.tv.launcher/com.oneplus.tv.launcher2.HomeLauncher`（`...modern.ModernLauncher` 不能当桌面）。
 - 用 apktool 改包名时漏了下面说的广播权限，守护每 30 秒崩一次，默认桌面过 40–50 秒被系统清掉、弹出「选择桌面」，表现是电视卡、遥控器没反应。
 
@@ -77,7 +77,7 @@ adb shell cmd notification allow_listener com.oneplus.tv.launcher2/app.orchard.t
 adb shell cmd package set-home-activity com.oneplus.tv.launcher2/app.orchard.tv.MainActivity
 ```
 
-无障碍里的「Aerial 桌面守护」由 Aerial 自己打开（依赖上面的 `WRITE_SECURE_SETTINGS`）。
+无障碍里的「HLine 桌面守护」由 HLine 自己打开（依赖上面的 `WRITE_SECURE_SETTINGS`）。
 如果没开，去 设置 → 辅助功能 里手动打开。
 
 确认装对了：
@@ -97,7 +97,7 @@ adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c 
 整个进程崩掉。Android 把 HOME 重启，再崩一次，第三次才起来。表现是开机时黑屏闪两下。
 
 上游在 #481 里修了：解锁前不读这部分设置，等解锁后再补上。1.47 起冷启动都是
-0 次崩溃、Aerial 只启动一次。
+0 次崩溃、HLine 只启动一次。
 
 ### 解锁时黑屏 2–3 秒
 
@@ -113,9 +113,9 @@ adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c 
 |---|---|
 | 安装 | 成功；同签名覆盖安装，壁纸、照片、图标排序都保留 |
 | 授权 | `WRITE_SECURE_SETTINGS`、通知监听、无障碍、悬浮窗都正常 |
-| 开机 | 自动进 Aerial，不卡开机动画；1.47 起冷启动 0 崩溃、1 次进程启动、无黑屏 |
-| 待机唤醒 | 回到 Aerial；熄屏几分钟后的长待机没测（待机断网，ADB 跟不上） |
-| 按 HOME | 直接回 Aerial；原桌面已禁用，不会先闪原桌面 |
+| 开机 | 自动进 HLine，不卡开机动画；1.47 起冷启动 0 崩溃、1 次进程启动、无黑屏 |
+| 待机唤醒 | 回到 HLine；熄屏几分钟后的长待机没测（待机断网，ADB 跟不上） |
+| 按 HOME | 直接回 HLine；原桌面已禁用，不会先闪原桌面 |
 | 被强制停止后 | 约 0.5 秒被通知监听拉回来，8 秒回到前台，15 秒左右守护重新连上（1.11 前后实测） |
 | 航拍屏保 | 正常；Apple 的影片走国内 CDN，换片不黑屏 |
 | 天气 | 正常 |
@@ -126,7 +126,7 @@ adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c 
 和第一次安装一样，换成覆盖安装：
 
 ```bash
-adb install -r -g Aerial-<版本>-oppo.apk
+adb install -r -g HLine-<版本>-oppo.apk
 ```
 
 升级要保留原来的签名，否则装不上；壁纸、照片和排序会保留。装完按「装好之后」里的命令
@@ -134,9 +134,9 @@ adb install -r -g Aerial-<版本>-oppo.apk
 
 ## 已知问题
 
-- **升级一版后，桌面守护偶尔不会自己回来。** 按 HOME 或开机时不再自动拉起 Aerial，
+- **升级一版后，桌面守护偶尔不会自己回来。** 按 HOME 或开机时不再自动拉起 HLine，
   手动打开一次就恢复。最简单的修法是重启电视；不想重启就执行
   `adb shell am force-stop com.oneplus.tv.launcher2`，通知监听会把它拉回来，守护也会重新连上。
-- 装第二个「桌面」应用会清掉默认桌面的选择。装完把默认桌面指回 Aerial：
+- 装第二个「桌面」应用会清掉默认桌面的选择。装完把默认桌面指回 HLine：
   `adb shell cmd package set-home-activity com.oneplus.tv.launcher2/app.orchard.tv.MainActivity`。
   这台机器的设置里也有「设置主屏幕」一项，可以当开关用。

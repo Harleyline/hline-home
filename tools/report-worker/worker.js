@@ -1,5 +1,5 @@
 /**
- * HLine TV 的上报接收端（Cloudflare Worker）。
+ * HLine Home 的上报接收端（Cloudflare Worker）。
  *
  * 两个入口，都只接受 POST，都可以用 REPORT_KEY 加一道门槛：
  *
@@ -88,8 +88,8 @@ async function feedback(request, env) {
     `| 型号 | ${cell(b.model)} |`,
     `| 设备代号 | ${cell(b.device)} |`,
     `| Android | ${cell(b.android)} (SDK ${Number(b.sdk) || 0}) |`,
-    `| HLine TV | ${cell(b.version)} (${Number(b.code) || 0}) · ${cell(b.flavor)} |`,
-    `| Aerial 语言 | ${cell(b.lang) || "跟随电视"} |`,
+    `| HLine Home | ${cell(b.version)} (${Number(b.code) || 0}) · ${cell(b.flavor)} |`,
+    `| HLine 语言 | ${cell(b.lang) || "跟随电视"} |`,
     `| 装机 id | \`${String(b.id || "").slice(0, 64)}\` |`,
     `| 上报时间 | ${new Date().toISOString()} |`,
   ].join("\n");
@@ -156,7 +156,7 @@ async function stats(url, env) {
 
   const days = all.map((r) => r.first).filter(Boolean).sort();
   const text = [
-    `HLine TV 装机量：${all.length} 台`,
+    `HLine Home 装机量：${all.length} 台`,
     days.length ? `最早 ${days[0]}，最近 ${days[days.length - 1]}` : "",
     "",
     line("按品牌", count((r) => r.brand || r.manufacturer)),

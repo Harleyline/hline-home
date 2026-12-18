@@ -37,15 +37,15 @@ com.android.provision
 com.skyworthdigital.bluetooth.settings
 ```
 
-**解法**：把 `applicationId` 改成 `com.ktcp.launcher.aerial`（用子前缀就行，不用抢本体）。
+**解法**：把 `applicationId` 改成 `com.ktcp.launcher.film`（用子前缀就行，不用抢本体）。
 Java 命名空间保持原样，代码一行不用改，只是组件全名变成
-`com.ktcp.launcher.aerial/app.orchard.tv.MainActivity` 这种混合形式。
+`com.ktcp.launcher.film/app.orchard.tv.MainActivity` 这种混合形式。
 
 ```
-adb shell cmd package set-home-activity com.ktcp.launcher.aerial/app.orchard.tv.MainActivity
+adb shell cmd package set-home-activity com.ktcp.launcher.film/app.orchard.tv.MainActivity
 ```
 
-改完开机和主页键都直接进 Aerial。以下两条**都无效**，开机时被系统服务重置，别浪费时间：
+改完开机和主页键都直接进 HLine。以下两条**都无效**，开机时被系统服务重置，别浪费时间：
 
 ```
 settings put global enable_launcher_components ...
@@ -67,7 +67,7 @@ BOOT_COMPLETED、加 `enable_running_backgroud_components` 白名单、借白名
 
 唯一走得通的路：**让桌面在开机首次启动时显式 `startForegroundService` 拉起目标服务**。
 桌面本来就一定会跑，而「前台应用显式 startService」是这套固件唯一放行的自启方式。
-Aerial 自带 `firstStartSinceBoot()`（用 `Settings.Global.BOOT_COUNT` 去重），挂在它后面即可，
+HLine 自带 `firstStartSinceBoot()`（用 `Settings.Global.BOOT_COUNT` 去重），挂在它后面即可，
 不用自己维护开机标记。
 
 补充：`BOOT_COMPLETED` 并不是永远收不到，包处于非 stopped 态时确实会派发，所以被调用方
@@ -90,8 +90,8 @@ adb shell settings get secure screensaver_components
 |---|---|
 | 安装 | 成功（改包名后；覆盖安装保留壁纸和排序） |
 | 授权 | `WRITE_SECURE_SETTINGS`、通知监听、无障碍、悬浮窗都正常 |
-| 开机 | 自动进 Aerial |
-| 按主页键 | 回 Aerial |
+| 开机 | 自动进 HLine |
+| 按主页键 | 回 HLine |
 | 航拍屏保 | 正常 |
 | 天气 | 正常，可以固定城市 |
 | 32 位用户空间 | `armeabi-v7a`，纯 64 位 so 的应用装不上 |
@@ -102,13 +102,13 @@ adb shell settings get secure screensaver_components
 ## 已知问题
 
 - 屏保每次开机被固件写回广告组件，见上。
-- **别用 Aerial 的「检查更新」**：它下载官方 `app.orchard.tv` 包，会装成第二个应用。
+- **别用 HLine 的「检查更新」**：它下载官方 `app.orchard.tv` 包，会装成第二个应用。
   升级要重新改包名编译安装。
 - 盒子休眠后 ADB 断，需遥控器唤醒。
 
 ## 顺带：这台机器上的瘦身清单
 
-不是装 Aerial 必需的，但 2 GB 内存上差别明显。都是 `pm disable-user --user 0`，可还原：
+不是装 HLine 必需的，但 2 GB 内存上差别明显。都是 `pm disable-user --user 0`，可还原：
 
 ```
 com.tianci.ad                         # 广告服务，屏保也是它
@@ -127,6 +127,6 @@ com.softwinner.dragonbox              # 全志板级测试应用
 com.softwinner.agingdragonbox         # 工厂老化测试
 ```
 
-官方桌面 `com.skyworthdigital.sky2dlauncherv4` 建议**只在 Aerial 已经接管 HOME 之后**才停用，
+官方桌面 `com.skyworthdigital.sky2dlauncherv4` 建议**只在 HLine 已经接管 HOME 之后**才停用，
 还原时要先把它恢复。完整的清单和脚本在报告人的仓库里：
 <https://github.com/JohnnyLong2026/skyworthbox-p3-launcher-kit>

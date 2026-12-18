@@ -7,14 +7,14 @@
 #   curl -fsSL .../get.sh | TV=<tv-ip> bash -s guard        # firmwares that refuse launchers
 #   curl -fsSL .../get.sh | TV=<tv-ip> bash -s repair       # Home opens the TV's launcher again
 #   curl -fsSL .../get.sh | TV=<tv-ip> bash -s restore      # give Home back to the TV's launcher
-#   (Android 4.0-4.4 gets Aerial Lite by itself; `bash -s lite` asks for it and is refused on 5.0+)
+#   (Android 4.0-4.4 gets HLine Lite by itself; `bash -s lite` asks for it and is refused on 5.0+)
 #
 # Needs curl, unzip and python3 (TCL only). If adb is not installed, Google's platform-tools are
-# downloaded into ~/.cache/aerial and used from there.
+# downloaded into ~/.cache/hline and used from there.
 set -euo pipefail
 : "${TV:?set TV to the TV IP address, e.g. curl ... | TV=192.168.1.20 bash}"
 REPO=Harleyline/hline-tv
-REF="${AERIAL_REF:-main}"
+REF="${HLINE_REF:-main}"
 RAW="https://raw.githubusercontent.com/$REPO/$REF"
 
 if ! command -v adb >/dev/null; then
@@ -23,7 +23,7 @@ if ! command -v adb >/dev/null; then
     Linux) os=linux ;;
     *) echo "No adb found. Install Android platform-tools, then run again." >&2; exit 1 ;;
   esac
-  cache="${XDG_CACHE_HOME:-$HOME/.cache}/aerial"
+  cache="${XDG_CACHE_HOME:-$HOME/.cache}/film"
   if [ ! -x "$cache/platform-tools/adb" ]; then
     echo "adb not found; downloading Android platform-tools into $cache"
     mkdir -p "$cache"

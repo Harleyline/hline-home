@@ -28,9 +28,9 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="23" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Both granted only over ADB by tools/install.sh, never requested in the app:
-         - WRITE_SECURE_SETTINGS lets Aerial turn Home Guard back on after firmwares that
+         - WRITE_SECURE_SETTINGS lets HLine turn Home Guard back on after firmwares that
            force-stop third-party apps on standby (Xiaomi) have switched it off.
-         - SYSTEM_ALERT_WINDOW is Android's exemption for opening Aerial right after boot. -->
+         - SYSTEM_ALERT_WINDOW is Android's exemption for opening HLine right after boot. -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
@@ -42,7 +42,7 @@
          Android 6, issue #81); granted over ADB. -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
-    <!-- RevivalSync: the sync adapter that restarts Aerial after a force-stop. -->
+    <!-- RevivalSync: the sync adapter that restarts HLine after a force-stop. -->
     <uses-permission android:name="android.permission.READ_SYNC_SETTINGS" />
     <uses-permission android:name="android.permission.WRITE_SYNC_SETTINGS" />
     <!-- Up to Android 5.1 RevivalSync's account lookup and the account it adds need these; without
@@ -91,7 +91,7 @@
         <uses-library android:name="com.xiaomi.mitv.api" android:required="false" />
 
         <!-- The HOME intent filter is added by the "standard" flavor (src/standard).
-             Not in recent apps: where the firmware keeps Home for itself, Aerial's task is a standard
+             Not in recent apps: where the firmware keeps Home for itself, HLine's task is a standard
              one and showed as a card first in the list that switched to nothing (MiTV-MFTR0, #324). -->
         <activity
             android:name=".MainActivity"
@@ -110,7 +110,7 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
             <!-- Most Chinese TV launchers (Xiaomi PatchWall, Raybird, Huanshi) list only apps with
-                 this category: installed from a USB stick, Aerial had no icon to open it by
+                 this category: installed from a USB stick, HLine had no icon to open it by
                  (issues #207, #213). -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -208,13 +208,5 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/home_guard" />
         </service>
-
-        <activity
-            android:name=".system.CrashActivity"
-            android:process=":crash"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:screenOrientation="landscape"
-            android:theme="@style/Theme.HLine" />
     </application>
 </manifest>

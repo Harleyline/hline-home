@@ -18,7 +18,7 @@ import android.util.Log
  * mode in the TV's own settings. Needs WRITE_SECURE_SETTINGS, granted over ADB by install.sh.
  */
 object Standby {
-    private const val TAG = "AerialStandby"
+    private const val TAG = "HLineStandby"
     private const val KEY = "tv_power_mode"
     private const val QUICK = "QUICK"
     private const val PREFS = "system"

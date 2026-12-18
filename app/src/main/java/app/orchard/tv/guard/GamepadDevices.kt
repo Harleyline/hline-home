@@ -8,7 +8,7 @@ internal object GamepadDevices {
 
     // The built-in remote receiver of Amlogic TVs: not external, vendor and product 0x0001, yet
     // its sources include SOURCE_GAMEPAD. Counted as a gamepad, it made the guard stop filtering
-    // keys in other apps (issue #774's Android 11 rule), so Home went to PatchWall first and Aerial
+    // keys in other apps (issue #774's Android 11 rule), so Home went to PatchWall first and HLine
     // came back seconds later (MiTV-AZFP0, Android 9, 2026-10-30).
     private const val AMLOGIC_KEYPAD_NAME = "aml_keypad"
     private const val AMLOGIC_KEYPAD_VENDOR_ID = 0x0001
