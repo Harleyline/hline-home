@@ -22,7 +22,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-REPO = "Harleyline/hline-tv"
+REPO = "Harleyline/hline-home"
 
 
 def call(url, token, method="GET", body=None, ctype=None):
