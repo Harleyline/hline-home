@@ -292,32 +292,7 @@ fun LiveWallpaper(
     }
 
     // 个性化菜单打开时切换航拍片源：保持背景静止不拉起视频；
-    // 若该分类已有本地缓存静图则已在 onFilmKindChanged 秒切；若尚未缓存则静默抓取新分类首帧关键帧并存盘切换。
-    LaunchedEffect(HLineSettings.filmKind, Wallpapers.selectedId, panel) {
-        if (!panel || Wallpapers.selectedId != Wallpapers.LIVE) return@LaunchedEffect
-        val kind = HLineSettings.filmKind
-        if (Wallpapers.hasLiveFrame(kind)) return@LaunchedEffect
-        val first = HLineFilms.all(context).firstOrNull() ?: return@LaunchedEffect
-        val frame = reader.frame(first.id, 0L, Wallpapers.screenW, Wallpapers.screenH, exact = false, nearest = true)
-        if (frame != null) {
-            Wallpapers.useLiveFrame(frame, first.id, 0L, kind)
-        }
-    }
-
-    // 首页航拍稳定播放后，后台静默为尚未缓存静图的其他航拍分类各预抓一张首帧，
-    // 这样进入个性化菜单切换宇宙/城市/水下时全部毫秒级秒切，绝不出现沙丘占位图。
-    LaunchedEffect(showing, panel) {
-        if (!showing || panel || Wallpapers.selectedId != Wallpapers.LIVE) return@LaunchedEffect
-        delay(3_500L)
-        for (kind in HLineFilms.KINDS) {
-            if (Wallpapers.hasLiveFrame(kind)) continue
-            val first = withContext(Dispatchers.IO) { HLineFilms.firstOf(context, kind) } ?: continue
-            val frame = reader.frame(first.id, 0L, Wallpapers.screenW, Wallpapers.screenH, exact = false, nearest = true)
-            if (frame != null) {
-                Wallpapers.useLiveFrame(frame, first.id, 0L, kind)
-            }
-        }
-    }
+    // 背景图与毛玻璃已由 Wallpapers.onFilmKindChanged() 从本地/内置高清航拍帧毫秒级切换完成。
 
     LaunchedEffect(play, reopen, peek) {
         live.stopped = false

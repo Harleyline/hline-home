@@ -1024,7 +1024,8 @@ private fun wallpaperNote(wp: Wallpaper): String? = when {
 private fun WallpaperCard(wp: Wallpaper, focusRequester: FocusRequester?, atStart: Boolean, onFocused: () -> Unit) {
     val selected = Wallpapers.selectedId == wp.id
     val focusManager = LocalFocusManager.current
-    val thumb by produceState<ImageBitmap?>(null, wp.id, Wallpapers.items) {
+    val liveKindKey = if (wp.kind == WallpaperKind.Live) HLineSettings.filmKind else ""
+    val thumb by produceState<ImageBitmap?>(null, wp.id, Wallpapers.items, liveKindKey) {
         value = withContext(Dispatchers.Default) { Wallpapers.thumbnail(wp.id)?.asImageBitmap() }
     }
     val book = LocalRowBook.current

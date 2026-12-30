@@ -360,9 +360,9 @@ object Wallpapers {
         WallpaperKind.Builtin -> Gradients.byKey(wp.id.removePrefix("grad:"))?.let { Gradients.render(it, w, h) }
         WallpaperKind.Daily, WallpaperKind.Photo -> fileFor(wp)?.takeIf { it.exists() }?.let { Images.decodeCover(it, w, h) }
         WallpaperKind.Auto -> null
-        // Until a film has stopped on a frame, a drawn built-in stands in: one to hand, where the
-        // head of the list is now a photograph to decode.
+        // 优先显示该分类最近暂停时保存的静止帧；若尚未保存则直接加载内置的官方高清航拍首帧（永不回退沙丘）
         WallpaperKind.Live -> liveFrameFor().takeIf { it.exists() }?.let { Images.decodeCover(it, w, h) }
+            ?: bundledAerialFrame(HLineSettings.filmKind, w, h)
             ?: Gradients.render(Gradients.byKey("dunes_gilded") ?: Gradients.presets.first(), w, h)
         // Until one of its films has stopped on a frame, the first film's opening frame.
         WallpaperKind.Video -> videoFrame.takeIf { videoFrameIsOf(wp.id) }?.let { Images.decodeCover(it, w, h) }
@@ -371,6 +371,15 @@ object Wallpapers {
         // An input's stand-in: the dune blurred over, so a source reads unlike a chosen wallpaper
         // (the owner) — and unlike the box's own picture, which covers it when it arrives.
         WallpaperKind.Source -> Gradients.byKey(SOURCE_PICTURE)?.let { Images.frost(Gradients.render(it, w, h), app) }
+    }
+
+    private fun bundledAerialFrame(kind: String, w: Int, h: Int): Bitmap? {
+        val safeKind = if (kind in HLineFilms.KINDS) kind else "space"
+        return runCatching {
+            app.assets.open("aerial_$safeKind.jpg").use { stream ->
+                BitmapFactory.decodeStream(stream)?.let { Images.cover(it, w, h) }
+            }
+        }.getOrNull()
     }
 
     private fun firstVideoFrame(id: String, w: Int, h: Int): Bitmap? {
@@ -649,9 +658,8 @@ object Wallpapers {
 
     /**
      * 切换航拍分类（宇宙/城市/水下）时：
-     * - 清除上一分类的临时毛玻璃与播放断点；
-     * - 若新分类已有本地缓存静止帧，立即切换背景（毫秒级，不出现沙丘）；
-     * - 若新分类尚未缓存静止帧，保留当前背景不回退沙丘，等待后台抓取新分类首帧后平滑替换。
+     * - 清除上一分类的临时毛玻璃、缩略图缓存与播放断点；
+     * - 立即重建背景（优先读该分类本地帧，否则 0ms 加载内置官方高清航拍首帧，绝不出现沙丘）。
      */
     fun onFilmKindChanged(kind: String) {
         dropFilmFrost()
@@ -659,7 +667,7 @@ object Wallpapers {
         if (!started) return
         clearLiveSpots()
         synchronized(thumbs) { thumbs.remove(LIVE) }
-        if (selectedId == LIVE && liveFrameFor(kind).exists()) {
+        if (selectedId == LIVE) {
             bakedKey = null
             rebuildBackdrop()
         }
