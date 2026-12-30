@@ -887,10 +887,40 @@ class MainActivity : ComponentActivity() {
         Updates.checkIfStale()
     }
 
+    private var wifiLock: android.net.wifi.WifiManager.WifiLock? = null
+
+    /** 前台持有高性能 Wi-Fi 锁，阻止电视芯片在无操作时进入省电休眠导致延迟升高与信号虚降。 */
+    private fun acquireWifiLock() {
+        runCatching {
+            val lock = wifiLock ?: run {
+                val wm = applicationContext.getSystemService(Context.WIFI_SERVICE) as? android.net.wifi.WifiManager
+                    ?: return
+                val mode = if (Build.VERSION.SDK_INT >= 29) {
+                    android.net.wifi.WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+                } else {
+                    @Suppress("DEPRECATION")
+                    android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF
+                }
+                wm.createWifiLock(mode, "HLineHome:WifiPerf").apply {
+                    setReferenceCounted(false)
+                    wifiLock = this
+                }
+            }
+            if (!lock.isHeld) lock.acquire()
+        }
+    }
+
+    private fun releaseWifiLock() {
+        runCatching {
+            wifiLock?.takeIf { it.isHeld }?.release()
+        }
+    }
+
     override fun onResume() {
         super.onResume()
-        // Three minutes between weather readings while someone is in front (Weather, 1.14).
+        // Three minutes between weather readings while someone is in front.
         Weather.active = true
+        acquireWifiLock()
         if (locked) return
         resumeWork()
     }
@@ -921,6 +951,7 @@ class MainActivity : ComponentActivity() {
         super.onPause()
         // Half an hour while the screen is dark, kept going by Weather's own ticker.
         Weather.active = false
+        releaseWifiLock()
         if (locked) return
         vm.resumed = false
         DiagLog.i("onPause")

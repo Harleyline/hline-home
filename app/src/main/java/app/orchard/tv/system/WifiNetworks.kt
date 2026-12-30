@@ -167,12 +167,8 @@ object WifiNetworks {
         }
     }
 
-    private fun level(wm: WifiManager, rssi: Int): Float =
-        if (Build.VERSION.SDK_INT >= 30) {
-            wm.calculateSignalLevel(rssi) / wm.maxSignalLevel.coerceAtLeast(1).toFloat()
-        } else {
-            WifiManager.calculateSignalLevel(rssi, 4) / 3f
-        }
+    private fun level(@Suppress("UNUSED_PARAMETER") wm: WifiManager, rssi: Int): Float =
+        SystemProbe.wifiSignalLevel(rssi)
 
     /** Whether the access point asks for a key: open ones advertise nothing but [ESS]. */
     private fun secured(capabilities: String) = capabilities.contains("WPA") ||

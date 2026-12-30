@@ -100,16 +100,25 @@ object SystemProbe {
                 @Suppress("DEPRECATION")
                 val info = wm?.connectionInfo
                 val ssid = info?.ssid?.trim('"')?.takeUnless { it.isBlank() || it == WifiManager.UNKNOWN_SSID.trim('<', '>') || it == "<unknown ssid>" }
-                val level = if (info == null) 1f else if (Build.VERSION.SDK_INT >= 30) {
-                    wm.calculateSignalLevel(info.rssi) / wm.maxSignalLevel.coerceAtLeast(1).toFloat()
-                } else {
-                    @Suppress("DEPRECATION")
-                    WifiManager.calculateSignalLevel(info.rssi, 4) / 3f
-                }
+                val level = if (info == null) 1f else wifiSignalLevel(info.rssi)
                 NetworkStatus(NetKind.Wifi, ssid, level, vpn)
             }
             else -> NetworkStatus(NetKind.Ethernet, vpn = vpn)
         }
+    }
+
+    /**
+     * 现代 3 格 Wi-Fi 信号强度曲线（对齐 tvOS / Android 11+）：
+     * 旧版 Android 9 的 calculateSignalLevel(rssi, 4) 阈值偏严（-56 dBm 都满不了格、-71 dBm 就掉 1 格），
+     * 导致 5GHz 500+ Mbps 高速连接仍显示 1 格。
+     * - >= -66 dBm：满格（3 格）
+     * - >= -78 dBm：良好（2 格）
+     * - <  -78 dBm：弱信号（1 格）
+     */
+    fun wifiSignalLevel(rssi: Int): Float = when {
+        rssi >= -66 -> 1f
+        rssi >= -78 -> 0.55f
+        else -> 0.2f
     }
 
     /**
