@@ -1,7 +1,7 @@
 {
   "badge": "系统公告",
   "title": "HLine LIVE v1.5.0 焕新升级",
-  "body": "全新三栏设置中心、高清直连台标与互动资讯卡片已上线。选中本卡按 OK 可隐藏。",
+  "body": "全新三栏设置中心、180+ 高清直连台标与互动资讯卡片已上线。选中按 OK 可隐藏本公告。",
   "rotateSec": 8,
   "cards": [
     {
@@ -11,7 +11,7 @@
       "pinned": true,
       "dismissible": true,
       "title": "HLine LIVE v1.5.0 焕新升级",
-      "body": "全新三栏设置中心、180+ 高清直连台标与互动资讯卡片已上线。选中按 OK 可隐藏本公告。"
+      "body": "全新三栏设置中心、180+ 高清直连台标与互动资讯卡片已上线。选中按 OK 可隐藏，替补卡片将自动补位。"
     },
     {
       "id": "movie-20261231",
@@ -20,16 +20,54 @@
       "channel": "CCTV-6 电影",
       "startTime": "19:44",
       "programTitle": "谈判专家",
+      "dismissible": true,
       "title": "CCTV-6 今晚影单（12/31）",
-      "body": "19:44《谈判专家》黄金档首播 · 按 OK 可一键预约开播提醒或直达电影频道。"
+      "body": "19:44《谈判专家》黄金档首播 · 按 OK 可一键预约开播换台或直达电影频道。"
     },
     {
       "id": "news-cctv13",
       "badge": "新闻直达",
       "tone": "news",
       "channel": "CCTV-13 新闻",
+      "dismissible": true,
       "title": "实时新闻联播与整点资讯",
       "body": "24 小时滚动国内外要闻与突发直播，按 OK 键一键直达 CCTV-13 新闻频道。"
+    },
+    {
+      "id": "doc-cctv9",
+      "badge": "高清纪录",
+      "tone": "news",
+      "channel": "CCTV-9 纪录",
+      "dismissible": true,
+      "title": "CCTV-9 纪录 · 人文与自然大片",
+      "body": "精选高清自然地理、历史人文纪录片全天轮播，按 OK 键一键直达观看。"
+    },
+    {
+      "id": "tv-dongfang",
+      "badge": "热门卫视",
+      "tone": "movie",
+      "channel": "东方卫视",
+      "dismissible": true,
+      "title": "东方卫视 · 晚间热剧与王牌综艺",
+      "body": "高清直连流畅播放，锁定番茄台晚间黄金剧场与跨年特别节目，按 OK 立即切换。"
+    },
+    {
+      "id": "drama-cctv8",
+      "badge": "经典剧场",
+      "tone": "movie",
+      "channel": "CCTV-8 电视剧",
+      "dismissible": true,
+      "title": "CCTV-8 电视剧 · 黄金强档连播",
+      "body": "热播大剧与口碑佳作每晚多集连播，高清零广告直达，按 OK 立即观看。"
+    },
+    {
+      "id": "finance-cctv2",
+      "badge": "财经焦点",
+      "tone": "sport",
+      "channel": "CCTV-2 财经",
+      "dismissible": true,
+      "title": "CCTV-2 财经 · 全球市场与消费前沿",
+      "body": "第一时间掌握海内外财经动态、楼市与科技产业深度报道，按 OK 一键切换。"
     }
   ]
 }
