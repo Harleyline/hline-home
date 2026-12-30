@@ -1,23 +1,110 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Source: the owner's logo-horizontal.svg (HLINE TV), the plate and its H alone: the wordmark is
-     too fine to read at an icon's size. The plate keeps the mark's own gradient and the H is drawn
-     over it in white, as the logo has it on paper. Scaled to 0.68 and centred, the plate's corners
-     reach 39 of the 72-unit tile, so no launcher's mask cuts them. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
-    android:width="108dp" android:height="108dp"
-    android:viewportWidth="108" android:viewportHeight="108">
-    <group android:translateX="19.66" android:translateY="19.66"
-        android:scaleX="0.68" android:scaleY="0.68">
-        <path android:pathData="M14,22C14,14 20,10 28,11L80,18C88,19 92,24 91,32L88,70C88,78 83,83 75,84L24,90C16,91 10,86 10,78Z">
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:translateX="23.0"
+        android:translateY="20.5"
+        android:scaleX="0.62"
+        android:scaleY="0.62">
+        <!-- Main 45° Deep Klein Blue Chassis -->
+        <path
+            android:pathData="M 38.0,5.5 C 45.5,1.5 55.0,1.8 62.5,5.8 L 86.0,18.8 C 93.8,23.2 97.5,30.8 97.5,40.0 L 97.5,67.5 C 97.5,76.5 93.2,84.2 85.2,88.8 L 61.5,102.2 C 54.0,106.4 45.0,106.2 37.5,101.8 L 14.2,88.2 C 6.5,83.6 2.5,75.8 2.5,66.8 L 2.5,39.8 C 2.5,30.5 6.8,22.8 14.8,18.2 Z"
+            android:strokeWidth="1.4"
+            android:strokeColor="#667EB0FF">
             <aapt:attr name="android:fillColor">
-                <gradient android:type="linear"
-                    android:startX="8" android:startY="8"
-                    android:endX="92" android:endY="92"
-                    android:startColor="#FF3AA0FF" android:endColor="#FF6A4CFF" />
+                <gradient
+                    android:type="linear"
+                    android:startX="10"
+                    android:startY="5"
+                    android:endX="88"
+                    android:endY="95">
+                    <item android:offset="0.0" android:color="#FF2E64E8" />
+                    <item android:offset="0.32" android:color="#FF1D47C4" />
+                    <item android:offset="0.72" android:color="#FF122E8C" />
+                    <item android:offset="1.0" android:color="#FF0A1B59" />
+                </gradient>
             </aapt:attr>
         </path>
-        <path android:pathData="M32,39.5Q32,37 34.5,37H38.5Q41,37 41,39.5V45.5H59V39.5Q59,37 61.5,37H65.5Q68,37 68,39.5V60.5Q68,63 65.5,63H61.5Q59,63 59,60.5V54.5H41V60.5Q41,63 38.5,63H34.5Q32,63 32,60.5Z"
-            android:fillColor="#FFFFFFFF" />
+
+        <!-- Top Specular Face -->
+        <path
+            android:pathData="M 40.0,8.8 C 46.2,5.4 53.8,5.6 60.0,9.0 L 82.0,21.2 C 86.5,23.8 86.5,28.8 82.0,31.4 L 57.5,45.2 C 51.5,48.6 44.5,48.4 38.5,45.0 L 16.5,32.4 C 12.0,29.8 12.0,24.8 16.5,22.2 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="22"
+                    android:startY="6"
+                    android:endX="76"
+                    android:endY="48">
+                    <item android:offset="0.0" android:color="#946DA2FF" />
+                    <item android:offset="0.52" android:color="#382B5EE0" />
+                    <item android:offset="1.0" android:color="#00143296" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Left Depth Shading -->
+        <path
+            android:pathData="M 5.5,39.5 C 5.5,34.0 9.2,31.2 14.2,34.0 L 37.0,47.0 C 41.2,49.4 43.8,54.0 43.8,59.0 L 43.8,93.0 C 43.8,98.2 39.8,100.8 35.0,98.0 L 14.5,86.0 C 8.5,82.5 5.5,76.0 5.5,68.5 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="5"
+                    android:startY="38"
+                    android:endX="44"
+                    android:endY="94">
+                    <item android:offset="0.0" android:color="#8C1B42B8" />
+                    <item android:offset="1.0" android:color="#D907123E" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Top-Face Isometric Engraved HOME (Rounded Condensed Pure Vector) -->
+        <path
+            android:pathData="M 28.72,29.84 L 43.61,38.41 M 32.53,27.64 L 47.42,36.21 M 35.99,34.03 L 39.80,31.83 M 37.73,26.94 C 36.63,26.31 36.63,25.28 37.73,24.64 C 38.83,24.01 40.61,24.01 41.71,24.64 L 52.62,30.91 C 53.72,31.54 53.72,32.57 52.62,33.21 C 51.52,33.84 49.74,33.84 48.64,33.21 Z M 57.82,30.21 L 42.92,21.64 L 54.44,25.37 L 47.94,18.74 L 62.84,27.31 M 54.79,14.79 L 51.15,16.89 L 66.04,25.46 L 69.68,23.36 M 58.42,21.08 L 61.45,19.33"
+            android:strokeWidth="2.0"
+            android:strokeColor="#F2FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+
+        <!-- Front-Right Display Bezel -->
+        <path
+            android:pathData="M 61.84,43.04 L 82.00,32.10 C 88.26,28.70 93.34,31.98 93.34,39.44 L 93.34,66.44 C 93.34,73.90 88.26,82.70 82.00,86.10 L 61.84,97.04 C 55.58,100.44 50.50,97.16 50.50,89.70 L 50.50,62.70 C 50.50,55.24 55.58,46.44 61.84,43.04 Z"
+            android:strokeWidth="1.2"
+            android:strokeColor="#594D86F7">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="50"
+                    android:startY="35"
+                    android:endX="94"
+                    android:endY="92">
+                    <item android:offset="0.0" android:color="#FF10287A" />
+                    <item android:offset="1.0" android:color="#FF081547" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Ice-White OLED Screen -->
+        <path
+            android:pathData="M 62.68,48.09 L 81.16,38.05 C 85.34,35.79 88.72,37.98 88.72,42.95 L 88.72,61.45 C 88.72,66.42 85.34,72.29 81.16,74.55 L 62.68,84.59 C 58.50,86.85 55.12,84.66 55.12,79.69 L 55.12,61.19 C 55.12,56.22 58.50,50.35 62.68,48.09 Z"
+            android:fillColor="#FFF5F9FF" />
+
+        <!-- Twin Vertical Pill Eyes -->
+        <path
+            android:pathData="M 65.70,57.14 L 65.70,57.14 C 67.14,56.36 68.31,57.12 68.31,58.83 L 68.31,67.63 C 68.31,69.34 67.14,71.36 65.70,72.14 L 65.70,72.14 C 64.27,72.93 63.10,72.17 63.10,70.46 L 63.10,61.66 C 63.10,59.95 64.27,57.93 65.70,57.14 Z"
+            android:fillColor="#FF0C1434" />
+        <path
+            android:pathData="M 78.14,50.39 L 78.14,50.39 C 79.57,49.61 80.74,50.37 80.74,52.08 L 80.74,60.88 C 80.74,62.59 79.57,64.61 78.14,65.39 L 78.14,65.39 C 76.70,66.18 75.53,65.42 75.53,63.71 L 75.53,54.91 C 75.53,53.20 76.70,51.18 78.14,50.39 Z"
+            android:fillColor="#FF0C1434" />
+
+        <!-- Ice-Blue Horizon Chin Line -->
+        <path
+            android:pathData="M 64.61,87.74 L 79.23,79.80 C 79.83,79.47 80.32,79.79 80.32,80.51 L 80.32,80.51 C 80.32,81.23 79.83,82.07 79.23,82.40 L 64.61,90.34 C 64.01,90.67 63.52,90.35 63.52,89.63 L 63.52,89.63 C 63.52,88.91 64.01,88.07 64.61,87.74 Z"
+            android:fillColor="#FF93C5FD" />
     </group>
 </vector>
