@@ -548,7 +548,7 @@ private const val SAVER_COVERS_MS = 1_400L
  * every time, 16 frames dropped each (frames of 4K reaching the screen: 24 a second, 30 with none
  * taken; 1080p films were not held up). Remembered for the process, as [pixelCopy] is.
  */
-internal val glassFrames: Boolean get() = !glassCostly && !HLineSettings.lite
+internal val glassFrames: Boolean get() = !glassCostly && !copyLostColour && !HLineSettings.lite
 
 private var glassCostly = false
 
