@@ -426,11 +426,8 @@ fun WallpaperSheet(
                                 if (reducedMotion) {
                                     EnterTransition.None togetherWith ExitTransition.None
                                 } else {
-                                    val dir = if (targetState.ordinal >= initialState.ordinal) 1 else -1
-                                    (fadeIn(tween(240, delayMillis = 35, easing = Motion.EaseOut)) +
-                                        slideInVertically(tween(260, easing = Motion.EaseOut)) { dir * 24 }) togetherWith
-                                        (fadeOut(tween(130, easing = Motion.EaseOut)) +
-                                            slideOutVertically(tween(150, easing = Motion.EaseOut)) { -dir * 16 })
+                                    fadeIn(tween(110, easing = Motion.EaseOut)) togetherWith
+                                        fadeOut(tween(80, easing = Motion.EaseOut))
                                 }
                             },
                             label = "personalize-tab",

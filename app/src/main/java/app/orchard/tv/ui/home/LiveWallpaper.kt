@@ -176,6 +176,8 @@ fun LiveWallpaper(
         val spot = (if (atPicture) Wallpapers.livePictureSpot() else Wallpapers.liveSpot()).takeIf { !fresh }
         fresh = false
         val resume = spot?.let { (id, _) -> all.firstOrNull { it.id == id } }
+        // 若磁盘残留的旧静止截图不属于当前航拍分类（例如已从城市切换到水下），立即清理，避免暂停或进入个性化时露出旧分类画面
+        if (spot != null && resume == null) Wallpapers.forgetLivePicture()
         val films = if (resume != null) listOf(resume) + (all - resume) else HLineStream.withOpenerFirst(context, all, quality)
         var failures = 0
         var rendered = false

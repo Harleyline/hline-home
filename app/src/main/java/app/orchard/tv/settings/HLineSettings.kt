@@ -13,6 +13,7 @@ import app.orchard.tv.guard.GuardSetup
 import app.orchard.tv.system.DeviceClass
 import app.orchard.tv.system.IdlePower
 import app.orchard.tv.wallpaper.HLineQuality
+import app.orchard.tv.wallpaper.Wallpapers
 import java.security.MessageDigest
 
 /**
@@ -518,9 +519,11 @@ object HLineSettings {
     }
 
     fun chooseFilmKind(kind: String) {
-        if (kind !in FILM_KINDS) return
+        if (kind !in FILM_KINDS || kind == filmKind) return
         filmKind = kind
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putString("film_kind", kind) }
+        // 切换航拍分类（宇宙/城市/水下）时彻底清掉旧分类的静止帧与毛玻璃缓存，防止进入个性化仍残留旧画面
+        Wallpapers.forgetLivePicture()
     }
 
     fun chooseScreensaverMinutes(minutes: Int) {

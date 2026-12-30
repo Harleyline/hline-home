@@ -639,6 +639,26 @@ object Wallpapers {
         filmFrostOf = null
     }
 
+    /**
+     * 切换航拍分类（宇宙/城市/水下）时，彻底清掉上一个分类残留的静止截图、毛玻璃和断点记录，
+     * 防止进入个性化设置页或视频暂停时重新露出旧分类的画面。
+     */
+    fun forgetLivePicture() {
+        dropFilmFrost()
+        clipGlass = null
+        if (!started) return
+        prefs.edit {
+            remove("live_film").remove("live_at")
+            remove("live_left_film").remove("live_left_at")
+        }
+        synchronized(thumbs) { thumbs.remove(LIVE) }
+        runCatching { liveFrame.delete() }
+        if (selectedId == LIVE) {
+            bakedKey = null
+            rebuildBackdrop()
+        }
+    }
+
     private val clipGlassDir by lazy { File(app.filesDir, "clip-glass").apply { mkdirs() } }
     private val clipGlassMade = mutableSetOf<String>()
 
