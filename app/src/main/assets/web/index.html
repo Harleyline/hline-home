@@ -471,7 +471,6 @@
     <button class="btn" id="diagCopy" data-i18n="diag_copy"></button>
     <button class="btn plain" id="diagDownload">下载日志</button>
     <a class="btn plain" id="diagGithub" href="https://github.com/Harleyline/hline-home/issues" target="_blank" rel="noopener" data-i18n="diag_github"></a>
-    <a class="btn plain" id="diagEmail" href="mailto:Harleyline.work@gmail.com">邮件反馈</a>
   </div>
   <p class="foot" data-i18n="feedback_hint"></p>
 </section>
@@ -2766,15 +2765,6 @@ $('#diagDownload').onclick = () => {
   a.download = 'hline-home-diagnostics-' + new Date().toISOString().slice(0, 10) + '.txt';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-};
-$('#diagEmail').onclick = (e) => {
-  const text = $('#diag').textContent || '';
-  const model = (text.match(/^Device +(.+?) \(device /m) || [])[1]?.split(' / ').pop() || 'TV';
-  const version = (text.match(/^HLine +(\S+) \(/m) || [])[1] || '';
-  const subject = encodeURIComponent('[HLine Home 反馈] ' + model + (version ? ' · v' + version : ''));
-  const body = encodeURIComponent('请在此描述您遇到的问题：\n\n---\n' + text.slice(0, 6000));
-  e.currentTarget.href = 'mailto:Harleyline.work@gmail.com?subject=' + subject + '&body=' + body;
-  copyDiag();
 };
 function copyDiag() {
   const text = $('#diag').textContent, x = window.scrollX, y = window.scrollY;

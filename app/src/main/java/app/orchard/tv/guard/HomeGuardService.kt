@@ -1510,6 +1510,13 @@ class HomeGuardService : AccessibilityService() {
 
         val isRunning: Boolean get() = instance != null
 
+        /** Android 9+ 通过无障碍全局动作触发系统级息屏待机，解决部分电视超时黑屏但不关 LCD 背光的问题。 */
+        fun lockScreen(): Boolean {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return false
+            val svc = instance ?: return false
+            return runCatching { svc.performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN) }.getOrDefault(false)
+        }
+
         fun diagnosticState(): String {
             val s = instance ?: return "Home Guard bound=false resumed=$homeResumed"
             val flag = AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS

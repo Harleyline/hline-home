@@ -340,7 +340,7 @@
     <string name="st_stats_allow">允许</string>
     <string name="st_stats_deny">暂不</string>
     <string name="st_feedback">反馈日志</string>
-    <string name="st_feedback_hint">点击「上传」直接打包整机诊断与日志发送至开发者 GitHub（已脱敏），也可通过手机扫码页下载日志或发邮件至 Harleyline.work@gmail.com。</string>
+    <string name="st_feedback_hint">点击「上传」直接打包整机诊断与日志发送至 GitHub（已脱敏），也可通过手机扫码页查看或下载日志。</string>
     <string name="st_feedback_off_hint">这个版本没有配置接收地址。</string>
     <string name="st_feedback_off">未配置</string>
     <string name="st_feedback_send">上传</string>

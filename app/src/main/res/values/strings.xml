@@ -341,7 +341,7 @@
     <string name="st_stats_allow">Allow</string>
     <string name="st_stats_deny">Not Now</string>
     <string name="st_feedback">Feedback Log</string>
-    <string name="st_feedback_hint">Press Upload to send this TV\'s diagnostics and recent log directly to GitHub (addresses masked), or use the phone page to download or email Harleyline.work@gmail.com.</string>
+    <string name="st_feedback_hint">Press Upload to send this TV\'s diagnostics and recent log directly to GitHub (addresses masked).</string>
     <string name="st_feedback_off_hint">This build has no address to send a log to.</string>
     <string name="st_feedback_off">Not Set Up</string>
     <string name="st_feedback_send">Upload</string>

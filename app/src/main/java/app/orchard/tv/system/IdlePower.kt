@@ -70,9 +70,12 @@ object IdlePower {
      */
     fun forceSleep(context: Context) {
         spent = true
-        val ok = runCatching {
+        // 优先通过无障碍全局动作 GLOBAL_ACTION_LOCK_SCREEN 触发系统级真待机/关背光，
+        // 解决小米 Novatek 等机型仅靠 SCREEN_OFF_TIMEOUT 超时时黑屏却不关 LCD 背光的问题。
+        val locked = app.orchard.tv.guard.HomeGuardService.lockScreen()
+        val ok = if (locked) true else runCatching {
             Settings.System.putInt(context.contentResolver, Settings.System.SCREEN_OFF_TIMEOUT, SPENT_DELAY_MS)
         }.isSuccess
-        DiagLog.i("idle power: standby now (delay spent: $ok)")
+        DiagLog.i("idle power: standby now (lockScreen=$locked, delaySpent=$ok)")
     }
 }
