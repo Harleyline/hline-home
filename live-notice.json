@@ -1,27 +1,35 @@
 {
   "badge": "系统公告",
   "title": "HLine LIVE v1.5.0 焕新升级",
-  "body": "全新 TiviMate 蓝灰三阶层级与丝滑交互、中国区大区分类、多画面同屏与睡眠定时已就绪。",
+  "body": "全新三栏设置中心、高清直连台标与互动资讯卡片已上线。选中本卡按 OK 可隐藏。",
   "rotateSec": 8,
   "cards": [
     {
+      "id": "notice-v150",
+      "badge": "系统公告",
+      "tone": "notice",
+      "pinned": true,
+      "dismissible": true,
+      "title": "HLine LIVE v1.5.0 焕新升级",
+      "body": "全新三栏设置中心、180+ 高清直连台标与互动资讯卡片已上线。选中按 OK 可隐藏本公告。"
+    },
+    {
+      "id": "movie-20261231",
       "badge": "今晚电影",
       "tone": "movie",
       "channel": "CCTV-6 电影",
+      "startTime": "19:44",
+      "programTitle": "谈判专家",
       "title": "CCTV-6 今晚影单（12/31）",
-      "body": "19:44 谈判专家 · 22:24 007:无暇赴死（上） · 23:01 007:无暇赴死（下）"
+      "body": "19:44《谈判专家》黄金档首播 · 按 OK 可一键预约开播提醒或直达电影频道。"
     },
     {
-      "badge": "今日热点",
+      "id": "news-cctv13",
+      "badge": "新闻直达",
       "tone": "news",
-      "title": "HLine 电视资讯看板已上线",
-      "body": "右侧资讯中心支持远程自动轮播，后续可随时接入每日热搜、CCTV-6 影单与体坛焦点赛事。"
-    },
-    {
-      "badge": "系统公告",
-      "tone": "notice",
-      "title": "HLine LIVE v1.5.0 焕新升级",
-      "body": "央视与全部省级卫视高清台标已切换至国内直连 CDN，支持多画面同屏、睡眠定时与智能大区筛选。"
+      "channel": "CCTV-13 新闻",
+      "title": "实时新闻联播与整点资讯",
+      "body": "24 小时滚动国内外要闻与突发直播，按 OK 键一键直达 CCTV-13 新闻频道。"
     }
   ]
 }

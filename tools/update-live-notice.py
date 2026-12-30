@@ -38,10 +38,14 @@ def fetch_cctv6_tonight(today_str: str):
                     continue
                 picks.append(f"{st} {title}")
         if picks:
+            first_time, first_name = picks[0].split(" ", 1)
             return {
+                "id": f"movie-{today_str}",
                 "badge": "今晚电影",
                 "tone": "movie",
                 "channel": "CCTV-6 电影",
+                "startTime": first_time,
+                "programTitle": first_name,
                 "title": f"CCTV-6 今晚影单（{today_str[4:6]}/{today_str[6:8]}）",
                 "body": " · ".join(picks[:3]),
             }
