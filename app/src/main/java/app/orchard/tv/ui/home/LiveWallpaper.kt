@@ -236,15 +236,13 @@ fun LiveWallpaper(
         Wallpapers.useLiveFrame(frame, left.first, left.second)
     }
 
-    // A small frame taken every few seconds while the film moves: the plate's glass over the
-    // moving film (Wallpapers.filmFrost), and the glass for wherever it stops, at hand. Copied off
-    // the video plane where PixelCopy reads it (TCL MT5879); else a key frame from the film's file,
-    // opened ahead (see FrameReader; Xiaomi MiTV-MFTR0).
+    // 航拍播放期间仅为支持低开销本地 PixelCopy 的电视采样动态毛玻璃；
+    // 任何品牌电视只要不支持 PixelCopy（黑屏/绿屏/过慢/旧系统），绝不在播放中开启远端 HTTP 抓帧抢带宽和解码器，
+    // 统一平滑回退为静止毛玻璃（useStillFilmFrost），保障全品牌 4K 航拍流畅不卡顿。
     var glassSample by remember { mutableStateOf<GlassSample?>(null) }
     LaunchedEffect(live.film, play, showing) {
         val id = live.film?.id ?: return@LaunchedEffect
         if (!play || !showing) return@LaunchedEffect
-        if (pixelCopy == false && glassFrames) reader.open(id)
         // Under the screensaver no plate shows: a frame only so the glass is at hand where it stops.
         sampleGlass(
             { player },
@@ -253,7 +251,6 @@ fun LiveWallpaper(
             once = { panelNow },
         ) { at ->
             val frame = surface?.let { copyGlass(it) }
-                ?: if (pixelCopy == true) null else reader.frame(id, at, 320, 180, exact = false, quiet = true)
             frame?.also {
                 glassSample = GlassSample(id, at, it)
                 Wallpapers.keepClipGlass(id, it) { live.film?.id }
@@ -463,9 +460,12 @@ internal suspend fun copyFrame(view: SurfaceView): Bitmap? = if (pixelCopy == fa
 internal suspend fun copyGlass(view: SurfaceView): Bitmap? {
     if (pixelCopy == false) return null
     val frame = captureOnce(view, 320, 180)
-    if (frame != null) pixelCopy = !copySlow
-    else if (++glassMisses >= 3 && pixelCopy == null) pixelCopy = false
-    if (frame != null) glassMisses = 0
+    if (frame != null) {
+        pixelCopy = !copySlow
+        glassMisses = 0
+    } else if (copyLostColour || copySlow || (++glassMisses >= 2 && pixelCopy == null)) {
+        pixelCopy = false
+    }
     return frame
 }
 
@@ -548,7 +548,9 @@ private const val SAVER_COVERS_MS = 1_400L
  * every time, 16 frames dropped each (frames of 4K reaching the screen: 24 a second, 30 with none
  * taken; 1080p films were not held up). Remembered for the process, as [pixelCopy] is.
  */
-internal val glassFrames: Boolean get() = !glassCostly && !copyLostColour && !HLineSettings.lite
+internal val glassFrames: Boolean
+    get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
+        pixelCopy != false && !copyLostColour && !copySlow && !glassCostly && !HLineSettings.lite
 
 private var glassCostly = false
 
