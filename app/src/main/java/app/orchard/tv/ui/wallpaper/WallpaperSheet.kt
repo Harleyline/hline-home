@@ -1155,7 +1155,7 @@ private fun PersonalizeRail(
     }
     Column(
         Modifier
-            .width(176.dp)
+            .width(164.dp)
             .padding(top = 2.dp)
             .onKeyEvent { e ->
                 // Right out of the rail: the section's first row takes the cursor.
@@ -1166,7 +1166,7 @@ private fun PersonalizeRail(
                     false
                 }
             },
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         PersonalizeTab.entries.forEach { tab ->
             RailItem(
@@ -1216,15 +1216,15 @@ private fun RailItem(
         Row(
             Modifier
                 .fillMaxWidth()
-                .height(40.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .height(34.dp)
+                .clip(RoundedCornerShape(9.dp))
                 .background(bg)
                 .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            GlyphIcon(tab.glyph, fg, 16.dp)
-            BasicText(stringResource(tab.label), style = Type.Caption.copy(color = fg), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            GlyphIcon(tab.glyph, fg, 15.dp)
+            BasicText(stringResource(tab.label), style = MenuRail.copy(color = fg), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -1318,11 +1318,11 @@ private fun HintText(text: String?, start: Dp, end: Dp = 0.dp) {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val twoLines = with(density) {
-        (measurer.measure("国", style = Type.Caption, maxLines = 1, softWrap = false).size.height * 2).toDp()
+        (measurer.measure("国", style = MenuHint, maxLines = 1, softWrap = false).size.height * 2).toDp()
     }
-    Box(Modifier.heightIn(min = twoLines + 5.dp).padding(start = start, top = 5.dp, end = end)) {
+    Box(Modifier.heightIn(min = twoLines + 4.dp).padding(start = start, top = 4.dp, end = end)) {
         text?.let {
-            BasicText(it, style = Type.Caption.copy(color = Palette.TertiaryLabel), maxLines = 3, overflow = TextOverflow.Ellipsis)
+            BasicText(it, style = MenuHint.copy(color = Palette.TertiaryLabel), maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -1356,8 +1356,8 @@ private fun Group(note: String? = null, rows: @Composable ColumnScope.(note: (St
 private fun GroupLabel(text: String) {
     BasicText(
         text,
-        style = Type.Body.copy(color = Palette.SecondaryLabel),
-        modifier = Modifier.padding(start = 4.dp, top = 2.dp, bottom = 6.dp),
+        style = MenuRail.copy(color = Palette.SecondaryLabel),
+        modifier = Modifier.padding(start = 4.dp, top = 2.dp, bottom = 4.dp),
     )
 }
 
@@ -1368,12 +1368,12 @@ private fun SettingRow(label: Int, hint: String?, note: (String?) -> Unit, first
     // to the row the cursor was in, not to the top of the section (the owner, 2.23).
     val book = LocalRowBook.current
     val key = label.toString()
-    if (!first) Box(Modifier.padding(start = 18.dp).fillMaxWidth().height(1.dp).background(Palette.Hairline))
+    if (!first) Box(Modifier.padding(start = 16.dp).fillMaxWidth().height(1.dp).background(Palette.Hairline))
     Row(
         Modifier
             .fillMaxWidth()
-            .height(56.dp)
-            .padding(start = 16.dp, end = 8.dp)
+            .height(46.dp)
+            .padding(start = 14.dp, end = 8.dp)
             .onFocusChanged {
                 if (it.hasFocus) {
                     note(hint)
@@ -1387,8 +1387,8 @@ private fun SettingRow(label: Int, hint: String?, note: (String?) -> Unit, first
         // 2.21). Every language the app speaks has to read whole.
         BasicText(
             stringResource(label),
-            style = Type.Body,
-            modifier = Modifier.weight(1f).padding(end = 12.dp),
+            style = MenuBody,
+            modifier = Modifier.weight(1f).padding(end = 10.dp),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
@@ -1579,11 +1579,11 @@ private fun OptionPill(label: String, selected: Boolean, cursor: Boolean, big: B
             Modifier
                 .clip(RoundedCornerShape(50))
                 .background(bg)
-                .height(if (big) 40.dp else 32.dp)
-                .padding(horizontal = if (big) 16.dp else 15.dp),
+                .height(if (big) 34.dp else 28.dp)
+                .padding(horizontal = if (big) 14.dp else 13.dp),
             contentAlignment = Alignment.Center,
         ) {
-            BasicText(label, style = Type.Body.copy(color = fg), maxLines = 1)
+            BasicText(label, style = MenuControl.copy(color = fg), maxLines = 1)
         }
     }
 }
@@ -1655,16 +1655,16 @@ private fun Minutes(minutes: Int, range: IntRange, choose: (Int) -> Unit, never:
             Modifier
                 .clip(RoundedCornerShape(50))
                 .background(Palette.Fill)
-                .height(40.dp)
-                .padding(horizontal = 4.dp),
+                .height(34.dp)
+                .padding(horizontal = 3.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             StepKey(Glyph.Minus, live && cursor == 0, enabled = minutes > range.first)
             BasicText(
                 if (minutes == HLineSettings.NEVER) "—" else stringResource(R.string.ss_minutes, minutes),
-                style = Type.Body.copy(color = Palette.Label, textAlign = TextAlign.Center),
-                modifier = Modifier.widthIn(min = 56.dp).padding(horizontal = 4.dp),
+                style = MenuControl.copy(color = Palette.Label, textAlign = TextAlign.Center),
+                modifier = Modifier.widthIn(min = 50.dp).padding(horizontal = 4.dp),
             )
             StepKey(Glyph.Plus, live && cursor == 1, enabled = minutes < range.last)
             if (never != null) {
@@ -1680,13 +1680,13 @@ private fun Minutes(minutes: Int, range: IntRange, choose: (Int) -> Unit, never:
                         .then(
                             if (live && cursor == 2) Modifier.border(1.8.dp, Color.White, RoundedCornerShape(50)) else Modifier,
                         )
-                        .height(32.dp)
-                        .padding(horizontal = 14.dp),
+                        .height(28.dp)
+                        .padding(horizontal = 12.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     BasicText(
                         stringResource(R.string.ss_never),
-                        style = Type.Body.copy(color = if (minutes == HLineSettings.NEVER) Palette.OnFocus else Palette.Label),
+                        style = MenuControl.copy(color = if (minutes == HLineSettings.NEVER) Palette.OnFocus else Palette.Label),
                         maxLines = 1,
                     )
                 }
@@ -1707,10 +1707,10 @@ private fun StepKey(glyph: Glyph, cursor: Boolean, enabled: Boolean) {
         Modifier
             .clip(RoundedCornerShape(50))
             .background(if (cursor) Palette.Focus else Color.Transparent)
-            .size(32.dp, 32.dp),
+            .size(28.dp, 28.dp),
         contentAlignment = Alignment.Center,
     ) {
-        GlyphIcon(glyph, fg, 15.dp)
+        GlyphIcon(glyph, fg, 14.dp)
     }
 }
 
@@ -1758,7 +1758,7 @@ private fun WeatherValue() {
         val reading = w?.celsius?.let { tempText(it) }
         BasicText(
             if (w != null) listOfNotNull(place, reading?.let { "$it $kind" }).joinToString(" · ") else stringResource(R.string.wp_weather_none),
-            style = Type.Body.copy(color = Palette.SecondaryLabel),
+            style = MenuControl.copy(color = Palette.SecondaryLabel),
         )
     }
 }
@@ -1785,12 +1785,12 @@ private fun Chip(
         )
         val fg = if (state.focused) Palette.OnFocus else Palette.Label
         Row(
-            Modifier.clip(RoundedCornerShape(50)).background(bg).height(40.dp).padding(horizontal = 16.dp),
+            Modifier.clip(RoundedCornerShape(50)).background(bg).height(34.dp).padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            if (on) GlyphIcon(Glyph.Check, fg, 14.dp)
-            BasicText(label, style = Type.Body.copy(color = fg))
+            if (on) GlyphIcon(Glyph.Check, fg, 13.dp)
+            BasicText(label, style = MenuControl.copy(color = fg))
         }
     }
 }
@@ -1802,12 +1802,12 @@ private fun ActionChip(label: String, glyph: Glyph, focusRequester: FocusRequest
         val bg by animateColorAsState(if (state.focused) Palette.Focus else Palette.FillStrong, tween(140, easing = Motion.EaseOut), label = "action-bg")
         val fg = if (state.focused) Palette.OnFocus else Palette.Label
         Row(
-            Modifier.clip(RoundedCornerShape(50)).background(bg).height(40.dp).padding(start = 16.dp, end = 12.dp),
+            Modifier.clip(RoundedCornerShape(50)).background(bg).height(34.dp).padding(start = 14.dp, end = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
-            BasicText(label, style = Type.Body.copy(color = fg))
-            GlyphIcon(glyph, fg, 18.dp)
+            BasicText(label, style = MenuControl.copy(color = fg))
+            GlyphIcon(glyph, fg, 16.dp)
         }
     }
 }
@@ -1834,12 +1834,12 @@ private fun ScreensaverStartButton(onStart: () -> Unit) {
         val bg by animateColorAsState(if (state.focused) Palette.Focus else Palette.FillStrong, tween(140, easing = Motion.EaseOut), label = "ss-start")
         val fg = if (state.focused) Palette.OnFocus else Palette.Label
         Row(
-            Modifier.clip(RoundedCornerShape(50)).background(bg).height(40.dp).padding(horizontal = 20.dp),
+            Modifier.clip(RoundedCornerShape(50)).background(bg).height(34.dp).padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            GlyphIcon(Glyph.Play, fg, 14.dp)
-            BasicText(stringResource(R.string.ss_start), style = Type.Body.copy(color = fg))
+            GlyphIcon(Glyph.Play, fg, 13.dp)
+            BasicText(stringResource(R.string.ss_start), style = MenuControl.copy(color = fg))
         }
     }
 }
@@ -1940,12 +1940,12 @@ private fun TownRow(name: String, hint: String?, note: (String?) -> Unit, focusR
     // this town's 删除, not to the first row (the owner, 2.23).
     val book = LocalRowBook.current
     val key = "town:$name"
-    Box(Modifier.padding(start = 18.dp).fillMaxWidth().height(1.dp).background(Palette.Hairline))
+    Box(Modifier.padding(start = 16.dp).fillMaxWidth().height(1.dp).background(Palette.Hairline))
     Row(
         Modifier
             .fillMaxWidth()
-            .height(58.dp)
-            .padding(start = 18.dp, end = 10.dp)
+            .height(46.dp)
+            .padding(start = 14.dp, end = 8.dp)
             .onFocusChanged {
                 if (it.hasFocus) {
                     note(hint)
@@ -1954,7 +1954,7 @@ private fun TownRow(name: String, hint: String?, note: (String?) -> Unit, focusR
             },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BasicText(name, style = Type.Body, modifier = Modifier.weight(1f), maxLines = 1)
+        BasicText(name, style = MenuBody, modifier = Modifier.weight(1f), maxLines = 1)
         CompositionLocalProvider(LocalRowKey provides key) {
             Chip(stringResource(R.string.st_city_remove), on = false, focusRequester = focusRequester, onClick = onRemove)
         }
@@ -2102,20 +2102,20 @@ private fun PickerRow(
             label = "pick-bg",
         )
         val fg = if (state.focused) Palette.OnFocus else Palette.Label
-        val style = family?.let { Type.Body.copy(fontFamily = it) } ?: Type.Body
+        val style = family?.let { MenuBody.copy(fontFamily = it) } ?: MenuBody
         Row(
             Modifier
                 .fillMaxWidth()
-                .padding(vertical = 3.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .padding(vertical = 2.dp)
+                .clip(RoundedCornerShape(10.dp))
                 .background(bg)
-                .height(48.dp)
-                .padding(horizontal = 16.dp),
+                .height(40.dp)
+                .padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(9.dp),
         ) {
-            Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
-                if (on) GlyphIcon(Glyph.Check, fg, 15.dp)
+            Box(Modifier.size(16.dp), contentAlignment = Alignment.Center) {
+                if (on) GlyphIcon(Glyph.Check, fg, 14.dp)
             }
             BasicText(label, style = style.copy(color = fg))
         }
@@ -2305,14 +2305,14 @@ private fun CityPickerOverlay(visible: Boolean, onDismiss: () -> Unit, onPick: (
                         Row(
                             Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(RoundedCornerShape(9.dp))
                                 .background(bg)
-                                .height(46.dp)
+                                .height(38.dp)
                                 .padding(horizontal = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             BasicText(
-                                placeLabel(city), style = Type.Body.copy(color = fg),
+                                placeLabel(city), style = MenuBody.copy(color = fg),
                                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                             )
                         }
@@ -2322,6 +2322,12 @@ private fun CityPickerOverlay(visible: Boolean, onDismiss: () -> Unit, onPick: (
         }
     }
 }
+
+// 个性化菜单紧凑字体样式（仅作用于本面板，不影响首页、控制中心与屏保）
+private val MenuBody get() = Type.Body.copy(fontSize = 13.5.sp)
+private val MenuControl get() = Type.Body.copy(fontSize = 13.sp)
+private val MenuRail get() = Type.Caption.copy(fontSize = 12.sp)
+private val MenuHint get() = Type.Caption.copy(fontSize = 11.5.sp)
 
 private val SheetHeight = 360.dp
 private val SheetCorner = 30.dp
