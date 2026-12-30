@@ -1,7 +1,7 @@
 {
   "badge": "系统公告",
   "title": "HLine LIVE v1.5.0 焕新升级",
-  "body": "全新三栏设置中心、180+ 高清直连台标与互动资讯卡片已上线。选中按 OK 可隐藏本公告。",
+  "body": "全新三栏设置中心、180+ 高清直连台标与互动资讯卡片已上线。选中按 OK 可隐藏，替补卡片将自动补位。",
   "rotateSec": 8,
   "cards": [
     {
@@ -22,52 +22,61 @@
       "programTitle": "谈判专家",
       "dismissible": true,
       "title": "CCTV-6 今晚影单（12/31）",
-      "body": "19:44《谈判专家》黄金档首播 · 按 OK 可一键预约开播换台或直达电影频道。"
+      "body": "19:44 谈判专家 · 22:24 007:无暇赴死（上） · 按 OK 预约开播换台或一键直达观看。"
     },
     {
-      "id": "news-cctv13",
-      "badge": "新闻直达",
-      "tone": "news",
-      "channel": "CCTV-13 新闻",
+      "id": "sport-20261231",
+      "badge": "体坛焦点",
+      "tone": "sport",
+      "channel": "CCTV-5 体育",
+      "startTime": "18:00",
+      "programTitle": "体育新闻",
       "dismissible": true,
-      "title": "实时新闻联播与整点资讯",
-      "body": "24 小时滚动国内外要闻与突发直播，按 OK 键一键直达 CCTV-13 新闻频道。"
+      "title": "CCTV-5 晚间赛事（12/31）",
+      "body": "18:00 体育新闻 · 18:30 体坛零距离(4K) · 按 OK 预约开播换台或一键直达观看。"
     },
     {
-      "id": "doc-cctv9",
+      "id": "drama-20261231",
+      "badge": "黄金剧场",
+      "tone": "movie",
+      "channel": "CCTV-8 电视剧",
+      "startTime": "19:25",
+      "programTitle": "本集提要-心诉-第28集",
+      "dismissible": true,
+      "title": "CCTV-8 晚间热剧（12/31）",
+      "body": "19:25 本集提要-心诉-第28集 · 19:30 心诉28/30 · 按 OK 预约开播换台或一键直达观看。"
+    },
+    {
+      "id": "doc-20261231",
       "badge": "高清纪录",
       "tone": "news",
       "channel": "CCTV-9 纪录",
       "dismissible": true,
-      "title": "CCTV-9 纪录 · 人文与自然大片",
-      "body": "精选高清自然地理、历史人文纪录片全天轮播，按 OK 键一键直达观看。"
+      "title": "CCTV-9 人文自然大片（12/31）",
+      "body": "精选高清自然地理与历史人文纪录片晚间展播，按 OK 一键直达。"
     },
     {
-      "id": "tv-dongfang",
-      "badge": "热门卫视",
-      "tone": "movie",
-      "channel": "东方卫视",
+      "id": "news-20261231",
+      "badge": "新闻直达",
+      "tone": "news",
+      "channel": "CCTV-13 新闻",
+      "startTime": "19:00",
+      "programTitle": "新闻联播",
       "dismissible": true,
-      "title": "东方卫视 · 晚间热剧与王牌综艺",
-      "body": "高清直连流畅播放，锁定番茄台晚间黄金剧场与跨年特别节目，按 OK 立即切换。"
+      "title": "CCTV-13 今晚要闻（12/31）",
+      "body": "19:00 新闻联播 · 19:40 焦点访谈 · 按 OK 预约开播换台或一键直达观看。"
     },
     {
-      "id": "drama-cctv8",
-      "badge": "经典剧场",
-      "tone": "movie",
-      "channel": "CCTV-8 电视剧",
-      "dismissible": true,
-      "title": "CCTV-8 电视剧 · 黄金强档连播",
-      "body": "热播大剧与口碑佳作每晚多集连播，高清零广告直达，按 OK 立即观看。"
-    },
-    {
-      "id": "finance-cctv2",
+      "id": "finance-20261231",
       "badge": "财经焦点",
       "tone": "sport",
       "channel": "CCTV-2 财经",
+      "startTime": "20:00",
+      "programTitle": "2026财经榜",
       "dismissible": true,
-      "title": "CCTV-2 财经 · 全球市场与消费前沿",
-      "body": "第一时间掌握海内外财经动态、楼市与科技产业深度报道，按 OK 一键切换。"
+      "title": "CCTV-2 财经前瞻（12/31）",
+      "body": "20:00 2026财经榜 · 22:03 北纬三十度3-48分20秒版 · 按 OK 预约开播换台或一键直达观看。"
     }
-  ]
+  ],
+  "updatedAt": "2026-12-31 01:44"
 }
