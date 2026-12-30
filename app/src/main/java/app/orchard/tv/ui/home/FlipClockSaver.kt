@@ -1,8 +1,7 @@
 package app.orchard.tv.ui.home
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutLinearInEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -44,7 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.orchard.tv.ui.theme.LocalReducedMotion
+import androidx.compose.ui.zIndex
 import app.orchard.tv.ui.theme.Type
 import java.time.LocalDateTime
 import java.util.Locale
@@ -61,6 +60,10 @@ private val FlipPeriodInk = Color(0xFF727580)
 private val FlipEdgeHighlight = Color(0x1CFFFFFF)
 private val FlipSeamShadow = Color(0xCC000000)
 
+// 物理重力加速下折 + 落地回弹缓动（参考开源 Split-Flap / Flaply 物理曲线）
+private val FlapFallEasing = CubicBezierEasing(0.45f, 0.0f, 1.0f, 0.58f)
+private val FlapLandEasing = CubicBezierEasing(0.16f, 0.88f, 0.32f, 1.03f)
+
 /**
  * 按电视逻辑分辨率自适应计算单个翻页卡片边长（dp），保证 720p 盒子 / 1080p / 4K / 投影仪
  * 均处于黄金视觉占比且绝不溢出。
@@ -73,7 +76,9 @@ internal fun computeFlipTileDp(screenWidthDp: Float, screenHeightDp: Float): Flo
 
 /**
  * Fliqlo / Braun 经典极简翻页时钟屏保：
- * 使用全尺寸 tileSize 居中绘制 + clipRect 精确裁切上下半片，杜绝任何 Compose 偏移错位。
+ * - 顶部日期与天气严格复用首页设计规范（dateText / calendarAside / WeatherModule）；
+ * - 翻页核心借鉴开源 Split-Flap 架构：currentText 与 nextText 状态分离，0°→180° 全程 3D
+ *   cameraDistance 透视翻折 + 动态落影 + 重力落地物理曲线，杜绝首帧闪烁与直切。
  */
 @Composable
 internal fun FlipClockSaver(now: LocalDateTime) {
@@ -90,8 +95,8 @@ internal fun FlipClockSaver(now: LocalDateTime) {
         val tileDp = computeFlipTileDp(maxWidth.value, maxHeight.value)
         val tileSize = tileDp.dp
         val gapDp = (tileDp * 0.11f).coerceIn(18f, 36f).dp
-        val padH = (maxWidth.value * 0.058f).coerceIn(28f, 56.dp.value).dp
-        val padV = (maxHeight.value * 0.056f).coerceIn(20f, 32.dp.value).dp
+        val padH = (maxWidth.value * 0.058f).coerceIn(28f, 56f).dp
+        val padV = (maxHeight.value * 0.056f).coerceIn(20f, 32f).dp
 
         // 顶部严格复用首页设计规范：左上角首页同款日期+农历，右上角首页同款 WeatherModule
         Row(
@@ -126,36 +131,39 @@ internal fun FlipClockSaver(now: LocalDateTime) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(gapDp),
         ) {
-            FlipCard(value = hourText, tileSize = tileSize, cornerTag = periodTag)
-            FlipCard(value = minuteText, tileSize = tileSize, cornerTag = null)
+            SplitFlapCard(value = hourText, tileSize = tileSize, cornerTag = periodTag)
+            SplitFlapCard(value = minuteText, tileSize = tileSize, cornerTag = null)
         }
     }
 }
 
+/**
+ * 开源 Split-Flap 状态机：
+ * - [currentText] 在翻页 180° 彻底完成前保持为旧数字；
+ * - [nextText] 为即将翻出的新数字；
+ * - 0°..90°：静态上半片已露出 [nextText]，活动翻片承载 [currentText] 上半片向下 3D 翻折；
+ * - 90°..180°：静态下半片仍为 [currentText]，活动翻片承载 [nextText] 下半片向下 3D 拍落；
+ * - 到达 180° 后原子切换 `currentText = nextText` 并归零角度，全程零首帧闪烁。
+ */
 @Composable
-private fun FlipCard(
+private fun SplitFlapCard(
     value: String,
     tileSize: Dp,
     cornerTag: String?,
 ) {
-    val reduced = LocalReducedMotion.current
-    var shown by remember { mutableStateOf(value) }
-    var prev by remember { mutableStateOf(value) }
-    val flip = remember { Animatable(1f) }
+    var currentText by remember { mutableStateOf(value) }
+    var nextText by remember { mutableStateOf(value) }
+    val angle = remember { Animatable(0f) }
 
     LaunchedEffect(value) {
-        if (value == shown) return@LaunchedEffect
-        prev = shown
-        shown = value
-        if (reduced) {
-            flip.snapTo(1f)
-            prev = value
-        } else {
-            flip.snapTo(0f)
-            flip.animateTo(0.5f, tween(200, easing = FastOutLinearInEasing))
-            flip.animateTo(1f, tween(240, easing = LinearOutSlowInEasing))
-            prev = value
-        }
+        if (value == currentText) return@LaunchedEffect
+        nextText = value
+        angle.snapTo(0f)
+        // 上半片受重力加速下折（0° -> 90°），下半片拍落微弹（90° -> 180°），总时长 680ms
+        angle.animateTo(90f, tween(durationMillis = 310, easing = FlapFallEasing))
+        angle.animateTo(180f, tween(durationMillis = 370, easing = FlapLandEasing))
+        currentText = value
+        angle.snapTo(0f)
     }
 
     val corner = tileSize * 0.088f
@@ -163,7 +171,6 @@ private fun FlipCard(
     val density = localDensity.density
     val safeFontScale = localDensity.fontScale.coerceAtLeast(0.8f)
 
-    // 使用工程内置 Inter Display，适度留白不与 AM/PM 碰撞
     val baseStyle = TextStyle(
         fontSize = (tileSize.value * 0.56f / safeFontScale).sp,
         fontWeight = FontWeight.SemiBold,
@@ -174,8 +181,9 @@ private fun FlipCard(
     val topStyle = baseStyle.copy(color = FlipDigitInk)
     val botStyle = baseStyle.copy(color = FlipDigitBot)
 
-    val p = flip.value
-    val flipping = p < 1f
+    val deg = angle.value
+    val flipping = currentText != nextText || deg > 0.01f
+    val firstHalf = deg < 90f
 
     Box(
         modifier = Modifier
@@ -184,58 +192,71 @@ private fun FlipCard(
             .clip(RoundedCornerShape(corner))
             .background(FlipPureBg),
     ) {
-        // 静态上半片（目标新数字，clipRect 精确裁切 0..h/2）
+        // 1. 静态底层的上半片：翻页期间直接呈现新数字（等待上方折片翻开露出），翻页前呈现当前数字
         FlipHalfLayer(
-            text = shown,
+            text = if (flipping) nextText else currentText,
             isTop = true,
             tileSize = tileSize,
             style = topStyle,
+            // 上方折片刚起掀时给底层新数字投射柔和顶影，翻开越大越明亮
+            shadeAlpha = if (flipping && firstHalf) (1f - deg / 90f) * 0.42f else 0f,
+            modifier = Modifier.zIndex(0f),
         )
-        // 静态下半片（翻页前半段保持旧数字，过中轴后切为新数字，clipRect 精确裁切 h/2..h）
+
+        // 2. 静态底层的下半片：全程保持旧数字直到翻页完成；后半程承受上方拍落折片的递增投影
         FlipHalfLayer(
-            text = if (flipping && p < 0.5f) prev else shown,
+            text = currentText,
             isTop = false,
             tileSize = tileSize,
             style = botStyle,
+            shadeAlpha = if (flipping && !firstHalf) ((deg - 90f) / 90f) * 0.55f else 0f,
+            modifier = Modifier.zIndex(0f),
         )
 
-        // 3D 机械翻页动态折片（TransformOrigin.Center 正好是卡片正中轴！）
+        // 3. 3D 活动机械翻片（zIndex 置于静态上下半片之上，cameraDistance = 8f 呈现真实 3D 景深）
         if (flipping) {
-            if (p < 0.5f) {
-                val deg = -180f * p
+            if (firstHalf) {
+                // 0° -> 90°：旧数字上半片绕正中轴向前下折（负角度向下翻转）
+                val progress = (deg / 90f).coerceIn(0f, 1f)
                 FlipHalfLayer(
-                    text = prev,
+                    text = currentText,
                     isTop = true,
                     tileSize = tileSize,
                     style = topStyle,
-                    shadeAlpha = p * 0.7f,
-                    modifier = Modifier.graphicsLayer {
-                        rotationX = deg
-                        transformOrigin = TransformOrigin.Center
-                        cameraDistance = 16f * density
-                    },
+                    shadeAlpha = progress * 0.62f,
+                    modifier = Modifier
+                        .zIndex(2f)
+                        .graphicsLayer {
+                            rotationX = -deg
+                            transformOrigin = TransformOrigin.Center
+                            cameraDistance = 8f * density
+                        },
                 )
             } else {
-                val deg = 180f * (1f - p)
+                // 90° -> 180°：新数字下半片从垂直状态向前拍落至水平（+90° -> 0°）
+                val progress = ((deg - 90f) / 90f).coerceIn(0f, 1f)
                 FlipHalfLayer(
-                    text = shown,
+                    text = nextText,
                     isTop = false,
                     tileSize = tileSize,
                     style = botStyle,
-                    shadeAlpha = (1f - p) * 0.6f,
-                    modifier = Modifier.graphicsLayer {
-                        rotationX = deg
-                        transformOrigin = TransformOrigin.Center
-                        cameraDistance = 16f * density
-                    },
+                    shadeAlpha = (1f - progress) * 0.52f,
+                    modifier = Modifier
+                        .zIndex(2f)
+                        .graphicsLayer {
+                            rotationX = 180f - deg
+                            transformOrigin = TransformOrigin.Center
+                            cameraDistance = 8f * density
+                        },
                 )
             }
         }
 
-        // 中央极细物理切缝 + 下方柔和折痕投影
+        // 4. 中央物理切缝 + 下方柔和折痕投影
         Box(
             Modifier
                 .align(Alignment.Center)
+                .zIndex(3f)
                 .fillMaxWidth()
                 .height(3.dp)
                 .background(FlipPureBg),
@@ -243,6 +264,7 @@ private fun FlipCard(
         Box(
             Modifier
                 .align(Alignment.Center)
+                .zIndex(3f)
                 .offset(y = 6.dp)
                 .fillMaxWidth()
                 .height(10.dp)
@@ -251,10 +273,11 @@ private fun FlipCard(
                 ),
         )
 
-        // 整体外轮廓极细 1px 顶光微边
+        // 5. 整体外轮廓极细 1px 顶光微边
         Box(
             Modifier
                 .fillMaxSize()
+                .zIndex(4f)
                 .drawBehind {
                     val r = corner.toPx()
                     drawRoundRect(
@@ -267,7 +290,7 @@ private fun FlipCard(
                 },
         )
 
-        // 左上角低调 AM / PM 标记
+        // 6. 左上角低调 AM / PM 标记
         if (cornerTag != null) {
             BasicText(
                 cornerTag,
@@ -280,6 +303,7 @@ private fun FlipCard(
                 ),
                 modifier = Modifier
                     .align(Alignment.TopStart)
+                    .zIndex(4f)
                     .padding(start = tileSize * 0.07f, top = tileSize * 0.06f),
             )
         }
@@ -288,7 +312,6 @@ private fun FlipCard(
 
 /**
  * 全尺寸 tileSize × tileSize 居中绘制数字，再用 drawWithContent + clipRect 精确裁切上半片或下半片。
- * 这样上下两半数字 100% 在同一坐标系完全对齐，绝不会出现下半片偏移丢失。
  */
 @Composable
 private fun FlipHalfLayer(
