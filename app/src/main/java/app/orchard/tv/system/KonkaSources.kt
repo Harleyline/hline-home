@@ -52,7 +52,7 @@ internal object KonkaSources {
                     deviceName = null,
                     // RootActivity expects the public Konka enum ordinal, not its chipset source id.
                     // A new task each time: with its task still there, Android only brought it
-                    // forward and the input it was on stayed (Konka 828, Android 5.0.1, issue #710:
+                    // forward and the input it was on stayed (Konka 828, Android 5.0.1:
                     // HDMI2 then HDMI3 stayed on HDMI2; the task's intent was the first one).
                     intent = Intent("com.konka.tvsettings.intent.action.RootActivity")
                         .setComponent(player)

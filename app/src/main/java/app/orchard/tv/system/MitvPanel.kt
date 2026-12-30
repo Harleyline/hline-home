@@ -18,7 +18,7 @@ import android.util.Log
  *  1. `ServiceManager.getService("TvService")` returns the `mitv.internal.ITvService` binder.
  *  2. `getAccessoryService("TvSettingService")` (transaction 80) returns the
  *     `mitv.impl.tv.ITvSettingManager` binder.
- *  3. `getBacklightStatus()` (transaction 43) reads the panel, `setBacklightValue(int)` (transaction
+ *  3. `getBacklightStatus` (transaction 43) reads the panel, `setBacklightValue(int)` (transaction
  *     42) moves it, 1–100.
  *
  * The transaction numbers are AIDL method slots, which is why nothing here is used until [usable]
@@ -87,7 +87,7 @@ object MitvPanel {
                 return@run false
             }
             // Step up from the low end and down from the high end: the panel must never be asked
-            // to go to 0, where Xiaomi turns the backlight off (issue #174).
+            // to go to 0, where Xiaomi turns the backlight off.
             val step = if (before >= 50) -PROBE_STEP else PROBE_STEP
             setDelta(context, step)
             val moved = readSettled(context)
@@ -122,7 +122,7 @@ object MitvPanel {
      * Moves the panel from [from] to [to] (1–100).
      *
      * The middleware's `setBacklightValue` is a **relative step**, not an absolute level: the
-     * firmware's impl does `SetBacklight(getBacklightStatus() + value)`. Sending an absolute value
+     * firmware's impl does `SetBacklight(getBacklightStatus + value)`. Sending an absolute value
      * therefore slams the panel around (25 -> 119, 30 -> 196 …). Callers pass the level HLine set
      * last, not what the getter reports, because that one is animated and mid-step.
      */

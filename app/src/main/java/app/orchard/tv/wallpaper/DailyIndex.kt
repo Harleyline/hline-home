@@ -5,7 +5,7 @@ import java.io.File
 
 /**
  * The feed stays newest first for daily:latest. Keep one extra entry for a photo selected by
- * date on the phone page (#1653), until the selection changes. Pass null when changing markets:
+ * date on the phone page, until the selection changes. Pass null when changing markets:
  * the same date can stand for a different picture there. Returns whether the list changed.
  */
 internal fun writeDailyIndex(dailyDir: File, index: JSONArray, selectedId: String?): Boolean {

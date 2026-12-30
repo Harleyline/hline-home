@@ -245,7 +245,7 @@ class PhoneServer private constructor(private val context: Context, private val 
                     json(state())
                 }
                 // A town put into the rotation, and one taken out of it: the same answers a search
-                // gives, three of them at most beside the located town (the owner, 11-03).
+                // gives, three of them at most beside the located town.
                 session.method == Method.POST && path == "/api/weather/add" -> {
                     val f = form(session)
                     val lat = f["lat"]?.toDoubleOrNull()
@@ -264,7 +264,7 @@ class PhoneServer private constructor(private val context: Context, private val 
                 // The phone's own fix: a TV has no location of its own, and behind a proxy the
                 // address is the proxy's town. Named here, off the TV's main thread — and named by
                 // hand when the browser keeps its location to itself: the town typed on the phone
-                // is then the name it keeps (the owner, 11-03).
+                // is then the name it keeps.
                 session.method == Method.POST && path == "/api/weather/locate" -> {
                     val f = form(session)
                     val lat = f["lat"]?.toDoubleOrNull()
@@ -291,7 +291,7 @@ class PhoneServer private constructor(private val context: Context, private val 
         .replace("{{DEVICE}}", deviceName())
 
     /**
-     * The TV as its owner knows it, for the page's title and header (the owner, 2.19): the model
+     * The TV as its owner knows it, for the page's title and header: the model
      * with its underscores and hyphens read as spaces, and the maker in front where the model does
      * not already name it — "Xiaomi MiTV MFTP0", "Sony BRAVIA 4K GB". Nothing of HLine's own, so
      * the page says which TV is being set up and nothing else.
@@ -312,7 +312,7 @@ class PhoneServer private constructor(private val context: Context, private val 
         val list = JSONArray()
         val selected = Wallpapers.selectedId
         // The built-in pictures are the ones the TV's own row offers, in its order: the phone
-        // showed every preset the TV keeps, a longer row than Personalize has (the owner, 2.17).
+        // showed every preset the TV keeps, a longer row than Personalize has.
         val offered = Wallpapers.offeredBuiltins.map { it.id }.toSet()
         Wallpapers.items.forEach { w ->
             if (w.kind == WallpaperKind.Builtin && w.id !in offered) return@forEach
@@ -320,7 +320,7 @@ class PhoneServer private constructor(private val context: Context, private val 
         }
         return JSONObject()
             .put("selected", selected)
-            // The page follows the language the TV speaks (the owner): the app's own choice, or,
+            // The page follows the language the TV speaks: the app's own choice, or,
             // when that follows the TV, the TV system's language. An empty tag means System.
             .put("lang", HLineSettings.language.tag.ifEmpty { java.util.Locale.getDefault().toLanguageTag() })
             .put("latestDaily", Wallpapers.LATEST_DAILY)
@@ -385,11 +385,11 @@ class PhoneServer private constructor(private val context: Context, private val 
             .put("weather", JSONObject().apply {
                 put("place", Weather.place ?: "")
                 // The same place in Latin letters, so the page reads Hangzhou rather than 杭州
-                // when it is set to a language that does not read Chinese (2.17).
+                // when it is set to a language that does not read Chinese.
                 put("placeAscii", Weather.placeAscii ?: "")
                 put("chosen", Weather.chosen)
                 // The towns Home turns through beside it, which the phone adds and takes away
-                // (the owner, 11-03).
+                //.
                 put("maxCities", Weather.MAX_EXTRA_CITIES)
                 put("cities", JSONArray().apply {
                     Weather.extras.forEach { town ->
@@ -454,7 +454,7 @@ class PhoneServer private constructor(private val context: Context, private val 
     }
 
     /** An app on the TV or a pinned input: the only tiles a picture may be sent for. */
-    /** An app, a firmware shortcut such as Xiaomi's children's mode (issue #530), or a pinned input. */
+    /** An app, a firmware shortcut such as Xiaomi's children's mode, or a pinned input. */
     private fun installed(pkg: String) =
         pkg.isNotEmpty() && (AppCatalog.loaded.any { it.key == pkg } || AppCatalog.pinnedSources.any { it.key == pkg })
 
@@ -642,7 +642,7 @@ class PhoneServer private constructor(private val context: Context, private val 
     }
 
     // NanoHTTPD writes the whole body to the cache before we see it; keep a stray or hostile
-    // upload from filling the TV's storage (#57).
+    // upload from filling the TV's storage.
     private fun tooLarge(session: IHTTPSession): Boolean =
         (session.headers["content-length"]?.toLongOrNull() ?: 0L) > MAX_UPLOAD
 
@@ -718,7 +718,7 @@ class PhoneServer private constructor(private val context: Context, private val 
         fun listen(context: Context): PhoneServer? {
             running?.let { if (it.isAlive) { listenSecure(context, it.listeningPort); return it } }
             // A force-stop that brings a new process up while the old socket is still being torn
-            // down leaves the port in use for a few seconds: try again before giving up (2.10).
+            // down leaves the port in use for a few seconds: try again before giving up.
             // Something else may hold the port for good (another app on the TV, or a firmware
             // server): the next one in line is taken instead, and the QR code carries its number.
             var cause: Throwable? = null
@@ -749,7 +749,7 @@ class PhoneServer private constructor(private val context: Context, private val 
             // The secure page takes the port five above the plain one, so the page can send its
             // reader from one to the other by arithmetic alone.
             // The certificate and the key ride along as DER: a PKCS12 made by a desktop keytool
-            // carries key protection Android's own reader does not answer (PBKDF2, the owner's TV).
+            // carries key protection Android's own reader does not answer (PBKDF2's TV).
             val factory = runCatching {
                 val cert = CertificateFactory.getInstance("X.509")
                     .generateCertificate(context.assets.open(CERT_FILE)) as X509Certificate
@@ -830,7 +830,7 @@ class PhoneServer private constructor(private val context: Context, private val 
             val cm = context.getSystemService<ConnectivityManager>() ?: return null
             val current = cm.currentNetwork()
             // Under a proxy app's VPN the default network is the tunnel, whose address the phone
-            // cannot reach (Clash and the like use 198.18.0.1; Xiaomi S55, issue #667). The Wi-Fi
+            // cannot reach (Clash and the like use 198.18.0.1; Xiaomi S55). The Wi-Fi
             // or Ethernet network under it is still in allNetworks: take its address first.
             val networks = runCatching { cm.allNetworks.toList() }.getOrDefault(emptyList())
             // Wi-Fi before Ethernet: a TV with a cable and Wi-Fi both up is reached from the phone

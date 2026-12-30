@@ -12,7 +12,7 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-/** The time as the full app shows it: 24-hour unless the owner chose 12-hour (TCL 65S515D, #15). */
+/** The time as the full app shows it: 24-hour unless the owner chose 12-hour (TCL 65S515D). */
 fun timeText(context: Context, millis: Long = System.currentTimeMillis()): String {
     val twelve = runCatching { android.provider.Settings.System.getString(context.contentResolver, android.provider.Settings.System.TIME_12_24) }.getOrNull() == "12"
     return SimpleDateFormat(if (twelve) "h:mm" else "H:mm", Locale.getDefault()).format(Date(millis))
@@ -166,7 +166,7 @@ class StatusPill(context: Context) : View(context) {
         set(v) { if (field != v) { field = v; invalidate() } }
     var level = 1f
         set(v) { if (field != v) { field = v; invalidate() } }
-    /** A VPN is up: the full app's VpnBadge after the network glyph (issue #809). */
+    /** A VPN is up: the full app's VpnBadge after the network glyph. */
     var vpn = false
         set(v) { if (field != v) { field = v; requestLayout(); invalidate() } }
 

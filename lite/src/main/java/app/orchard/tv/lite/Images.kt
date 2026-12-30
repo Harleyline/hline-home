@@ -36,7 +36,7 @@ object Images {
         return out
     }
 
-    /** How the camera stored [file]'s picture (EXIF Orientation); the full app's, issue #647. */
+    /** How the camera stored [file]'s picture (EXIF Orientation); the full app's. */
     fun exifOrientation(file: java.io.File): Int = try {
         ExifInterface(file.path).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
     } catch (e: Exception) {

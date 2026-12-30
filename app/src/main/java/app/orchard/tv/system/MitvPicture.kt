@@ -55,7 +55,7 @@ object MitvPicture {
             )
             return false
         }
-        // getBacklight()/setBacklight(int) by name first: the manager also carries projector,
+        // getBacklight/setBacklight(int) by name first: the manager also carries projector,
         // temporary and safety variants, which must not be taken for the panel's own level.
         fun intReturn(m: Method) = m.returnType == Int::class.javaPrimitiveType || m.returnType == Integer::class.java
         fun intArg(m: Method) = m.parameterCount == 1 &&

@@ -515,7 +515,7 @@ object TileFactory {
         for (i in px.indices) {
             val c = px[i]
             val low = minOf((c shr 16) and 0xFF, (c shr 8) and 0xFF, c and 0xFF)
-            // From about 45% to 90% white on a dark picture; a narrower ramp stepped the curves (#640).
+            // From about 45% to 90% white on a dark picture; a narrower ramp stepped the curves.
             val keep = ((low - 115) / 115f).coerceIn(0f, 1f)
             px[i] = (((c ushr 24) * keep).roundToInt() shl 24) or 0xFFFFFF
         }

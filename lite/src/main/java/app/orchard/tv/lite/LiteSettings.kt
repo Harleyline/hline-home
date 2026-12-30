@@ -119,7 +119,7 @@ object LiteSettings {
     /** Animations and the focused tile's shadow: with hardware acceleration, unless Effects says Lite. */
     fun full(hardware: Boolean): Boolean = hardware && effects != Effects.Lite
 
-    // ---- parental PIN (the full app's, issue #10) ----
+    // ---- parental PIN (the full app's) ----
 
     val locked: Boolean get() = pinSet && SystemClock.elapsedRealtime() > unlockedUntil
 
@@ -143,7 +143,7 @@ object LiteSettings {
         pinSet = pinHash != null
         pinArrows = pin != null && arrows
         // Locked from the start: a parent who sets the PIN and hands the remote over expects it
-        // to hold at once, not after the next Home press (issue #718).
+        // to hold at once, not after the next Home press.
         unlockedUntil = 0L
         put { putString("pin_hash", pinHash); putBoolean("pin_arrows", pinArrows) }
     }

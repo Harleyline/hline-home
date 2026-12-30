@@ -23,7 +23,7 @@ import java.util.Locale
 /**
  * Tiles as drawn at an earlier start, one file per app, so a cold start shows them at once. Drawing
  * them took a cold start 1.3 s for 24 apps on Xiaomi MiTV-MFTR0, and Home stood without tiles
- * meanwhile, longer on slower TVs (issue #294); reading one back is a few small PNG decodes.
+ * meanwhile, longer on slower TVs; reading one back is a few small PNG decodes.
  *
  * A file is used only while its key matches: the app's update time and custom picture, the tile
  * size, the icon style, the language (the label is in it) and HLine's version (the drawing may

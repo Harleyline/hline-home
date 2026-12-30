@@ -137,7 +137,7 @@ object CustomIcons {
     /** A package name, kept as a plain file name. */
     fun isValidKey(pkg: String): Boolean = Regex("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+$").matches(pkg)
 
-    /** How many pictures the owner has sent from the phone (2.04): none of them is ever cleared. */
+    /** How many pictures the owner has sent from the phone: none of them is ever cleared. */
     fun count(context: Context): Int {
         init(context)
         return dir.listFiles { f -> f.isFile && f.name.endsWith(".png") && !f.name.endsWith(".prev.png") }?.size ?: 0

@@ -113,20 +113,20 @@ object DiagLog {
 
     /**
      * The report for a crash nobody has looked at yet, consumed the moment the screen shows it.
-     * Diagnostic builds only; a release build keeps its quiet "two dead starts" rule (11-11).
+     * Diagnostic builds only; a release build keeps its quiet "two dead starts" rule.
      */
     fun takeUnreadCrash(context: Context): String? {
         if (!BuildConfig.DIAG) return null
         val p = prefs(context)
         if (!p.getBoolean(KEY_CRASH_UNREAD, false)) return null
-        // commit(), not apply(): the process is being replaced and an async write can be lost.
+        // commit, not apply: the process is being replaced and an async write can be lost.
         p.edit().putBoolean(KEY_CRASH_UNREAD, false).commit()
         return lastCrash(context)
     }
 
     /**
      * A crash has to explain itself without a second trip to the app icon: whoever holds the
-     * remote wants the white text screen, not a launcher and "please open it again" (11-11).
+     * remote wants the white text screen, not a launcher and "please open it again".
      * Ask the system for a fresh Home start before the default handler ends this process; the new
      * process finds KEY_CRASH_UNREAD and draws the report instead of Home. One relaunch per crash,
      * and never twice inside five seconds, so a set that dies on its way in cannot restart forever.
@@ -198,7 +198,7 @@ object DiagLog {
     /**
      * A frame was drawn: this start worked. Drop both the pending-start count and any compat mode
      * remembered from an earlier start, otherwise a false alarm stayed with the version for life —
-     * the next start kept drawing in the reduced mode even on a perfectly healthy set (11-10).
+     * the next start kept drawing in the reduced mode even on a perfectly healthy set.
      */
     fun alive(context: Context) {
         val p = prefs(context)

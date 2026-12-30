@@ -8,7 +8,7 @@ import androidx.compose.ui.focus.FocusRequester
 
 /**
  * Which row of a panel the cursor was in last, so that leaving a side rail to the right returns to
- * that row rather than to the top of the section (the owner, 2.23).
+ * that row rather than to the top of the section.
  *
  * A row is a label and a control, and only the control can take the focus: so a row publishes its
  * name through [LocalRowKey], the control it holds registers itself here, and the panel asks for the

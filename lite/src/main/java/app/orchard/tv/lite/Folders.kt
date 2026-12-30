@@ -145,7 +145,7 @@ class FolderView(
 }
 
 /**
- * The parental PIN (the full app's PinPad, issue #10): four digits, from the remote's number keys
+ * The parental PIN (the full app's PinPad): four digits, from the remote's number keys
  * or the keypad on screen, or four arrow keys. [Mode.Create] asks which kind, then asks twice and
  * stores it; [Mode.Unlock] checks it. [done] runs once it is right.
  */
@@ -187,7 +187,7 @@ class PinPad(context: Context, close: () -> Unit, private val mode: Mode, privat
         }
         col.addView(context.label(context.getString(title), 19f, 600, display = true),
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-        // Read here: inside the TextView's apply, "error" would be TextView.getError().
+        // Read here: inside the TextView's apply, "error" would be TextView.getError.
         val wrong = error
         col.addView(note(context, context.getString(wrong ?: hint)).apply {
             setTextColor(if (wrong != null) Ui.RED else Ui.SECONDARY)

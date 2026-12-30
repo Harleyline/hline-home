@@ -10,7 +10,7 @@ import android.util.Log
 /**
  * Standby that keeps the network up (快速待机): writes the system's `tv_power_mode` to QUICK, so
  * Mi Home and other LAN control keep working while the TV is off, and wake-up is instant. The
- * viewer's choice, on by default (the owner's call); it can be turned off in Control Center's
+ * viewer's choice, on by default; it can be turned off in Control Center's
  * setup page, which restores whatever the firmware had before.
  *
  * The key is where at least OPPO's ColorOS TV keeps the mode; other firmwares that share the key

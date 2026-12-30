@@ -160,7 +160,7 @@ object AppCatalog {
 
     /**
      * Tile pictures baked into the APK (assets/tiles/<file>), shown whatever else the app, the
-     * library or the phone carries (1.67). Apple TV+ is really a TV box app (osdX); its black
+     * library or the phone carries. Apple TV+ is really a TV box app (osdX); its black
      * tile is the owner's own artwork, and it must never fall back to the box's icon again.
      */
     private val baked = mapOf(
@@ -288,7 +288,7 @@ object AppCatalog {
     /**
      * Places inside firmware apps worth a tile of their own. Xiaomi's children's mode lives in
      * PatchWall, which owners otherwise never open: it is where the children's channel is, and the
-     * reason to go back to PatchWall at all in a home with HLine (issue #332). Started directly
+     * reason to go back to PatchWall at all in a home with HLine. Started directly
      * (KidsHomeActivity on MiTV-MFTR0), it is not PatchWall's home screen, so Home Guard leaves it
      * in front; Home comes back to HLine.
      */
@@ -303,7 +303,7 @@ object AppCatalog {
                 component = ComponentName(info.packageName, info.name),
                 leanback = false,
                 removable = false,
-                // A picture chosen on the phone page, as for apps (issue #530).
+                // A picture chosen on the phone page, as for apps.
                 art = CustomIcons.load(KIDS_KEY)?.let {
                     runCatching { TileArtFactory.fromBanner(android.graphics.drawable.BitmapDrawable(android.content.res.Resources.getSystem(), it)) }.getOrNull()
                 } ?: TileArtFactory.forSystem(SystemTile.Kids),
@@ -321,13 +321,13 @@ object AppCatalog {
         return TileArt(plain, null, androidx.compose.ui.geometry.Rect.Zero, tint, plain, placeholder = true)
     }
 
-    /** Stock homes worth a 原桌面 tile on Skyworth skyT963, most-used first; see load(). */
+    /** Stock homes worth a 原桌面 tile on Skyworth skyT963, most-used first; see load. */
     private val SKYWORTH_PREFERRED_STOCK_HOMES = listOf("com.skyworth.officehomepage", "com.tianci.movieplatform")
 
     /**
      * The TV's own launcher, which some firmwares declare only as a Home: TCL's com.tcl.cyberui
      * (雷鸟, MT5879) has no launcher entry at all, and the maker's content (欢网 membership) is
-     * only there (issues #110, #98). The ones Home Guard keeps away while it runs, else the other
+     * only there. The ones Home Guard keeps away while it runs, else the other
      * Homes that are not fallbacks. Opening the tile goes through HomeGuardService.openStockLauncher,
      * so the guard leaves it in front until HLine is back. Launchers with an entry of their own
      * (Xiaomi's PatchWall) keep that one.
@@ -349,7 +349,7 @@ object AppCatalog {
 
     /**
      * loadIcon and loadBanner pick the density bucket of the screen: a 96 px icon at 320 dpi, 72 px
-     * at TCL's 240 dpi, stretched to a 198 px tile it looks soft (Xiaomi MiTV4-ANSM0, issue #17).
+     * at TCL's 240 dpi, stretched to a 198 px tile it looks soft (Xiaomi MiTV4-ANSM0).
      * Ask for the densest bucket the app ships instead; the bitmap layers of adaptive icons too.
      */
     private fun densest(pm: PackageManager, info: ActivityInfo, res: Int): android.graphics.drawable.Drawable? =
@@ -392,7 +392,7 @@ object AppCatalog {
         // The application's banner too, and whether the launcher is declared for Android TV or not:
         // a TV app that does not say so still ships the artwork it made for a TV, and showing that
         // is what the owner asks for — a tile drawn from a phone icon beside the real thing looks
-        // wrong next to the apps that have one (2.05).
+        // wrong next to the apps that have one.
         val app = runCatching { info.applicationInfo.loadBanner(pm) }.getOrNull()
             ?: runCatching { pm.getApplicationInfo(info.packageName, 0).loadBanner(pm) }.getOrNull()
         val chosen = if (leanback) activity ?: app else activity ?: app
@@ -400,7 +400,7 @@ object AppCatalog {
             ?: app?.takeIf { it.intrinsicWidth >= it.intrinsicHeight * 4 / 3 }
     }
 
-    /** Raised when the way a tile is drawn changes: every tile is drawn anew (2.05). */
+    /** Raised when the way a tile is drawn changes: every tile is drawn anew. */
     private const val ART_VERSION = 12L
 
     /** The tile drawn from the app's own art: its recipe's glyph, its banner, or its icon. */
@@ -452,7 +452,7 @@ object AppCatalog {
             // default robot), so it is drawn as HLine's own.
             val own = if (stockHome) SystemTile.Home
                 else if (system) SYSTEM_TILES[pkg] ?: byCategory[pkg] else null
-            // The order a tile is looked for in, the same on every TV this APK is shared to (2.06):
+            // The order a tile is looked for in, the same on every TV this APK is shared to:
             // a picture sent from the phone first — a hand-picked one is about that one app — then
             // the icon library, where the phone page picked 精选图 or the app is on the owner's
             // default list (1.66; every other app shows the banner it made for a TV), then the
@@ -465,15 +465,15 @@ object AppCatalog {
             val library = if (custom == null && (own == null || pick == IconLibrary.Pick.Library) && IconLibrary.uses(pkg)) IconLibrary.load(pkg) else null
             val recipe = TileRecipes.of(pkg)
             // A tile that cannot be drawn used to drop the app from Home altogether, without a word
-            // in the log (com.fongmi.androidtv on TCL MT5879, issue #415). Its icon then, or
+            // in the log (com.fongmi.androidtv on TCL MT5879). Its icon then, or
             // Android's default one, so it is always there.
             art = runCatching {
                 when {
                     // Baked into the APK and fixed: the owner's own artwork stands whatever else
-                    // there is (1.67).
+                    // there is.
                     bakedArt != null -> TileArtFactory.fromBanner(bakedArt)
                     // A picture sent by hand is a word about that one app: it stands over the
-                    // banner, which is only the app's own guess at art (2.08).
+                    // banner, which is only the app's own guess at art.
                     custom != null -> TileArtFactory.fromBanner(android.graphics.drawable.BitmapDrawable(android.content.res.Resources.getSystem(), custom))
                     library != null -> TileArtFactory.fromBanner(android.graphics.drawable.BitmapDrawable(android.content.res.Resources.getSystem(), library))
                     banner != null && recipe?.useIcon != true -> TileArtFactory.fromBanner(banner)

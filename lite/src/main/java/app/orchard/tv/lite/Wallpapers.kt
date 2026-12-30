@@ -34,7 +34,7 @@ enum class ScreensaverMode(val key: String) {
 /**
  * What is behind Home, as the full app's wallpaper/Wallpapers.kt with its ids, so the phone page
  * works the same: Bing's photo of the day ("daily:latest" follows the newest; the last eight are
- * kept), HLine's built-in pictures ("grad:<key>"), the owner's photos from the phone
+ * kept), HLine's built-in pictures ("grad:<key>")'s photos from the phone
  * ("photo:<id>"; "photos:rotate" shows a different one each day). Lite has no moving wallpapers.
  *
  * Home's backdrop is baked once per picture at the screen's size, shaded, kept on disk; its frosted
@@ -137,7 +137,7 @@ object Wallpapers {
         return b
     }
 
-    /** The photo screensaver's pictures: the owner's photos when there are any, else the daily ones, else the built-ins (issue #27). */
+    /** The photo screensaver's pictures: the owner's photos when there are any, else the daily ones, else the built-ins. */
     fun saverPictures(): List<Wallpaper> {
         val photos = items.filter { it.kind == WallpaperKind.Photo }.ifEmpty { items.filter { it.kind == WallpaperKind.Daily } }
         return photos.ifEmpty { items.filter { it.kind == WallpaperKind.Builtin } }.shuffled()
@@ -262,7 +262,7 @@ object Wallpapers {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(tmp.path, bounds)
             if (bounds.outWidth <= 0) return null
-            // Stored upright: the JPEG written below keeps no EXIF, so the turn is applied now (#647).
+            // Stored upright: the JPEG written below keeps no EXIF, so the turn is applied now.
             val orientation = Images.exifOrientation(tmp)
             val wide = if (Images.quarterTurn(orientation)) bounds.outHeight else bounds.outWidth
             var sample = 1

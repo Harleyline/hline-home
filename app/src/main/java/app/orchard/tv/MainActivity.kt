@@ -219,7 +219,7 @@ class MainActivity : ComponentActivity() {
      * Redmi Projector 4 and 5 Pro (ASU mt5873, Android 13, com.asu.settings.FallbackHome) stayed
      * on the boot animation for good, with no network and no ADB, from 1.47 on, when Home Guard
      * stopped crashing the process before the unlock and the locked start below got to stay in
-     * front; 1.36, before Home was direct-boot aware, booted fine (issues #684 #688). Not seen on
+     * front; 1.36, before Home was direct-boot aware, booted fine. Not seen on
      * that TV: we have none; the hand-over itself was walked on the Android 13 Google TV emulator.
      * Once per process, so a FallbackHome that steps aside before the unlock cannot start a loop;
      * and only when it starts, or Home would be restarted to HLine again.
@@ -395,7 +395,7 @@ class MainActivity : ComponentActivity() {
 
     /**
      * The system is short of memory. On a 1-2 GB TV HLine is killed in the background while a
-     * video plays, and Home then starts cold at the next press of Home (issue #294); what it can
+     * video plays, and Home then starts cold at the next press of Home; what it can
      * make again cheaply goes first, so that it is less likely to be the process picked.
      */
     @Suppress("DEPRECATION")
@@ -416,7 +416,7 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 
-    // ---- The input the TV starts on (issue #25) ----
+    // ---- The input the TV starts on ----
 
     private var bootSourceOpenedAt = Long.MIN_VALUE / 2
 
@@ -469,7 +469,7 @@ class MainActivity : ComponentActivity() {
                         ?.let { packageManager.getApplicationLabel(packageManager.getApplicationInfo(p, 0)).toString() to it }
                 }.getOrNull()
             }
-            // Inputs can take a while to list right after a wake (Xiaomi MiTV-MTEQ0, issue #111).
+            // Inputs can take a while to list right after a wake (Xiaomi MiTV-MTEQ0).
             val intent = direct ?: withTimeoutOrNull(30_000) {
                 snapshotFlow {
                     if (id != null) vm.sources.firstOrNull { it.id == id }?.let { it.label to it.intent }
@@ -480,7 +480,7 @@ class MainActivity : ComponentActivity() {
                 return@launch
             }
             // A live TV app opened before the network is up shows an error and stays on it: a box
-            // that boots fast had no network yet (issue #553). Inputs need none.
+            // that boots fast had no network yet. Inputs need none.
             if (id == null && SystemProbe.network(this@MainActivity).kind == NetKind.Offline) {
                 withTimeoutOrNull(BOOT_APP_NETWORK_WAIT_MS) {
                     while (SystemProbe.network(this@MainActivity).kind == NetKind.Offline) delay(500)
@@ -602,7 +602,7 @@ class MainActivity : ComponentActivity() {
      * The minutes chosen in Personalize without a key, and the TV goes to standby: the window lets
      * go of the screen so the TV's own delay — the same minutes, see [IdlePower.arm] — can put it
      * to sleep. The picture keeps the brightness it had: HLine no longer dims it on the way there
-     * (the owner, 1.74). Not while an app is in front: then the key is not aimed at the desktop at
+     *. Not while an app is in front: then the key is not aimed at the desktop at
      * all.
      */
     private val holdStandby = Runnable {
@@ -663,7 +663,7 @@ class MainActivity : ComponentActivity() {
     /**
      * When HLine last asked the system for its dream. The dream's starter closes at once and Home
      * resumes; a dream that shows pauses it again within a moment. Hisense VIDAA (MT9655, Android
-     * 14, issue #525; T963D4, Android 11, issue #533) never shows it, so Home stayed in front, its
+     * 14; T963D4, Android 11) never shows it, so Home stayed in front, its
      * wallpaper's film let go for nothing.
      */
     private var dreamAskedAt = Long.MIN_VALUE / 2
@@ -744,7 +744,7 @@ class MainActivity : ComponentActivity() {
      * Where the TV's own delay for HLine's dream is shorter than the one chosen in Personalize,
      * Home holds the screen on until its own screensaver starts, rather than starting 15 s ahead
      * of the TV: Coocaa C10 keeps screen_off_timeout at 60 s and its settings do not change it, so
-     * every choice came out as 45 s (#732). Only HLine's dream is held off this way; a firmware
+     * every choice came out as 45 s. Only HLine's dream is held off this way; a firmware
      * screensaver of its own (screen_saver_timeout) is still beaten to it. The flag is the Home
      * window's, so it lets go as the dream covers Home and the TV's power policy goes on from there.
      */
@@ -876,7 +876,7 @@ class MainActivity : ComponentActivity() {
         )
         getSystemService<ConnectivityManager>()?.let { cm ->
             if (Build.VERSION.SDK_INT >= 24) cm.registerDefaultNetworkCallback(networkCallback)
-            // A request leaves VPNs out unless told otherwise; the status pill shows one coming up (issue #809).
+            // A request leaves VPNs out unless told otherwise; the status pill shows one coming up.
             else cm.registerNetworkCallback(NetworkRequest.Builder().removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN).build(), networkCallback)
         }
         // Apps can change while HLine is in the background without it hearing about it.
@@ -919,7 +919,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onPause() {
         super.onPause()
-        // Half an hour while the screen is dark, kept going by Weather's own ticker (1.14).
+        // Half an hour while the screen is dark, kept going by Weather's own ticker.
         Weather.active = false
         if (locked) return
         vm.resumed = false
@@ -944,7 +944,7 @@ class MainActivity : ComponentActivity() {
         // Out of sight after all: no bounce to wait out (homeBounce).
         idleHandler.removeCallbacks(endHomeBounce)
         vm.homeBounce = false
-        // An app, the screensaver or standby in front: the PIN is asked again, as in Lite (#718).
+        // An app, the screensaver or standby in front: the PIN is asked again, as in Lite.
         HLineSettings.relock()
         unregisterReceiver(packageReceiver)
         unregisterReceiver(volumeReceiver)
@@ -972,7 +972,7 @@ class MainActivity : ComponentActivity() {
                 // The options name HLine's package, and on TCL 65C6 (MStar m7221, Android 8) the
                 // app opened with them ran as HLine's: 云视听极光 failed its settings read for a
                 // package not its own and 凤凰秀's packer refused to load; both opened from adb
-                // (issue #590). A scale-up needs no package; not yet tried on that TV.
+                //. A scale-up needs no package; not yet tried on that TV.
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) remove("android:activity.packageName")
             }
         }
@@ -981,7 +981,7 @@ class MainActivity : ComponentActivity() {
             startActivity(settingsLaunchIntent(this, app.launchIntent()), options)
         } catch (e: Exception) {
             // XGIMI (GMUI): nothing answers the passthrough intent a source tile carries, so the tile
-            // opens the source page of its settings service instead (issue #241).
+            // opens the source page of its settings service instead.
             if (app.source != null && SystemProbe.openInputPicker(this)) return
             Toast.makeText(this, getString(R.string.launch_failed, app.label), Toast.LENGTH_SHORT).show()
         }
@@ -992,7 +992,7 @@ class MainActivity : ComponentActivity() {
             SystemProbe.startSettingsIntent(this, intent)
         } catch (e: Exception) {
             // XGIMI (GMUI): its inputs carry a passthrough intent that nothing answers, so switching
-            // goes through the source page of its settings service (issue #241).
+            // goes through the source page of its settings service.
             if (intent.data?.host == "android.media.tv" && SystemProbe.openInputPicker(this)) return
             LaunchFallback.next()?.let { return open(it) }
             Toast.makeText(this, R.string.unavailable, Toast.LENGTH_SHORT).show()

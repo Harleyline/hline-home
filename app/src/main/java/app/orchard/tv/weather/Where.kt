@@ -17,7 +17,7 @@ import kotlin.coroutines.resume
 /**
  * Where the TV stands, from the location service the TV runs: GPS, the network's own fix or the
  * fused one. Not the address its traffic leaves by — behind a proxy that address is the proxy's,
- * and a home in Hangzhou reads as Tokyo (the owner, 2.07). A TV with no location of its own says
+ * and a home in Hangzhou reads as Tokyo. A TV with no location of its own says
  * so, and the weather then falls back to the address as it did before.
  *
  * Off the main thread; [device] waits no longer than [WAIT_MS] for a fresh fix.

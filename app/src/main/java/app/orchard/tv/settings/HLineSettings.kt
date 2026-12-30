@@ -33,7 +33,7 @@ enum class FocusStyle(val key: String) {
 
 /**
  * Where interface sounds come from. The TV's own are silent wherever its key sound setting is off,
- * which many TVs ship with (Sony, issue #160; #169), so that is not the default there.
+ * which many TVs ship with (Sony), so that is not the default there.
  */
 enum class UiSounds(val key: String) {
     Tv("tv"), Off("off");
@@ -47,7 +47,7 @@ enum class UiSounds(val key: String) {
  * How much of the interface's light and motion to draw. Full is the glass panels, a focused tile's
  * sheen, parallax and shadow, and the panel's highest refresh rate. Lite draws the panels in plain
  * dark glass (no offscreen layer per frame), a focused tile without sheen, parallax or shadow, and
- * stays at 60 Hz: for TVs whose GPU cannot keep up (issues #232, #354). Auto is Lite on a low-end
+ * stays at 60 Hz: for TVs whose GPU cannot keep up. Auto is Lite on a low-end
  * TV (DeviceClass) and Full elsewhere.
  */
 enum class Effects(val key: String) {
@@ -129,7 +129,7 @@ object HLineSettings {
      *
      * HLine used to drop the picture to 20% on the way there; the dimming never moved the
      * panel on the TVs that matter (the firmware drives the backlight itself), so it is gone:
-     * the desktop is itself until it sleeps (the owner, 1.74).
+     * the desktop is itself until it sleeps.
      */
     var standbyMinutes by mutableIntStateOf(DEFAULT_STANDBY_MINUTES); private set
 
@@ -139,14 +139,14 @@ object HLineSettings {
     /** Interface sounds (system/Sounds), as tvOS plays them on every press. */
     var uiSounds by mutableStateOf(UiSounds.Tv); private set
 
-    /** The Liquid Glass plate under the top row; some prefer the apps straight on the wallpaper (#151). */
+    /** The Liquid Glass plate under the top row; some prefer the apps straight on the wallpaper. */
     var homePlate by mutableStateOf(true); private set
 
     /** The clock, with the date and lunar day, in the top right instead of the top left. */
     var clockRight by mutableStateOf(true); private set
 
     /** Whether Home shows the clock at all — the same 关 / 小 / 大 the weather is given, rather than
-     *  a size with no way to turn it off (the owner, 2.23). */
+     *  a size with no way to turn it off. */
     var showClock by mutableStateOf(true); private set
 
     /** The date and lunar day over a big clock above the top row, instead of one small line. */
@@ -159,16 +159,16 @@ object HLineSettings {
     var weatherLarge by mutableStateOf(false); private set
 
     /**
-     * The moving wallpaper (ambient films, the owner's own videos) plays on the top row whatever the
-     * keys do, under a little shade, rather than only once Home has sat still (issues #360, #456).
+     * The moving wallpaper (ambient films's own videos) plays on the top row whatever the
+     * keys do, under a little shade, rather than only once Home has sat still.
      * The grid below and panels still stop it: they cover it.
      */
     var wallpaperAlwaysMoves by mutableStateOf(false); private set
 
-    /** The weather beside the clock; off for those who want the time alone (issue #472). */
+    /** The weather beside the clock; off for those who want the time alone. */
     var showWeather by mutableStateOf(true); private set
 
-    /** The air's index beside the weather (the owner, 1.74: show it, or leave the line to the sky). */
+    /** The air's index beside the weather. */
     var showAqi by mutableStateOf(true); private set
     /** 1.65: null follows the locale and the system; true forces 24h, false forces 12h. */
     var clock24Hour by mutableStateOf<Boolean?>(null); private set
@@ -184,14 +184,14 @@ object HLineSettings {
      */
     var screensaverClock by mutableStateOf(true); private set
 
-    /** Every app's name under its tile, not only the focused one's (issue #28), the top row's on the glass plate too. */
+    /** Every app's name under its tile, not only the focused one's, the top row's on the glass plate too. */
     var showAllNames by mutableStateOf(false); private set
 
-    /** Back on Home's top row starts the screensaver, as on tvOS; off for homes where it gets pressed by accident (issue #94). */
+    /** Back on Home's top row starts the screensaver, as on tvOS; off for homes where it gets pressed by accident. */
     var backStartsScreensaver by mutableStateOf(true); private set
 
     /**
-     * Parental PIN (issue #10): asked before TV settings open and before hidden apps come back.
+     * Parental PIN: asked before TV settings open and before hidden apps come back.
      * Kept as a SHA-256 hash. One right entry holds for a while, until Home is pressed, HLine
      * leaves the screen or the screensaver starts.
      */
@@ -206,7 +206,7 @@ object HLineSettings {
 
     /**
      * The PIN is four presses of the arrow keys rather than four digits: quicker on a remote with
-     * no number keys, and a child watching sees nothing on screen to copy (issue #368).
+     * no number keys, and a child watching sees nothing on screen to copy.
      */
     var pinArrows by mutableStateOf(false); private set
     private var pinHash: String? = null
@@ -214,9 +214,9 @@ object HLineSettings {
     private const val UNLOCK_MS = 10 * 60 * 1000L
 
     /**
-     * Minutes of no input on Home before HLine's screensaver starts (issue #66). The firmware's own
+     * Minutes of no input on Home before HLine's screensaver starts. The firmware's own
      * screensaver still caps it: HLine starts just ahead of that one, see MainActivity.
-     * [NEVER] starts none, and switches off the system's while that is HLine's (issue #333).
+     * [NEVER] starts none, and switches off the system's while that is HLine's.
      */
     var screensaverMinutes by mutableStateOf(DEFAULT_SCREENSAVER_MINUTES); private set
 
@@ -226,7 +226,7 @@ object HLineSettings {
      *  delays, which also left the row's label cut in a section narrower than the whole sheet. */
     val SCREENSAVER_MINUTES = 2..20
 
-    /** Which of Apple's files the film screensaver plays; Auto is the best this TV decodes (issues #198, #217). */
+    /** Which of Apple's files the film screensaver plays; Auto is the best this TV decodes. */
     var filmQuality by mutableStateOf(HLineQuality.Auto); private set
 
     /**
@@ -253,7 +253,7 @@ object HLineSettings {
     val HOME_COLUMNS = 4..6
     private const val DEFAULT_HOME_COLUMNS = 5
 
-    /** The standby delay, in minutes: one at a time, as the owner asked (1.74). */
+    /** The standby delay, in minutes: one at a time, as the owner asked. */
     val STANDBY_MINUTES = 1..30
     private const val DEFAULT_STANDBY_MINUTES = 5
 
@@ -295,7 +295,7 @@ object HLineSettings {
         oneRowHome = prefs.getBoolean("one_row_home", true)
         peekNextRow = prefs.getBoolean("peek_next_row", true)
         // A set already in use kept the dim and the sleep apart; what it had for both together is
-        // what it now waits in all (the owner, 1.74).
+        // what it now waits in all.
         val kept = prefs.getInt("idle_dim_minutes", DEFAULT_STANDBY_MINUTES) + prefs.getInt("idle_sleep_minutes", 0)
         standbyMinutes = prefs.getInt("standby_minutes", kept).takeIf { it in STANDBY_MINUTES } ?: DEFAULT_STANDBY_MINUTES
         homeColumns = prefs.getInt("home_columns", DEFAULT_HOME_COLUMNS).takeIf { it in HOME_COLUMNS } ?: DEFAULT_HOME_COLUMNS
@@ -386,7 +386,7 @@ object HLineSettings {
         pinSet = pinHash != null
         pinArrows = pin != null && arrows
         // Locked from the start: a parent who sets the PIN and hands the remote over expects it
-        // to hold at once, not after the next Home press (issue #718).
+        // to hold at once, not after the next Home press.
         unlockedUntil = 0L
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putString("pin_hash", pinHash); putBoolean("pin_arrows", pinArrows) }
     }
@@ -587,7 +587,7 @@ object HLineSettings {
         val conf = android.content.res.Configuration(context.resources.configuration)
         conf.setLocale(java.util.Locale.forLanguageTag(tag))
         // The launcher is laid out left to right whatever the language: Arabic's script runs right
-        // to left, and mirroring the whole TV UI for it is not what anyone asked for (2.24).
+        // to left, and mirroring the whole TV UI for it is not what anyone asked for.
         if (conf.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL) {
             conf.setLayoutDirection(java.util.Locale.US)
         }

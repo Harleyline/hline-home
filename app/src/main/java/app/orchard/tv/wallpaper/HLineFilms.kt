@@ -139,7 +139,7 @@ object HLineFilms {
 
     /**
      * The films of the shelf chosen in Personalize. The choice is read here, not taken once: the
-     * catalogue is parsed again whenever it changes (1.81), so a film picked while one plays shows
+     * catalogue is parsed again whenever it changes, so a film picked while one plays shows
      * on the next start instead of the shelf the app first read.
      */
     fun all(context: Context): List<HLineFilm> {
@@ -179,13 +179,13 @@ object HLineFilms {
                 captionsZh = lines(1),
                 captionsLatin = lines(2),
             )
-        // One shelf of Apple's catalogue at a time, chosen in Personalize (1.80); the whole
+        // One shelf of Apple's catalogue at a time, chosen in Personalize; the whole
         // catalogue stays in assets/films.json. An unknown saved value falls back to space.
         }.filter { film -> film.category == kind && (PICKED[kind]?.any { film.id.startsWith(it) } ?: true) }
     }
 
     /**
-     * Two films a shelf (2.03), the owner's choice: the Earth by day and China's coast from orbit;
+     * Two films a shelf's choice: the Earth by day and China's coast from orbit;
      * Hong Kong over the harbour and over the Peak — Apple's catalogue carries no Taipei, and no
      * other town of China's — and two shallow shoals, no deep water. Landscapes: none.
      */

@@ -71,7 +71,7 @@ internal object LaunchFallback {
     }
 
     /**
-     * Xiaomi MiTV-ANSP0 closed MitvWifiActivity 0.2 s after it opened (issue #331). At 2 s a look at
+     * Xiaomi MiTV-ANSP0 closed MitvWifiActivity 0.2 s after it opened. At 2 s a look at
      * Xiaomi's Wi-Fi page and Back (1.3 s, MiTV-MFTR0) opened Android's after it, and Back from that
      * the settings app.
      */

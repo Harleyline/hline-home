@@ -64,18 +64,18 @@ import kotlin.math.roundToInt
  *
  * Replaces clip + background + border; [bottomCorners] false for a sheet rising from the bottom.
  * [deeper]: a shade darker than the material every other panel uses, for the Personalize sheet,
- * whose rows of small cards read better on it (the owner, 1.81).
+ * whose rows of small cards read better on it.
  * The continuous outline is a baked mask (see SmoothCorners.kt); children are clipped to a plain
  * rounded rect, which holds it.
  */
 fun Modifier.liquidGlass(corner: Dp, bottomCorners: Boolean = true, deeper: Boolean = false, rim: Boolean = true): Modifier = composed {
-    // The glass follows the wallpaper, not the moment the panel opened (1.98): it used to be held
+    // The glass follows the wallpaper, not the moment the panel opened: it used to be held
     // from the opening, and a wallpaper chosen just before left every panel wearing the previous
     // wallpaper's frost for as long as it stood — the Personalize sheet over the underwater film
     // in the dunes' beige. The frost swap below fades a new picture in, so following costs no cut.
     // The film's own frame while one plays (Wallpapers.filmFrost), else the picture's frosted copy.
     // No guard on the backdrop either: while a film plays there is none, and the glass fell to the
-    // plain Follow-App slab for every film — the panels read as flat paint, not glass (1.96).
+    // plain Follow-App slab for every film — the panels read as flat paint, not glass.
     val latest = Wallpapers.filmFrost ?: Wallpapers.frosted
     val (frost, under, swap) = rememberFrostSwap(latest)
     var at by remember { mutableStateOf(Offset.Zero) }
@@ -154,7 +154,7 @@ fun Modifier.liquidGlass(corner: Dp, bottomCorners: Boolean = true, deeper: Bool
                                 // as a ring of another colour against the plain middle (the owner's
                                 // Control Center), so the panel is one even sheet of glass.
                             }
-                            // The deeper sheet (the owner, 1.82): a black veil over the glass, so
+                            // The deeper sheet: a black veil over the glass, so
                             // its rows read on any picture and every part of the glass settles to
                             // one even shade — frost of a dark moment showed as darker patches the
                             // small white labels drowned in. The frost keeps a quarter of the look.
@@ -169,14 +169,14 @@ fun Modifier.liquidGlass(corner: Dp, bottomCorners: Boolean = true, deeper: Bool
 }
 
 /**
- * The Personalize sheet's own background (1.83): the wallpaper that lies behind it, blurred, filled
+ * The Personalize sheet's own background: the wallpaper that lies behind it, blurred, filled
  * opaquely inside the sheet's rounded top corners.
  *
  * It replaces the screen-wide frosted glass there. That glass samples the frosted wallpaper at the
  * sheet's place on screen — the frost of a moment that is no longer there — and its darker patches
  * left a dark band at the sheet's head and a dark column behind the phone card, with the window's
  * black showing through where it was dim: a black rectangle with square corners behind the panel
- * (the owner, 1.83). Painted from the picture Home draws now ([blur], made by Images.frost), opaque,
+ *. Painted from the picture Home draws now ([blur], made by Images.frost), opaque,
  * clipped to the sheet's outline, there is nothing left to show through — and what is behind the
  * sheet reads as colour and shape only, as a real blur would.
  */
@@ -217,7 +217,7 @@ fun Modifier.blurredGlass(
                 if (blur != null) picture(blur, if (under != null) t else 1f)
                 // The veil that makes white rows read on a bright picture, a shade deeper over
                 // the sheet's head: the blurred picture's own sky sits there, and read as a band
-                // brighter than the rows below it (the owner, 1.90).
+                // brighter than the rows below it.
                 drawRect(Color.Black.copy(alpha = if (blur != null) veil else 0.72f))
                 drawRect(
                     Brush.verticalGradient(
@@ -226,7 +226,7 @@ fun Modifier.blurredGlass(
                     ),
                 )
                 // No rim here: the sheet's lit edge read as a bright band along its sides and
-                // corners against the dark blurred picture (the owner, 1.92). Other panels keep it.
+                // corners against the dark blurred picture. Other panels keep it.
             }
         }
 }
@@ -323,7 +323,7 @@ fun glassEdge(w: Int, h: Int, radius: Float, rim: Float, bottomCorners: Boolean 
         val bottom = if (bottomCorners) h.toFloat() else h + radius
         fun white(alpha: Float) = Color.White.copy(alpha = alpha).toArgb()
         // No sheen across the top, and the rim keeps to a whisper: at full strength the lit top
-        // edge read as a white bar laid across the panel's head (the owner, 1.74).
+        // edge read as a white bar laid across the panel's head.
         canvas.drawPath(
             smoothRectPath(Rect(rim / 2, rim / 2, w - rim / 2, bottom - rim / 2), radius - rim / 2).asAndroidPath(),
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -366,7 +366,7 @@ private fun panelTint(alpha: Float) = ColorFilter.colorMatrix(ColorMatrix(floatA
 
 private val PanelTint = panelTint(0.66f)
 
-/** The Personalize sheet's glass, a shade darker than the rest (1.81): 0.66 -> 0.79. */
+/** The Personalize sheet's glass, a shade darker than the rest: 0.66 -> 0.79. */
 private val PanelTintDeep = panelTint(0.79f)
 
 // Two thirds: the wallpaper behind still shows as colour and shape, but readably — at 0.38 a

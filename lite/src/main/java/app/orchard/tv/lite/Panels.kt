@@ -616,7 +616,7 @@ class Personalize(
     // ---- wallpaper cards ----
 
     /**
-     * Every wallpaper in one row, in the full app's order: Bing's photo of the day, the owner's
+     * Every wallpaper in one row, in the full app's order: Bing's photo of the day's
      * photos (with "every day another" from two up), a few of the built-in pictures. Past daily
      * photos and the other built-ins only when one of them is the current choice.
      */

@@ -231,7 +231,7 @@ object Diagnostics {
      * Android 13+: where Android says the APK came from. 3 is a local file (a USB stick, a file
      * manager, HLine's own update before 1.63): such an app gets ACCESS_RESTRICTED_SETTINGS denied
      * and may not switch its accessibility service on, and Home Guard kept going off on two Android 14
-     * TVs installed that way (issues #811 #829); install.sh allows it. An app cannot read that op
+     * TVs installed that way; install.sh allows it. An app cannot read that op
      * itself (it came out unknown on Xiaomi MiTV-MFTR0), so `adb shell appops get` tells.
      */
     private fun restrictedSettings(context: Context): String {

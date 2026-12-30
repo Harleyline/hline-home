@@ -10,7 +10,7 @@ import app.orchard.tv.R
 import org.json.JSONObject
 
 /**
- * What is plugged into an input, chosen from the tile's menu (issues #172, #210): the tile then
+ * What is plugged into an input, chosen from the tile's menu: the tile then
  * shows that device's colours and [mark] alone, its name on the caption under it. [mark] is filled
  * path data in a [markBox]-unit square: a brand's logo from Simple Icons (CC0, 24 units), otherwise
  * a Material Symbols Rounded shape (Apache 2.0, 960 units), as HLine's glyphs.

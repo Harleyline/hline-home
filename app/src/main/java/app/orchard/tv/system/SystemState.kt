@@ -33,7 +33,7 @@ fun ConnectivityManager.currentNetwork(): Network? {
     return allNetworks.firstOrNull { getNetworkInfo(it)?.type == type }
 }
 
-/** [vpn]: a VPN is up, shown beside the network as iOS does (issue #809). */
+/** [vpn]: a VPN is up, shown beside the network as iOS does. */
 data class NetworkStatus(val kind: NetKind = NetKind.Offline, val name: String? = null, val level: Float = 1f, val vpn: Boolean = false)
 
 data class VolumeStatus(val level: Int = 0, val max: Int = 100, val muted: Boolean = false) {
@@ -74,7 +74,7 @@ object SystemProbe {
             cm.allNetworks.any { cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true && cm.getNetworkInfo(it)?.isConnected == true }
         }.getOrDefault(false)
         // Under a VPN the default network is the VPN's, which carries no Wi-Fi or Ethernet
-        // transport on Android 8, and was shown as Ethernet over Wi-Fi (Hisense H55E9A, issue #435).
+        // transport on Android 8, and was shown as Ethernet over Wi-Fi (Hisense H55E9A).
         if (caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) &&
             !caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && !caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
         ) {
@@ -137,7 +137,7 @@ object SystemProbe {
 
     /**
      * Control Center's slider asks for no volume UI: it is its own, and with FLAG_SHOW_UI TCL's
-     * volume bar came up beside it (issue #288). TCL's SystemUI writes the amplifier on every
+     * volume bar came up beside it. TCL's SystemUI writes the amplifier on every
      * volume change, shown or not: tsdkNative.setVolumeForDevice ran for a change without the flag
      * on MT5879 (Android 11, 1.41), as on the reporter's m7221 (Android 8). Up to 1.40 the flag was
      * there for MT5879, where it had seemed that only a shown bar reached the amplifier.
@@ -225,24 +225,24 @@ object SystemProbe {
             context,
             Intent("com.xiaomi.mitv.settings.SETTINGS").setComponent(ComponentName("com.xiaomi.mitv.settings", "com.xiaomi.mitv.settings.entry.MainActivity")),
             // Haier 65U2 (YunOS 9, Android 9) answers ACTION_SETTINGS with a Bluetooth page that
-            // crashes as it opens; its own settings are here (the reporter opened them, issue #458).
+            // crashes as it opens; its own settings are here (the reporter opened them).
             Intent(Intent.ACTION_MAIN).setComponent(ComponentName("com.haier.tv.menusetting", "com.haier.tv.menusetting.RootActivity")),
             // Konka V563 (Hi3751V563, Android 9) answers no ACTION_SETTINGS; the reporter opened its
-            // settings panel here by component (issue #771).
+            // settings panel here by component.
             Intent(Intent.ACTION_MAIN).setComponent(ComponentName("com.konka.tvsettings", "com.konka.settingcenter.settings.view.MainSettingsActivity")),
             Intent(Settings.ACTION_SETTINGS),
             // TCL MT5879 (China): nothing answers ACTION_SETTINGS; MAIN opens TCL's full settings panel.
             Intent(Intent.ACTION_MAIN).setComponent(ComponentName("com.tcl.settings", "com.tcl.settings.ui.MainActivity")),
-            // PPTV K55U27 (MStar, Android 6): its settings app answers no standard action (issue #264).
+            // PPTV K55U27 (MStar, Android 6): its settings app answers no standard action.
             Intent(Intent.ACTION_MAIN).setComponent(ComponentName("com.pptv.setting", "com.pptv.setting.root.SettingsActivity")),
-            // XGIMI GMUI (Z7X, Android 9) neither; its settings open by link (issue #241).
+            // XGIMI GMUI (Z7X, Android 9) neither; its settings open by link.
             Intent(Intent.ACTION_VIEW, Uri.parse("Settings://com.xgimi.misckey.main/mainPage")),
             WHALEY_SETTINGS,
         )
 
     // TCL MT5879 answers ACTION_WIFI_SETTINGS with its Wi-Fi side panel.
     /**
-     * Where a viewer who installed only the APK (from a USB stick, issue #213) can make HLine Home
+     * Where a viewer who installed only the APK (from a USB stick) can make HLine Home
      * without a computer, or null where the TV has no such page: Accessibility for Home Guard
      * (Xiaomi MiTV-MFTR0 has it, TCL MT5879 not), the Home picker (only the standard build is a
      * Home; Xiaomi's firmware ignores the choice), and notification access, which brings HLine
@@ -262,10 +262,10 @@ object SystemProbe {
     /**
      * The network page and, after it, the ones to try if it closes at once. Xiaomi MiTV-ANSP0
      * (Android 9) starts MitvWifiActivity and its MitvActivityManagerService destroys it 0.2 s later,
-     * while TV Settings' own network page opens fine (issue #331; MiTV-MFTP0 "flashes", #335).
+     * while TV Settings' own network page opens fine (issue #331; MiTV-MFTP0 "flashes").
      * XGIMI's settings service first where it has one (see xgimiSettingsIntent). On a wired
      * connection Xiaomi's Ethernet page comes first: the Wi-Fi page with Wi-Fi off is what a
-     * MiTV-MFTP0 (Android 9) viewer saw "crash" (issue #369); MiTV-MFTR0 has the page too.
+     * MiTV-MFTP0 (Android 9) viewer saw "crash"; MiTV-MFTR0 has the page too.
      */
     fun networkSettingsIntents(context: Context, ethernet: Boolean = false): List<Intent> =
         listOfNotNull(xgimiSettingsIntent(context, XGIMI_NETWORK_PAGE)) + networkSettingsActivityIntents(context, ethernet)
@@ -279,18 +279,18 @@ object SystemProbe {
             Intent("com.xiaomi.mitv.settings.WIFI_SETTINGS").setComponent(ComponentName("com.xiaomi.mitv.settings", "com.xiaomi.mitv.settings.wifi.MitvWifiActivity")),
             Intent(Intent.ACTION_MAIN).setComponent(ComponentName("com.android.tv.settings", "com.android.tv.settings.connectivity.NetworkActivity")),
             Intent(Settings.ACTION_WIFI_SETTINGS),
-            // PPTV K55U27 and XGIMI Z7X answer no standard Wi-Fi action (issues #264, #241).
+            // PPTV K55U27 and XGIMI Z7X answer no standard Wi-Fi action.
             Intent("com.pptv.intent.action.WIFI_ACTIVITY").setComponent(ComponentName("com.pptv.setting", "com.pptv.setting.wifi.WifiWorkActivity")),
             Intent(Intent.ACTION_VIEW, Uri.parse("Settings://com.xgimi.settings.net/wifi_misckey")),
             Intent(Settings.ACTION_SETTINGS),
-            // TCL tcl_m7642 (Android 9) answers neither Wi-Fi nor settings actions (issue #15).
+            // TCL tcl_m7642 (Android 9) answers neither Wi-Fi nor settings actions.
             Intent(Intent.ACTION_MAIN).setComponent(ComponentName("com.tcl.settings", "com.tcl.settings.ui.MainActivity")),
             WHALEY_SETTINGS,
         )
     }
 
     // Hisense H55E9A (Android 8): the OEM connection panel works, while the leftover AOSP
-    // NetworkActivity can crash in its subpages (#760). Other TVs keep their existing order.
+    // NetworkActivity can crash in its subpages. Other TVs keep their existing order.
     private fun hisenseNetworkSettingsIntent(context: Context): Intent? {
         val intent = Intent(Settings.ACTION_WIFI_SETTINGS).setComponent(
             ComponentName("com.android.tv.settings", "com.hisense.systemsettings.MainActivity"),
@@ -311,7 +311,7 @@ object SystemProbe {
 
     /**
      * XGIMI's real brightness as 0..1, read from the DLP light-engine HAL
-     * `com.xgimi.gmpf.api.DisplayManager.getDlpLumensLevel()` (a byte). The class ships only on the
+     * `com.xgimi.gmpf.api.DisplayManager.getDlpLumensLevel` (a byte). The class ships only on the
      * device, in com.xgimi.api.jar, so it is reached by reflection and is absent everywhere else.
      * The system `screen_brightness` setting does not follow this value — which is why Control
      * Center reads it here to show the level the light engine is actually at. Writing goes through
@@ -394,7 +394,7 @@ object SystemProbe {
 
     /**
      * Whaley (WTV55K1J, Android 5.0) answers no settings action; its network page is not exported,
-     * so the network button opens its settings too (issue #292).
+     * so the network button opens its settings too.
      */
     private val WHALEY_SETTINGS
         get() = Intent(Intent.ACTION_MAIN).setComponent(ComponentName("com.helios.setting", "com.helios.activity.StartActivity"))
@@ -420,7 +420,7 @@ object SystemProbe {
      * Skyworth/Coocaa too (see [SKYWORTH_PICTURE_PANEL]).
      * Xiaomi's settings app shows its backlight slider on a broadcast: older Xiaomi TVs have no
      * picture_backlight setting and no display settings screen to open (MiTV-ASTP0, Android 9,
-     * found in PR #85; MiTV-MFTP0, Mi TV 4A, #23, #130, #185), and MiTV-MFTR0 has the receiver too.
+     * found in PR #85; MiTV-MFTP0, Mi TV 4A), and MiTV-MFTR0 has the receiver too.
      */
     fun openPictureSettings(context: Context): Boolean {
         val backlight = Intent("com.xiaomi.mitv.settings.BACKLIGHT_POPUP")
@@ -449,7 +449,7 @@ object SystemProbe {
                 firstResolvable(
                     context,
                     Intent(Settings.ACTION_DISPLAY_SETTINGS),
-                    // PPTV K55U27: picture and sound, where its brightness is (issue #264).
+                    // PPTV K55U27: picture and sound, where its brightness is.
                     Intent("com.pptv.intent.action.PICTUREAUDIO_ACTIVITY")
                         .setComponent(ComponentName("com.pptv.setting", "com.pptv.setting.media.PictureAudioSettingActivity")),
                     settingsActivityIntent(context),
@@ -491,7 +491,7 @@ object SystemProbe {
         }
         // Older Coocaa firmware (Skyworth 5H51S_N6 and 8A20 V8E, Android 5.1) keeps its inputs in
         // the TV middleware with no provider, but any app may open its source dialog, which the
-        // remote's input key also shows (issues #519, #582, tried by both reporters with adb).
+        // remote's input key also shows (issues #519, tried by both reporters with adb).
         val coocaa = Intent("coocaa.intent.action.SOURCE_DIALOG").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (runCatching { pm.resolveActivity(coocaa, 0) }.getOrNull() != null &&
             runCatching { context.startActivity(coocaa) }.isSuccess
@@ -514,7 +514,7 @@ object SystemProbe {
 
     /**
      * TCL's own input panel, where the firmware has one. The remote's input key opens it by itself,
-     * before Home sees the key (TCL MT5879, PR #334; issue #108).
+     * before Home sees the key (TCL MT5879, PR #334).
      */
     fun tclInputPanel(context: Context): Intent? {
         val pm = context.packageManager
@@ -640,7 +640,7 @@ object SystemProbe {
                 // CEC devices register as child inputs of the port they are plugged into. Opening
                 // the device's input rather than the port's has the TV select the device over CEC,
                 // which wakes it from standby as picking it in the TV's own list does; the port's
-                // only switches the picture (Sony BRAVIA XR90 with an Apple TV and a PS5, issue #259).
+                // only switches the picture (Sony BRAVIA XR90 with an Apple TV and a PS5).
                 val cec = infos.firstOrNull { it.parentId == info.id }
                 val generic = genericRoute(cec ?: info, kind)
                 val intent = (if (xiaomi) xiaomiRoute(info, kind, label, profile)?.takeIf { resolves(context, it) } else null)
@@ -669,7 +669,7 @@ object SystemProbe {
 
     /**
      * Two tuners under one name, told apart by their services: Sony BRAVIA 4K AE2 (Android 14) has
-     * a DVB tuner and MediaTek's analog one, both labelled 电视, and listed two the same (issue #433).
+     * a DVB tuner and MediaTek's analog one, both labelled 电视, and listed two the same.
      */
     private fun tunersApart(context: Context, sources: List<TvSource>): List<TvSource> {
         val shared = sources.filter { it.kind == SourceKind.Tuner }.groupBy { it.label }.filterValues { it.size > 1 }.keys
@@ -718,7 +718,7 @@ object SystemProbe {
 
     /**
      * FFALCON/TCL T966D5 (Android 14) lists its inputs in the framework, but nothing there opens
-     * the passthrough intent: every input said this TV could not switch to it (issue #395). TCL's
+     * the passthrough intent: every input said this TV could not switch to it. TCL's
      * player is tried there with the ordinals MT5879 uses (see tclSources), chosen by the input's
      * name; not verified on that TV.
      */
@@ -760,11 +760,11 @@ object SystemProbe {
 
     /**
      * Old Xiaomi firmwares with no tv_input service at all (MiTV4C / L32M5-AD, MStar "mainz",
-     * Android 6, issue #665): TvInputManager refuses the list, and the firmware's own player is the
+     * Android 6): TvInputManager refuses the list, and the firmware's own player is the
      * only way to switch. Its source ids there are 23 = HDMI 1 and 24 = HDMI 2, as the reporter
      * found port by port; not tried here, and other models may have other ports, so only these.
      * Mi TV 3 (MiTV3, MStar "inception", Android 5.1.1) has the service but lists nothing; 23 and 24
-     * are its HDMI 1 and 2 too (L60M4-AA, the reporter of issue #309 switched both with adb; #787
+     * are its HDMI 1 and 2 too (L60M4-AA, the reporter of issue #309 switched both with adb
      * is the same model string with no inputs in its diagnostics). 25 is its HDMI 3, found by the
      * reporter of #787 with adb.
      * CLEAR_TOP: a player task left in the background is otherwise only brought to the front, and
@@ -891,7 +891,7 @@ object SystemProbe {
         val n = hw(info.id) ?: return null
         return when (kind) {
             // MediaTek hardware ids HW5.. map onto Xiaomi's source ids 23.. for HDMI. Models whose
-            // numbers were found on the TV have them in their profile (MiTV-ANTL0, #64); else the
+            // numbers were found on the TV have them in their profile (MiTV-ANTL0); else the
             // firmware's own hdmiN_order, where it has one, beats the general rule (PR #571).
             SourceKind.Hdmi -> Intent("com.xiaomi.mitv.tvplayer.EXTSRC_PLAY")
                 .setComponent(ComponentName(XIAOMI_PLAYER, "$XIAOMI_PLAYER.ExternalSourceActivity"))
@@ -900,7 +900,7 @@ object SystemProbe {
                     profile.xiaomiSourceIds[n] ?: xiaomiConfiguredSource(label)
                         ?: profile.xiaomiFallbackSourceIds[n] ?: (n + 18),
                 )
-            // DP and USB-C numbers do not follow the HDMI ones (#62), so only models whose numbers
+            // DP and USB-C numbers do not follow the HDMI ones, so only models whose numbers
             // are known get a route; the rest fall back to the generic intent.
             SourceKind.DisplayPort -> profile.xiaomiSourceIds[n]?.let {
                 Intent("com.xiaomi.mitv.tvplayer.EXTSRC_PLAY")
@@ -912,7 +912,7 @@ object SystemProbe {
                 .putExtra("input", 2)
             // MediaTek has the digital tuner at HW0 and the analogue one at HW1 (MiTV-MFTP0 labels
             // them "Tuner(DTV)" and "Tuner(ATV)"); Amlogic has "ATV" at HW0 and "DTV" at HW10
-            // (MiTV4-ANSM0, issue #291), so the label decides where it names one.
+            // (MiTV4-ANSM0), so the label decides where it names one.
             SourceKind.Tuner -> if (isDigitalTuner(label, n)) {
                 Intent("com.xiaomi.mitv.tvplayer.DTMB_PLAY").setComponent(ComponentName(XIAOMI_PLAYER, "$XIAOMI_PLAYER.dtmb.DTMBActivity"))
             } else {
@@ -925,7 +925,7 @@ object SystemProbe {
     /**
      * Some Xiaomi firmwares number the sources by board, even within one model: their own player
      * asks mitv.common.ConfigurationManager for hdmiN_order (MiTV4-ANSM0 8.9.19.854: hdmi3_order
-     * is 25, and source 25 opens HDMI 3; PR #571, #492). Read by reflection, so TVs without the
+     * is 25, and source 25 opens HDMI 3; PR #571). Read by reflection, so TVs without the
      * vendor framework return null. [label] is the framework's own label, which names the port.
      */
     private fun xiaomiConfiguredSource(label: String): Int? {
@@ -943,7 +943,7 @@ object SystemProbe {
         label.contains("ATV", ignoreCase = true) -> false
         label.contains("DTV", ignoreCase = true) || label.contains("DTMB", ignoreCase = true) -> true
         // Novatek's framework label names the standard instead: "NovatekDVBT" at HW1 is the
-        // digital tuner the profile shows as DTMB (Redmi X50 MiTV-NSOP0, #738).
+        // digital tuner the profile shows as DTMB (Redmi X50 MiTV-NSOP0).
         label.contains("DVB", ignoreCase = true) -> true
         else -> hw == 0
     }

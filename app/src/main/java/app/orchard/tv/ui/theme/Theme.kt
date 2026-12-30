@@ -63,8 +63,8 @@ val LocalReducedMotion = staticCompositionLocalOf { false }
 // Inter is Latin-only. Noto Sans JP and Noto Sans KR (one W400 cut each since 1.5) come after it in
 // the family, so kana, hangul and kanji draw from a proper Japanese/Korean cut instead of falling
 // through the TV's dozens of system fonts — the list Inter, JP, KR covers Latin, Japanese and
-// Korean in one chain, Inter first so Latin never changes (the owner, 1.75). Noto Sans Arabic and
-// Noto Sans Thai then close the chain for the two scripts nothing else in it covers (2.24).
+// Korean in one chain, Inter first so Latin never changes. Noto Sans Arabic and
+// Noto Sans Thai then close the chain for the two scripts nothing else in it covers.
 // One weight per cut: the bundled Noto Sans JP and KR were 9.1 MB and 10.2 MB variable fonts
 // carrying nine weights, and every style below asks for W400 (see Type). They are now the same
 // fonts instanced at 400 with the vertical metrics dropped, 5.3 MB and 5.8 MB (1.5, docs/PERF-1.5.md).
@@ -95,7 +95,7 @@ private val thai by lazy { FontFamily(thaiFonts) }
 fun scriptFamily(tag: String?): FontFamily? = when (tag) {
     // Their own cuts, so that a name and a word keep their shapes on a TV whose system font has
     // none of them: Arabic's joining forms, Thai's vowels and tone marks stacked over and under
-    // the line. A row left to the chain fell to boxes on this Xiaomi (the owner, 2.24).
+    // the line. A row left to the chain fell to boxes on this Xiaomi.
     "ar" -> arabic
     "th" -> thai
     else -> null
@@ -154,7 +154,7 @@ object Type {
     /**
      * The smaller clocks (Home's small clock, Control Center, the screensaver) and every other
      * figure out of the module scale. Display cuts and negative tracking made digits run together
-     * at these sizes (#494), so tracking is nought rather than negative: the family stays Inter
+     * at these sizes, so tracking is nought rather than negative: the family stays Inter
      * Display, the one the big clock uses, so a time reads the same wherever it appears. Size is
      * set where used.
      */

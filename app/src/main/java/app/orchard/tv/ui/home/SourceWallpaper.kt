@@ -22,7 +22,7 @@ import app.orchard.tv.ui.theme.Motion
 import kotlinx.coroutines.delay
 
 /**
- * A TV input's picture behind Home (issue #267): the set-top box on HDMI 1, the way a TV's own home
+ * A TV input's picture behind Home: the set-top box on HDMI 1, the way a TV's own home
  * screen shows it. Adapted from @chikwok's tv-preview branch, verified there on Xiaomi MiTV-MFTR0
  * (Android 14): a passthrough TvView tuned to the input.
  *

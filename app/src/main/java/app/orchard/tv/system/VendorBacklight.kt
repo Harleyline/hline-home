@@ -10,13 +10,13 @@ import java.lang.reflect.Method
  * were tried. Looked up once per process; a TV without either class pays one Class.forName each.
  * Shared with Lite (lite/build.gradle.kts copies it): plain reflection, nothing past Android 4.0.
  *
- * - HiSilicon HiMW: `com.hisilicon.android.tvapi.HitvManager.getInstance().getPicture()`,
- *   getBacklight() 0..100 and setBacklight(level, writeDb, execute) returning 0 on success — what
+ * - HiSilicon HiMW: `com.hisilicon.android.tvapi.HitvManager.getInstance.getPicture`,
+ *   getBacklight 0..100 and setBacklight(level, writeDb, execute) returning 0 on success — what
  *   the system's own brightness slider and its picture page call. Konka 9652 (kkm7642, ME柚OS,
  *   Android 9): the reporter's logcat shows both doing exactly this, and writing five different
- *   settings keys moved nothing (issue #2033). Not tried from an app on that TV yet.
- * - MStar tvapi: `com.mstar.android.tvapi.common.TvManager.getInstance().getPictureManager()`,
- *   setBacklight(0..100) and getBacklight() in the range getBacklightMinValue..MaxValue. Coocaa
+ *   settings keys moved nothing. Not tried from an app on that TV yet.
+ * - MStar tvapi: `com.mstar.android.tvapi.common.TvManager.getInstance.getPictureManager`,
+ *   setBacklight(0..100) and getBacklight in the range getBacklightMinValue..MaxValue. Coocaa
  *   5S09_A3 (Tianci, MStar maserati, Android 6): from a plain unsigned process, setBacklight(40)
  *   dimmed the panel and read back 279 of 199..399, setBacklight(100) read back 399 (issue #2021,
  *   the reporter's test). The runtime class takes an int (its service stub a byte).

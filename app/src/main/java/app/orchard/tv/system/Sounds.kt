@@ -73,7 +73,7 @@ object Sounds {
     /**
      * The volume form, with the key sound switch checked here as the one-argument form does: Hisense
      * VIDAA_TV (MT9653, Android 11) changed that one to take only its own effects (10 to 18), so the
-     * standard ones played nothing (issue #262). -1 is the volume the one-argument form uses.
+     * standard ones played nothing. -1 is the volume the one-argument form uses.
      */
     private fun playTvEffect(effect: Int) {
         val context = app ?: return

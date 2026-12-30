@@ -12,7 +12,7 @@ import kotlin.math.abs
  * Whether the input or app the TV starts on (Personalize) is due: once per power-on and once per
  * wake, never again while the TV stays on. Coocaa stops HLine in the background; coming back to
  * it from the app it had opened started HLine cold, which took that for a boot and opened the
- * app again, round and round (issue #766). Kept on disk, since that is a new process each time.
+ * app again, round and round. Kept on disk, since that is a new process each time.
  */
 object BootOpen {
     private const val PREFS = "system"
@@ -41,7 +41,7 @@ object BootOpen {
     /**
      * The viewer pressed Home. Kept on disk as well: pressing it where the stock launcher raises no
      * window change makes the guard switch accessibility off and on, which starts it in a new
-     * process a moment later (MiTV4-ANSM0, Android 6.0.1, issue #651), and that one must know the
+     * process a moment later (MiTV4-ANSM0, Android 6.0.1), and that one must know the
      * Home press was the viewer's rather than what the TV starts on being covered.
      */
     fun noteHomeKey(context: Context) {
@@ -68,7 +68,7 @@ object BootOpen {
      * Whether the TV has been to standby since the target was last opened, for a process that
      * started just now. Xiaomi stops HLine during standby and starts it cold on the wake, so the
      * screen-on broadcast and Home Guard's EXTRA_WOKE were both missed and the target stayed shut
-     * (MiTV-MFTR0, Android 14, PR #927 by xutaocn; MiTV-ASTP0, Android 9, issue #964). Only the
+     * (MiTV-MFTR0, Android 14, PR #927 by xutaocn; MiTV-ASTP0, Android 9). Only the
      * process's first time in front: Back from an app opened after the wake does not open it again.
      */
     fun dueAfterColdWake(context: Context, processAgeMs: Long): Boolean {
@@ -83,7 +83,7 @@ object BootOpen {
      * broadcast reaches it, and a short standby does not suspend the kernel long enough for
      * [sleptSince]; the guard revived in standby is the only one to know (issue #964, 6 of 6 wakes
      * from Home stayed on HLine's Home). getSystemService(Class) is Android 6+: the guard crashed on
-     * every bind on Android 5.1 in 1.74 (issues #1010 #1012 #1017 #1018), so this goes through core-ktx.
+     * every bind on Android 5.1 in 1.74, so this goes through core-ktx.
      */
     fun noteStartedInStandby(context: Context) {
         if (context.getSystemService<PowerManager>()?.isInteractive == false) noteScreenOff(context)

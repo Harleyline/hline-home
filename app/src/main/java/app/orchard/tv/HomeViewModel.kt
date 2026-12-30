@@ -209,7 +209,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Installed from the APK alone (issue #213): nothing granted HLine what install.sh does, and
+     * Installed from the APK alone: nothing granted HLine what install.sh does, and
      * Home is still the stock launcher. Control Center's setup page says how to finish, once, a
      * few seconds in, when Home Guard would have bound if it were on.
      */
@@ -233,7 +233,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     /**
      * Apps installed or removed while HLine was in the background (from an app store in front)
      * send no broadcast HLine hears: it listens only while started. Catch up when Home comes back
-     * (issue #55). Before Android 8 there is no change counter; the reload is cheap, tiles are cached.
+     *. Before Android 8 there is no change counter; the reload is cheap, tiles are cached.
      */
     fun reloadIfPackagesChanged() {
         if (!loaded) return
@@ -250,7 +250,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
             val ctx = context
             val started = SystemClock.uptimeMillis()
             // The inputs are probed while the apps load: one after the other, a cold start waited
-            // for both in turn (0.1-0.8 s more on the TVs in issues #452, #454, #537).
+            // for both in turn (0.1-0.8 s more on the TVs in issues #452).
             val probing = async(Dispatchers.Default) { SystemProbe.sources(ctx) }
             // A cold start reads only the first rows' tiles whole; the rest follow just after.
             val first: ((Set<String>) -> Set<String>)? = if (loaded) null else { installed -> store.leading(LEADING_TILES, installed) }
@@ -324,7 +324,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     /**
      * Taking over early in a boot, HLine can list the apps before the system has registered them
      * all, and apps that were already installed send no broadcast later: the missing ones stayed
-     * missing until HLine restarted (Konka LED60R1, issue #394; old Konka on Android 5.1, #170).
+     * missing until HLine restarted (Konka LED60R1; old Konka on Android 5.1).
      * Looks again a minute and three minutes into the boot, and changes Home only if the list did.
      */
     private fun catchUpAfterBoot() {
@@ -587,7 +587,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         }
         // One the TV does not know yet: its own page takes the password, with the keyboard the
         // viewer already knows from every other setting there. HLine's list joins the networks it
-        // has been on and the open ones, and leaves the typing to the TV (the owner, 1.62).
+        // has been on and the open ones, and leaves the typing to the TV.
         else -> WifiStep.InSettings
     }
 
@@ -656,7 +656,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     /**
      * For the volume broadcast, one per step. It used to run refreshSystem, which read the level,
      * then the inputs and brightness, and only then showed that level: holding a key on the slider,
-     * the steps outran those reads, and it jumped back to older levels (issue #445).
+     * the steps outran those reads, and it jumped back to older levels.
      */
     fun refreshVolume() { volume = SystemProbe.volume(context) }
 
@@ -677,7 +677,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         // From the level the row shows: the read-back after a write answered the level before it on
-        // this firmware, so a step down from it stuck the bar (1.81).
+        // this firmware, so a step down from it stuck the bar.
         brightness = Brightness.adjust(context, direction, current)
     }
 
@@ -686,7 +686,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         volume = SystemProbe.volume(context)
     }
 
-    /** Runs [action] at once, or after the parental PIN when one is set (issue #10). */
+    /** Runs [action] at once, or after the parental PIN when one is set. */
     fun whenUnlocked(action: () -> Unit) {
         if (!HLineSettings.locked) action()
         else overlay = Overlay.Pin(PinMode.Unlock) { overlay = Overlay.None; action() }

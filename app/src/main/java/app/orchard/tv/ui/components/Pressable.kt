@@ -60,7 +60,7 @@ fun Modifier.dismissOnTap(onDismiss: () -> Unit): Modifier = pointerInput(Unit) 
  * when a long press opens a menu, the key-up that ends that press must not also choose the menu's
  * first item.
  *
- * A tap (touch screen or mouse, issue #60) does the same: it focuses the control and fires when the
+ * A tap (touch screen or mouse) does the same: it focuses the control and fires when the
  * finger lifts. Touches already go only to the control they began on, and a drag that turns into a
  * scroll cancels the tap.
  */

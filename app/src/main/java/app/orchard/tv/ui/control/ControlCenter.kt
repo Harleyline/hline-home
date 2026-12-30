@@ -182,7 +182,7 @@ fun ControlCenter(
                     // A veil inside the glass. The frost is drawn at 79 % and the screen behind it
                     // dimmed to 42 %, and the clock's white figures still read through the panel's
                     // head — the one thing a panel must not do is let the desktop's own type
-                    // compete with its text (the owner, 2.22).
+                    // compete with its text.
                     .background(Color.Black.copy(alpha = 0.22f))
                     .padding(16.dp),
             ) {
@@ -247,7 +247,7 @@ private fun MainPage(vm: HomeViewModel, now: LocalDateTime, takeFocus: Boolean, 
 
     Column {
         // The head: the date on the left, the gear on the right, the network's name under the date.
-        // No time here (the owner, 2.17): the panel drops in over a Home that already shows its
+        // No time here: the panel drops in over a Home that already shows its
         // clock, and the clock's digits at the top of a 300dp card read as a second, smaller clock.
         val net = vm.network
         Row(Modifier.fillMaxWidth()) {
@@ -275,7 +275,7 @@ private fun MainPage(vm: HomeViewModel, now: LocalDateTime, takeFocus: Boolean, 
                     if (net.vpn) VpnBadge(Palette.SecondaryLabel, fontSize = 9.sp)
                 }
             }
-            // The TV's own settings: at the panel's very top, on the date's line (the owner, 2.15).
+            // The TV's own settings: at the panel's very top, on the date's line.
             // Beside the network's name it read as part of the network.
             SmallIconButton(
                 Glyph.Gear,
@@ -313,7 +313,7 @@ private fun MainPage(vm: HomeViewModel, now: LocalDateTime, takeFocus: Boolean, 
             ) {
                 // How Home looks (wallpaper, screensaver, focus style, hidden apps, weather) lives
                 // in one place, and it is now one of the three buttons rather than a row below
-                // them (the owner, 2.12).
+                // them.
                 vm.overlay = Overlay.Wallpaper
             }
         }
@@ -345,7 +345,7 @@ private fun MainPage(vm: HomeViewModel, now: LocalDateTime, takeFocus: Boolean, 
         if (vm.homeStatus == HomeStatus.NotDefault) {
             MenuRow(Glyph.Shield, stringResource(R.string.cc_setup_title), onClick = { vm.overlay = Overlay.ControlCenter(CcPage.Setup) }, trailing = "›")
         }
-        // No standing "HLine is your home screen" line: the owner knows (the owner, 1.76). The
+        // No standing "HLine is your home screen" line: the owner knows. The
         // only standing word is the update row above, and only while there is one.
     }
 }
@@ -388,7 +388,7 @@ private fun UpdatePage(vm: HomeViewModel, takeFocus: Boolean) {
         )
         // The button only when there is something newer to fetch: without it, pressing it fetched
         // the older release and was refused after eleven megabytes — the page said so in a line the
-        // press had already contradicted (the owner, 1.62). The QR below still carries the upgrade
+        // press had already contradicted. The QR below still carries the upgrade
         // ways, and the check runs again in three hours.
         if (canInstall && Updates.available != null) {
             val state = Updates.install
@@ -437,7 +437,7 @@ private fun UpdatePage(vm: HomeViewModel, takeFocus: Boolean) {
 
 /**
  * For a TV where HLine was installed from the APK alone (a USB stick, an app store): it opens, but
- * Home, power-on and wake still go to the stock launcher (issue #213). The settings pages that can
+ * Home, power-on and wake still go to the stock launcher. The settings pages that can
  * fix that on the TV itself, where the TV has them, and a QR code to the website's page with this
  * TV's install command, which does all of it.
  */
@@ -537,9 +537,9 @@ private fun RoundButton(
 
 /**
  * The small button in the panel's head, over the network's name: a capsule rather than a circle
- * (the owner, 2.16 — a 28dp circle there read as a button dropped into the clock's block), its
+ *, its
  * glyph a size smaller than the network's caption, so the head still reads as text with one quiet
- * control beside it. It is the TV's own settings (2.12) — opened rarely enough that it should not
+ * control beside it. It is the TV's own settings — opened rarely enough that it should not
  * take a third of the row below.
  */
 @Composable
@@ -652,7 +652,7 @@ private fun VolumeRow(vm: HomeViewModel, returnTo: FocusRequester) {
 
 /**
  * Brightness where HLine may change it; otherwise a row that opens the TV's picture settings, and
- * says so: a bare "Brightness" with no slider read as broken (Vidda 85V1F-S, FFalcon, issue #130).
+ * says so: a bare "Brightness" with no slider read as broken (Vidda 85V1F-S, FFalcon).
  */
 @Composable
 private fun BrightnessRow(vm: HomeViewModel) {
@@ -674,7 +674,7 @@ private fun BrightnessRow(vm: HomeViewModel) {
     }
     val level = vm.brightness
     // What the row was given, for the log: a slider that moves nothing has to say which route the
-    // level came from (the owner, 1.85).
+    // level came from.
     LaunchedEffect(level) { DiagLog.i("brightness row: level=$level") }
     if (level == null) {
         MenuRow(Glyph.Sun, stringResource(R.string.cc_brightness), onClick = {
@@ -739,14 +739,14 @@ private fun InputsPage(vm: HomeViewModel, takeFocus: Boolean, onOpen: (android.c
  * The Wi-Fi networks around the TV, as the inputs have their own list: one row each, the strongest
  * first, the one the TV is on at the top. Tapping one turns the TV to it, joining it first where
  * the TV did not know it; a password is asked only where there is one to type, and that is the
- * one thing the TV's own keyboard is called up for (the owner, 1.74).
+ * one thing the TV's own keyboard is called up for.
  */
 @Composable
 private fun WifiPage(vm: HomeViewModel, takeFocus: Boolean, onOpen: (android.content.Intent) -> Unit) {
     val context = LocalContext.current
     val first = remember { FocusRequester() }
     // The list arrives a moment after the page opens, so the cursor asks for its first row then,
-    // not only at the start (1.81): the page had nothing but the back row at that point and the
+    // not only at the start: the page had nothing but the back row at that point and the
     // cursor stayed on it.
     LaunchedEffect(vm.wifi.isNotEmpty(), takeFocus) {
         if (vm.wifi.isEmpty() || !takeFocus) return@LaunchedEffect
@@ -781,7 +781,7 @@ private fun WifiPage(vm: HomeViewModel, takeFocus: Boolean, onOpen: (android.con
             vm.overlay = Overlay.ControlCenter(CcPage.Main)
         })
         Spacer(Modifier.height(8.dp))
-        // Nothing is written here while the scan is still out (1.81): "no networks found yet" was a
+        // Nothing is written here while the scan is still out: "no networks found yet" was a
         // page of its own for the second before the list came, and the owner wanted the list. The
         // rows appear as they are found, and the cursor lands on the first one as it arrives.
         vm.wifi.forEachIndexed { i, net ->

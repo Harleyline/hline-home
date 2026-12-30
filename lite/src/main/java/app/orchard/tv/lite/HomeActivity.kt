@@ -39,7 +39,7 @@ class HomeActivity : Activity(), HomeView.Host {
     private var backdrop: Drawable? = null
     /** The wallpaper as Home shows it, for the clock screensaver's light. */
     private var wallpaperPicture: Bitmap? = null
-    /** The grid's background: the frosted wallpaper as the plate's milky glass, not darkened, stretched (the full app's, issue #727). */
+    /** The grid's background: the frosted wallpaper as the plate's milky glass, not darkened, stretched (the full app's). */
     private var gridBackdrop: Drawable? = null
     private var inGrid = false
     private var all: List<AppEntry> = emptyList()
@@ -247,7 +247,7 @@ class HomeActivity : Activity(), HomeView.Host {
 
     /**
      * A network or VPN coming or going (a VPN's tunnel sends CONNECTIVITY_ACTION too). The pill
-     * showed Wi-Fi whatever the network until it took the VPN badge (issue #809).
+     * showed Wi-Fi whatever the network until it took the VPN badge.
      */
     private val connectivity = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) = showNetwork()
@@ -471,7 +471,7 @@ class HomeActivity : Activity(), HomeView.Host {
         })
     }
 
-    /** Runs [action] at once, or after the parental PIN when one is set (issue #10). */
+    /** Runs [action] at once, or after the parental PIN when one is set. */
     private fun whenUnlocked(action: () -> Unit) {
         if (!LiteSettings.locked) { action(); return }
         showPanel(PinPad(this, ::closePanel, PinPad.Mode.Unlock) { closePanel(); action() }, keepBelow = true)

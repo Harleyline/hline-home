@@ -38,7 +38,7 @@ object Images {
     /**
      * How the camera stored [file]'s picture (EXIF Orientation). Phones keep the sensor's pixels as
      * they were and write the turn into the file, so a photo taken upright decoded on its side or
-     * upside down (issue #647). Normal for anything without the tag (PNG, Bing's pictures).
+     * upside down. Normal for anything without the tag (PNG, Bing's pictures).
      */
     fun exifOrientation(file: File): Int = runCatching {
         ExifInterface(file.path).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
@@ -83,7 +83,7 @@ object Images {
      * Shading baked into a home backdrop so the clock and the top row read over any picture, the way
      * tvOS darkens the area under its app rows. Baked once, so the TV draws a single full-screen layer.
      * Light since 1.28: the grid has its own darkened frosted background and the top row its plate,
-     * and the old shade (88% black at the bottom, 42% more on the left) made photos look dim (#157).
+     * and the old shade (88% black at the bottom, 42% more on the left) made photos look dim.
      */
     /** The home shading, top to bottom: black at these alphas at [SHADE_AT]; and [SHADE_LEFT] fading out by mid-screen. */
     val SHADE = floatArrayOf(0.12f, 0.04f, 0.22f, 0.5f)

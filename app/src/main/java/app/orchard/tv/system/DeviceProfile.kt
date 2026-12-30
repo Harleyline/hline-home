@@ -23,7 +23,7 @@ class DeviceProfile(
     val xiaomiFallbackSourceIds: Map<Int, Int> = emptyMap(),
     /**
      * The TV keeps `global picture_backlight` but does not follow it (MiTV-MFTP0, two owners write
-     * its panel, issues #284 and #335): Control Center leaves brightness to the TV's own slider.
+     * its panel and #335): Control Center leaves brightness to the TV's own slider.
      * Nothing on the TV tells this apart, hence a profile entry.
      */
     val ignoresPictureBacklight: Boolean = false,
@@ -37,7 +37,7 @@ class DeviceProfile(
     val bootStockMs: Int = 0,
     /**
      * The TV takes `screen_brightness` and moves `mActualBacklight`, yet the panel stays as it was:
-     * its picture middleware owns the backlight (Coocaa 5S09_A3, MStar, Android 6, issue #895,
+     * its picture middleware owns the backlight (Coocaa 5S09_A3, MStar, Android 6,
      * checked by the owner in front of the TV). Control Center opens the TV's picture settings
      * instead of a slider that changes nothing. Nothing on the TV tells this apart.
      */
@@ -113,7 +113,7 @@ class DeviceProfile(
                 val models = entry.getJSONArray("models")
                 if ((0 until models.length()).none { models.getString(it) == model }) continue
                 if (entry.has("buildMajorBelow") && buildMajor >= entry.getInt("buildMajorBelow")) continue
-                // "22.11": Mi TV 4 numbers its HDMI ports differently from firmware 22.11 on (#584).
+                // "22.11": Mi TV 4 numbers its HDMI ports differently from firmware 22.11 on.
                 if (entry.has("buildAtLeast")) {
                     val (major, minor) = entry.getString("buildAtLeast").split('.').map { it.toInt() } + listOf(0)
                     if (buildMajor < major || buildMajor == major && buildMinor < minor) continue

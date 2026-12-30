@@ -35,7 +35,7 @@ class WeatherCitiesTest {
         Weather.advance()
         assertEquals(0, Weather.cursor)
 
-        // Three towns in (the owner asked for three beside the located one), the fourth refused.
+        // Three towns in, the fourth refused.
         assertTrue(Weather.addCity(city("杭州", 30.27, 120.15)))
         assertTrue(Weather.addCity(city("北京", 39.90, 116.39)))
         assertTrue(Weather.addCity(city("广州", 23.12, 113.25)))

@@ -322,7 +322,7 @@ private fun Labels(
 /**
  * The screensaver's time, top left or right as Home's clock is (Personalize): Home's clock moves
  * here when the screensaver carries on its film, and from the left it crossed the whole screen to
- * the right, a long slide for a moment that should be quiet (issue #357).
+ * the right, a long slide for a moment that should be quiet.
  */
 /**
  * How far the screensaver's words have wandered from their place: a little, somewhere new every
@@ -344,7 +344,7 @@ private val SaverDriftY = 14.dp
 
 // Home's own digits, a size down: the module scale's family, weight and tracking (Inter Display,
 // W400, figures tightened by size), so the time on the screensaver is the same face as the time on
-// the desktop (the owner, 2.16). It was the small clock's style, whose tracking is nought — next to
+// the desktop. It was the small clock's style, whose tracking is nought — next to
 // Home's clock its digits stood a little apart.
 private val SaverClockSize = Type.LargeTitle.fontSize * 1.3f
 internal val SaverClockStyle = Type.ModuleNumber.copy(
@@ -386,7 +386,7 @@ private fun FilmSaver(
         val wanted = HLineFormats.forScreensaver(context, overWallpaper = startAt != null)
         mutableStateOf(filmQualityCap?.takeIf { it.ordinal < wanted.ordinal } ?: wanted)
     }
-    // Read anew when the shelf changes in Personalize (1.81): a shelf chosen while this was up
+    // Read anew when the shelf changes in Personalize: a shelf chosen while this was up
     // used to keep the films read at the start.
     val films = remember(HLineSettings.filmKind, startAt) {
         val all = HLineFilms.all(context).shuffled()
@@ -411,7 +411,7 @@ private fun FilmSaver(
     var retried by remember { mutableStateOf(false) }
     val handler = remember { android.os.Handler(android.os.Looper.getMainLooper()) }
     val film = films[index.mod(films.size)]
-    // The film's place names read in the UI's language, picked as they are shown (1.78).
+    // The film's place names read in the UI's language, picked as they are shown.
     val zh = appLocale().language == "zh"
 
     // Black veil that lifts once the film is actually moving, and drops when the viewer skips.
@@ -510,7 +510,7 @@ private fun FilmSaver(
         failures++
         // Nothing has played at all this time: Apple's CDN is out of reach. Hand over to the photo
         // screensaver after two films rather than three, so the screen is not black for long
-        // (Sony A8G and X90J, TCL 65S515D, issue #20).
+        // (Sony A8G and X90J, TCL 65S515D).
         if (!shownAny && failures >= 2) onUnavailable() else skip(1)
     }
     LaunchedEffect(failures) {
@@ -562,7 +562,7 @@ private fun PhotoSaver(
     val reduced = LocalReducedMotion.current
     val pool = remember(Wallpapers.items, Wallpapers.screensaver) {
         // The "Wallpaper" saver turns through the wallpapers themselves, the one in use first
-        // (2.18). The fallback for a film that will not play keeps the photos, then the day's
+        //. The fallback for a film that will not play keeps the photos, then the day's
         // pictures, as it always did.
         val pictures = if (Wallpapers.screensaver == ScreensaverMode.Photos)
             Wallpapers.items.filter { it.kind == WallpaperKind.Builtin }

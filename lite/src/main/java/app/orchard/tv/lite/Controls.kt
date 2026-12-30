@@ -387,7 +387,7 @@ open class Sheet(context: Context, protected val close: () -> Unit) : FrameLayou
             if (nr !in rows.indices) return
             // The control in the next row nearest the focused one's middle. From a row-wide one,
             // the one focus left that row from: Control Center's volume slider sits under three
-            // buttons, and Up always found the middle one, whichever Down came from (#860).
+            // buttons, and Up always found the middle one, whichever Down came from.
             val x = centerX(from)
             from.focusedLook = false
             leftAt[r] = c

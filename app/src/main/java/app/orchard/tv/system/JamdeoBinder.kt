@@ -133,7 +133,7 @@ internal class JamdeoBinder(private val component: ComponentName, private val de
 
         /** ISourceRemoteService: setCurrentInputSource(int): boolean. */
         const val TX_SET_CURRENT_INPUT_SOURCE = 1
-        /** ISourceRemoteService: getCurrentInputSource(): int. */
+        /** ISourceRemoteService: getCurrentInputSource: int. */
         const val TX_GET_CURRENT_INPUT_SOURCE = 2
 
         /** The source HLine's own picture runs on, read on the firmware; null where unknown. */

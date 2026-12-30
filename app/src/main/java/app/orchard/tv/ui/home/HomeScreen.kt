@@ -219,7 +219,7 @@ private class GridMetrics(screenW: Dp, screenH: Dp, val columns: Int, oneRow: Bo
      * when every app fits in one row, the row sits low, with only the top of any second row showing
      * under the focused app's name. Every name shown changes nothing there: the names fit in the gap
      * between the rows, or on the plate, which grows by [firstGap]. Lifting the row for them as
-     * well showed the second row nearly three times as far (issue #540).
+     * well showed the second row nearly three times as far.
      */
     val topRowY = when {
         !oneRow -> maxOf(twoRowFit, twoRowFloor)
@@ -403,7 +403,7 @@ fun HomeScreen(
             reduced -> toSaver.snapTo(if (carrying) 1f else 0f)
             carrying -> toSaver.animateTo(1f, tween(2000, easing = Motion.EaseInOut))
             // A key woke it: Home comes back at once and settles in, the way it went. At 380 ms the
-            // apps' part of it (60% of the way) was over in a blink and read as a cut (issue #357).
+            // apps' part of it (60% of the way) was over in a blink and read as a cut.
             else -> toSaver.animateTo(0f, tween(650, easing = Motion.EaseOut))
         }
     }
@@ -420,7 +420,7 @@ fun HomeScreen(
     }
 
     // Grid scroll offset (px). The remote sets it from the focused row; a finger drags it freely
-    // (issue #60), and then it stays where the finger left it until the next key press.
+    //, and then it stays where the finger left it until the next key press.
     val scroll = remember { Animatable(0f) }
     var dragged by remember { mutableStateOf(false) }
     val movingNow by rememberUpdatedState(moving)
@@ -493,7 +493,7 @@ fun HomeScreen(
                 if (e.nativeKeyEvent.keyCode != NativeKeyEvent.KEYCODE_BACK) dragged = false
                 // Moving takes the remote here rather than on the moving tile: the tile does not
                 // always get focus back when the menu closes, and focus then landed on the first
-                // tile, which moved focus instead of the app (#58).
+                // tile, which moved focus instead of the app.
                 if (moving != null) {
                     val code = e.nativeKeyEvent.keyCode
                     if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent code != NativeKeyEvent.KEYCODE_HOME
@@ -512,7 +512,7 @@ fun HomeScreen(
                 when (e.nativeKeyEvent.keyCode) {
                     NativeKeyEvent.KEYCODE_MENU -> {
                         // On an app tile, Menu opens that app's menu (AppTile): remotes whose held
-                        // OK never reads as held had no other way to it (issue #28). Control
+                        // OK never reads as held had no other way to it. Control
                         // Center stays one press up, on the status pill, where Menu still opens it.
                         if (overlay == Overlay.None && !pillFocused && focusedIndex >= 0) return@onPreviewKeyEvent false
                         // Inside a folder, Menu is the focused app's, as on Home.
@@ -550,7 +550,7 @@ fun HomeScreen(
         // without a picture of the screen).
         val moduleBox = remember { mutableStateMapOf<String, String>() }
         val showWeather = HLineSettings.showWeather
-        // The clock can be turned off, as the weather can (2.23): everything below treats it as an
+        // The clock can be turned off, as the weather can: everything below treats it as an
         // absent block rather than a small one.
         val showClock = HLineSettings.showClock
         // Two large blocks cannot share the screen: when both are set large, the weather keeps the
@@ -612,7 +612,7 @@ fun HomeScreen(
         val folderOpen = overlay is Overlay.HiddenApps || openFolder != null
         val ccOpen = overlay is Overlay.ControlCenter
         // Personalize sits over Control Center and is glass: Home must stay sharp and undimmed
-        // behind it, or the panel reads as a grey mask over a blurred screen (the owner, 1.74).
+        // behind it, or the panel reads as a grey mask over a blurred screen.
         val sheetOpen = overlay is Overlay.Wallpaper
         var sheetIn by remember { mutableStateOf(false) }
         var sheetWarm by remember { mutableStateOf(false) }
@@ -652,12 +652,12 @@ fun HomeScreen(
         }
         // A moving wallpaper's film, under everything; it moves only on the shelf with nothing
         // over it (in two rows the second row too, which is on screen over the same film, issue
-        // #810); the owner's videos there only once Home is still unless set to keep moving.
+        // #810)'s videos there only once Home is still unless set to keep moving.
         // Beside Home rather than in it: Home is not drawn (alpha 0) under a whole frost or once
         // its picture stands in under Control Center, and a SurfaceView in a layer that is not
         // drawn cuts no hole in the window, so the paused film showed as the window's black
         // (Xiaomi MiTV-MFTR0, the film wallpaper under Control Center).
-        // A panel over Home stands the film still (2.02): nothing behind frosted glass needs to
+        // A panel over Home stands the film still: nothing behind frosted glass needs to
         // move, and sampling its frames every second was what made a panel heavy. A film chosen
         // while one is up still shows at once — LiveWallpaper lets the new one run for a moment,
         // long enough for its first frame, and stops it there.
@@ -693,7 +693,7 @@ fun HomeScreen(
                 // above the sheet, beside the menu): the paused film stays. Swapped for its picture
                 // there, the background jumped (another plane and processing; a key frame a second
                 // off where the exact frame did not decode, Xiaomi MiTV-MFTR0 and TCL MT5879); the
-                // menu flashed so as it opened (the owner, MFTR0). In a folder Home is frosted.
+                // menu flashed so as it opened. In a folder Home is frosted.
                 standIn = overlay == Overlay.None || overlay is Overlay.ControlCenter || overlay is Overlay.Wallpaper ||
                     (overlay is Overlay.AppMenu && overlay.inFolder == null),
                 panel = overlay != Overlay.None,
@@ -742,7 +742,7 @@ fun HomeScreen(
                 },
         ) {
             // The glass plate under the top row (tvOS 26), the row's full width however few apps
-            // there are, which sit at its left: sized to three apps it read as a stray panel (#284).
+            // there are, which sit at its left: sized to three apps it read as a stray panel.
             // In two rows it holds both: under the top row alone, the second sat beside it on the
             // bare wallpaper, as if left off the shelf.
             val plate = if (apps.isEmpty() || !HLineSettings.homePlate) null else with(density) {
@@ -789,9 +789,9 @@ fun HomeScreen(
                 gridGlass = clipGlass,
             )
 
-            // Before Android 7 there is no picture of Home under Control Center (issue #466), so the
+            // Before Android 7 there is no picture of Home under Control Center, so the
             // GPU draws every tile again under the panel each frame. Lite there once let the clock and
-            // tiles fade out under the veil; Home looked gone behind the panel (issue #823), so they stay.
+            // tiles fade out under the veil; Home looked gone behind the panel, so they stay.
             Box(
                 Modifier
                     .fillMaxSize()
@@ -816,7 +816,7 @@ fun HomeScreen(
                 val moduleFade = Modifier.graphicsLayer {
                     alpha = 1f - (scroll.value / collapsePx * 1.6f).coerceIn(0f, 1f)
                     // No offscreen buffer while it fades: it would be the clock's capBox, and the
-                    // Chinese, the icon and the shadows above and below it were cut off (#727).
+                    // Chinese, the icon and the shadows above and below it were cut off.
                     compositingStrategy = CompositingStrategy.ModulateAlpha
                 }
                 listOf(false, true).forEach { right ->
@@ -1006,7 +1006,7 @@ fun HomeScreen(
                         }
                     }
                     // Down goes back to the top-row tile Up came from, not to the nearest one,
-                    // which under the pill is the last of the row (issue #703).
+                    // which under the pill is the last of the row.
                     .focusProperties {
                         val key = focusedKey
                         if (key != null && apps.indexOfFirst { it.key == key } in 0 until columns) down = requester(key)
@@ -1014,7 +1014,7 @@ fun HomeScreen(
                     .graphicsLayer {
                         // Scrolling the grid by hand carried the top-row names under the pill, and
                         // there it sat on them — Wi-Fi, the time and the Control Center switch across
-                        // a name (the owner, 2.21). It fades as soon as the grid leaves the top, and
+                        // a name. It fades as soon as the grid leaves the top, and
                         // is back when the remote walks onto it or Home scrolls home.
                         val pushed = (scroll.value / (collapsePx.coerceAtLeast(1f) * 0.5f)).coerceIn(0f, 1f)
                         val away = if (pillFocused) 0f else pushed

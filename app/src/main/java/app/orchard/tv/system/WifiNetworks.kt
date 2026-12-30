@@ -109,7 +109,7 @@ object WifiNetworks {
      * A saved network is enabled again by its id; a new one is added to the TV's list first, and
      * it is that list's own entry the TV then turns to. The move is forced: `enableNetwork` with
      * its second argument false only marked the new network ready and the TV stayed on the one it
-     * was on, so a tap on a saved network did nothing at all (the owner, 1.62). With the argument
+     * was on, so a tap on a saved network did nothing at all. With the argument
      * true the old network is dropped and the new one comes up; the networks the move disabled are
      * armed again right after, so a dropped signal still falls back on its own — enabling does not
      * move the TV off the one just joined.

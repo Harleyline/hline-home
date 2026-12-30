@@ -18,7 +18,7 @@ import app.orchard.tv.settings.HLineSettings
  * panel on the TVs that matter — the override alone was recorded by the power service and still
  * left the picture exactly as bright as before (MiTV-NSOP0, 2026-10-29 00:39), because these
  * firmwares drive the backlight through their own TV service. So the desktop keeps the brightness
- * the owner set and simply sleeps when it is due (the owner, 1.74).
+ * the owner set and simply sleeps when it is due.
  */
 object IdlePower {
     /**

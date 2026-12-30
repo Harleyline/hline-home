@@ -69,7 +69,7 @@ object IconLibrary {
     /** The library's picture of [pkg] as stored, for the phone page; null without one. */
     fun file(pkg: String): File? = if (::dir.isInitialized) fileFor(pkg)?.takeIf { it.exists() } else null
 
-    /** Whether [pkg]'s tile uses the library: where the phone page picked the library's picture, or the owner's default list (1.66). The app's own banner is the default otherwise. */
+    /** Whether [pkg]'s tile uses the library: where the phone page picked the library's picture, or the owner's default list. The app's own banner is the default otherwise. */
     fun uses(pkg: String): Boolean = when (pick(pkg)) {
         Pick.Library -> true
         Pick.Own -> false
@@ -77,8 +77,8 @@ object IconLibrary {
     }
 
     /**
-     * The apps whose library picture stands in front without a pick from the phone page (1.66):
-     * the ones whose own art reads badly, the owner names them here. An app not in the library
+     * The apps whose library picture stands in front without a pick from the phone page:
+     * the ones whose own art reads badly names them here. An app not in the library
      * (no picture in the index yet) is unaffected: its own banner shows until a picture arrives.
      */
     private val defaultLibrary = setOf(

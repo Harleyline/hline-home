@@ -16,7 +16,7 @@ import androidx.core.content.ContextCompat
  *   panel is driven by the mitv middleware, which keeps the level in Settings.System
  *   "backLightForNormal" (0–100). The setting alone does not move the backlight: the value has to
  *   be pushed to TvService as well, and only once [MitvPanel.usable] has found that the
- *   transactions match this firmware (issues #23, #346).
+ *   transactions match this firmware.
  * - TCL: TTvPictureManager in TCL's framework (see TclPicture); where it is missing, Control
  *   Center opens TCL's picture panel.
  * - Sony BRAVIA: the screen brightness setting changes but the backlight does not (no backlight in
@@ -84,7 +84,7 @@ object Brightness {
     /** Current level as 0..1, or null when HLine cannot change it on this TV. */
     fun level(context: Context): Float? {
         // XGIMI: the real brightness is the DLP light-engine level; the system screen_brightness
-        // setting does not follow it (issue #241).
+        // setting does not follow it.
         SystemProbe.xgimiBrightnessLevel()?.let { return it }
         val r = context.contentResolver
         if (isTcl(context)) TclPicture.backlight(context)?.let { return it / 100f }
@@ -137,7 +137,7 @@ object Brightness {
     /**
      * Steps brightness one notch up or down and returns the new level. Never to 0: Xiaomi turns the
      * backlight off at picture_backlight 0 and the screen goes black, with Control Center still open
-     * on it (HyperOS, issue #174); its own slider stops at 1. So the lowest notch is 1, and the steps
+     * on it (HyperOS); its own slider stops at 1. So the lowest notch is 1, and the steps
      * stay on multiples of 5 above it (1, 5, 10 ...).
      *
      * On XGIMI the level is the DLP light engine's, stepped by its own single levels (1..10) through
@@ -186,7 +186,7 @@ object Brightness {
         }.isSuccess
     }
 
-    /** One percent a step (1.81): five made the bar feel coarse on a slider of a hundredth parts. */
+    /** One percent a step: five made the bar feel coarse on a slider of a hundredth parts. */
     fun adjust(context: Context, direction: Int, shown: Float? = null): Float? {
         DiagLog.i("brightness adjust: dir=$direction shown=$shown")
         SystemProbe.xgimiBrightnessLevel()?.let { current ->
@@ -200,7 +200,7 @@ object Brightness {
         val percent = Math.round(current * 100)
         val next = (percent + if (direction > 0) 1 else -1).coerceIn(1, 100)
         val r = context.contentResolver
-        // The same order as level(): TCL's SDK and picture_backlight come first, so a Xiaomi that
+        // The same order as level: TCL's SDK and picture_backlight come first, so a Xiaomi that
         // has both never has its panel probed or moved this way.
         if (!isTcl(context) && !usesXiaomiBacklight(context) && MitvPanel.usable(context)) {
             runCatching {
@@ -243,7 +243,7 @@ object Brightness {
             }
         }.isSuccess
         if (!wrote) return level(context)
-        // The level asked for, not the one read back (1.81): on this firmware the read after a
+        // The level asked for, not the one read back: on this firmware the read after a
         // write came back as the level before it, so stepping down left the row on the same number
         // and the bar did not move. The log keeps the reading either way, so a firmware that drops
         // the write shows as a value that did not follow.

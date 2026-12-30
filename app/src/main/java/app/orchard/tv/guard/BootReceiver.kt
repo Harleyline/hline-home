@@ -22,7 +22,7 @@ class BootReceiver : BroadcastReceiver() {
         // into system_server, and the broadcast's timeout counts every one. XGIMI Z6X (Android 8)
         // sends LOCKED_BOOT_COMPLETED again when the screen locks, while the screensaver's film
         // decodes and the system answers slowly; the receiver ran out of time there and the TV
-        // reported HLine as not responding (issue #614).
+        // reported HLine as not responding.
         val pending = goAsync()
         val start = SystemClock.elapsedRealtime()
         thread(name = "HLineBoot") {
@@ -41,11 +41,11 @@ class BootReceiver : BroadcastReceiver() {
         if (action == Intent.ACTION_LOCKED_BOOT_COMPLETED) return
         GuardSetup.rescanIfMissing(context)
         // Also when HLine is the default Home: some firmwares start their own launcher at boot
-        // regardless (Skyworth/Coolita 8R145, issue #43).
+        // regardless (Skyworth/Coolita 8R145).
         // A guard that is already running looks at what is in front before taking Home: by the time
         // this arrives, an HDMI-CEC source may already have switched the TV to its input. It still
         // has to look: on Xiaomi MiTV-MTEQ0 (Android 10) it is bound ~20 s before BOOT_COMPLETED,
-        // never sees PatchWall's windows, and the take-over at bind time did not stick (issue #154).
+        // never sees PatchWall's windows, and the take-over at bind time did not stick.
         if (HomeGuardService.onBootCompleted()) return
         runCatching {
             context.startActivity(MainActivity.bringBackIntent(context))

@@ -34,7 +34,7 @@ object SystemIntents {
         Intent(Intent.ACTION_MAIN).setComponent(ComponentName("com.tcl.settings", "com.tcl.settings.ui.MainActivity")),
     )
 
-    // Same OEM entry as SystemProbe, verified on Hisense H55E9A / Android 8 (#760).
+    // Same OEM entry as SystemProbe, verified on Hisense H55E9A / Android 8.
     private fun hisenseNetworkSettingsIntent(context: Context): Intent? {
         val intent = Intent(Settings.ACTION_WIFI_SETTINGS).setComponent(
             ComponentName("com.android.tv.settings", "com.hisense.systemsettings.MainActivity"),
@@ -63,7 +63,7 @@ object SystemIntents {
         if (runCatching { pm.resolveService(tcl, 0) }.getOrNull() != null && runCatching { context.startService(tcl) }.getOrNull() != null) return true
         val coocaa = Intent("coocaa.intent.action.SOURCE_DIALOG").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (runCatching { pm.resolveActivity(coocaa, 0) }.getOrNull() != null && runCatching { context.startActivity(coocaa) }.isSuccess) return true
-        // Coocaa C10's AI launcher picker and the older SkyMovie broadcast (issue #779).
+        // Coocaa C10's AI launcher picker and the older SkyMovie broadcast.
         val aigc = Intent("coocaa.intent.aigc.home.tvsource").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (runCatching { pm.resolveActivity(aigc, 0) }.getOrNull() != null && runCatching { context.startActivity(aigc) }.isSuccess) return true
         val skyMovie = Intent("com.coocaa.action.SOURCE")

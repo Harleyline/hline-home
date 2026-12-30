@@ -26,19 +26,19 @@ import kotlinx.coroutines.launch
 /**
  * Options set from a computer over ADB, e.g.
  *   adb shell am broadcast -a app.orchard.tv.CONFIG -n app.orchard.tv/.guard.ConfigReceiver --ez keep_adb true
- *   ... --ez own_screensaver true   (keep HLine as the system screensaver; see GuardSetup)
- *   ... --ez guard_off_in_standby true  (Home Guard leaves at screen off, back at screen on;
- *                                   for TVs that do not wake with it enabled, issue #371)
- *   ... --ez clear_pin true         (turn the parental PIN off, for an owner who forgot it)
- *   ... --ez large_clock true --ez clock_right false --ez one_row_home true
+ *... --ez own_screensaver true   (keep HLine as the system screensaver; see GuardSetup)
+ *... --ez guard_off_in_standby true  (Home Guard leaves at screen off, back at screen on;
+ *                                   for TVs that do not wake with it enabled)
+ *... --ez clear_pin true         (turn the parental PIN off, for an owner who forgot it)
+ *... --ez large_clock true --ez clock_right false --ez one_row_home true
  *       --ez peek_next_row false --ez home_plate true --ez show_all_names false --ei home_columns 6
  *                                   (Home's layout, as in Personalize; for screenshots of each)
- *   ... --ei preview_apps 3         (Home shows only its first 3 tiles until HLine restarts, or 0;
+ *... --ei preview_apps 3         (Home shows only its first 3 tiles until HLine restarts, or 0;
  *                                   nothing is saved, for trying a nearly empty Home)
- *   ... --ez check_update true      (look for a new version now, not within three hours)
- *   ... --ez update_test true       ("Download and Install" takes files/update-test.apk instead,
+ *... --ez check_update true      (look for a new version now, not within three hours)
+ *... --ez update_test true       ("Download and Install" takes files/update-test.apk instead,
  *                                   until HLine restarts; for trying an update before a release)
- *   ... --ez update_test_self true  (the same with the APK HLine runs from: a reinstall, for TVs whose
+ *... --ez update_test_self true  (the same with the APK HLine runs from: a reinstall, for TVs whose
  *                                   shell cannot write Android/data, as TCL MT5879's)
  * The manifest requires the sender to hold WRITE_SECURE_SETTINGS, which the ADB shell has and
  * ordinary apps cannot get, so no other app on the TV can flip these.
@@ -252,7 +252,7 @@ class ConfigReceiver : BroadcastReceiver() {
         }
         if (intent.hasExtra("keep_adb")) GuardSetup.setKeepAdb(context, intent.getBooleanExtra("keep_adb", false))
         // ... --ei adb_probe_port <port>   (verify the keep_adb toggle without closing a working
-        //                                 link, until HLine restarts; issue #454)
+        //                                 link, until HLine restarts)
         if (intent.hasExtra("adb_probe_port")) GuardSetup.adbProbePort = intent.getIntExtra("adb_probe_port", 5555)
         if (intent.hasExtra("guard_off_in_standby")) GuardSetup.setOffInStandby(context, intent.getBooleanExtra("guard_off_in_standby", false))
         if (intent.hasExtra("own_screensaver")) GuardSetup.setOwnScreensaver(context, intent.getBooleanExtra("own_screensaver", false))

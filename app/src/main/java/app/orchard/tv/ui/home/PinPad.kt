@@ -62,7 +62,7 @@ enum class PinMode { Unlock, Create }
 private const val PIN_LENGTH = 4
 
 /**
- * The parental PIN (issue #10): four digits, from the remote's number keys or the keypad on screen
+ * The parental PIN: four digits, from the remote's number keys or the keypad on screen
  * (most remotes here have no number keys), or four arrow keys (HLineSettings.pinArrows).
  * [PinMode.Create] asks which kind, then asks twice and stores it.
  */

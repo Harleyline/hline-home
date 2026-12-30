@@ -23,7 +23,7 @@ import kotlin.math.roundToInt
 
 /**
  * Draws Home into a buffer at the panel's resolution when the system gives HLine a smaller UI.
- * TCL 75Q10L (MT9655, Android 14, issue #607) has a 1920×1080 UI on a 3840×2160 panel: TCL's own
+ * TCL 75Q10L (MT9655, Android 14) has a 1920×1080 UI on a 3840×2160 panel: TCL's own
  * launcher gets a 3840×2160 buffer that the hardware composer sends to the panel 1:1, while
  * HLine's 1080p window is scaled up and its text is soft.
  *
@@ -38,13 +38,13 @@ import kotlin.math.roundToInt
  * the slot is laid out.
  *
  * Off unless forced: the one chip that declares a 4K UI plane (`ro.feature.graphics_4kui`, MT9655)
- * still sent the surface to the panel at 1080p (#607). A 4K display mode under a 1080p UI is not enough:
- * 1.51 went by that and Sony X90K (MT5895, #645) dropped frames in Control Center and showed the
+ * still sent the surface to the panel at 1080p. A 4K display mode under a 1080p UI is not enough:
+ * 1.51 went by that and Sony X90K (MT5895) dropped frames in Control Center and showed the
  * 4K screensaver shrunk into the top-left corner, since its UI plane stays 1080p and 4× the pixels
  * bought nothing. Android 10+ (a public HardwareRenderer). If Home then keeps missing frames
  * because of it, the next start draws at the UI's size again ([Pace]). ConfigReceiver
  * `--ez uhd_canvas true|false` forces it either way, `--es uhd_canvas auto` goes back to deciding;
- * TCL's panel property counts for the panel's size (75Q10L, #607, not yet tried).
+ * TCL's panel property counts for the panel's size (75Q10L, not yet tried).
  * Verified on emulators: a 3840×2160 phone image with `wm size 1920x1080`, and a 3840×2160
  * Google TV image (its 1920 UI limit), both forced on. Not yet on a TV.
  */
@@ -79,7 +79,7 @@ object UhdCanvas {
         val panel = maxOf(mode, tclPanel())
         // TCL 75Q10L (MT9655) did turn it on by itself, but its HWC composes the 4K surface on the
         // GPU and sends 1080p to the panel all the same, so it was no sharper and cost about half
-        // a core more (#607); another MT9655 TCL drew Home at 51 ms a frame with it on (#736).
+        // a core more; another MT9655 TCL drew Home at 51 ms a frame with it on.
         // Until a TV is seen to show it 1:1, it stays off unless forced.
         if (forced == null) return no("auto: off until a 4K UI plane is seen to show it ($panel for a $ui UI)")
         // Only whole steps up: a panel barely bigger than the UI gains nothing for 4× the pixels.
@@ -102,10 +102,10 @@ object UhdCanvas {
     private const val SLOW_WHY = "slow_why"
 
     // MT9655 (Pentonic 800) builds declare their 4K UI plane: TCL 75Q10L has
-    // ro.feature.graphics_4kui=true (#607). MT5895 (Sony X90K, #645) and MT9653 have none.
+    // ro.feature.graphics_4kui=true. MT5895 (Sony X90K) and MT9653 have none.
     private fun chipHas4kUi(): Boolean = systemProperty("ro.feature.graphics_4kui") == "true"
 
-    // TCL reports a 1920×1080 mode on its 4K panels and names the panel in a property (75Q10L, #607).
+    // TCL reports a 1920×1080 mode on its 4K panels and names the panel in a property (75Q10L).
     private fun tclPanel(): Int = systemProperty("ro.odm.tcl.panel_resolution")?.substringBefore('x')?.toIntOrNull() ?: 0
 
     private fun systemProperty(key: String): String? = runCatching {

@@ -155,7 +155,7 @@ fun AppTile(
     onClick: (Rect?) -> Unit,
     onLongPress: (Rect?) -> Unit,
     modifier: Modifier = Modifier,
-    /** Last tile of its row: Right stops here instead of finding the status pill above (#211). */
+    /** Last tile of its row: Right stops here instead of finding the status pill above. */
     rowEnd: Boolean = false,
     /** False on the glass plate: the top row shows no names there, as on tvOS 26. */
     showName: Boolean = true,
@@ -167,7 +167,7 @@ fun AppTile(
     val focusManager = LocalFocusManager.current
 
     var focused by remember { mutableStateOf(false) }
-    // Once per tile: a focused one drawn from its artwork before its face was made (issue #654).
+    // Once per tile: a focused one drawn from its artwork before its face was made.
     val rawLogged = remember { booleanArrayOf(false) }
     var pressed by remember { mutableStateOf(false) }
     var bounds by remember { mutableStateOf<Rect?>(null) }
@@ -347,7 +347,7 @@ fun AppTile(
                         return@onKeyEvent true
                     }
                     // The Menu key opens the same menu: old remotes (Phicomm boxes) rarely report a
-                    // held OK as held (issue #28). On key-up, and only for a press that began on
+                    // held OK as held. On key-up, and only for a press that began on
                     // this tile, so no release is left over to choose the menu's first row.
                     if (e.nativeKeyEvent.keyCode == NativeKeyEvent.KEYCODE_MENU) {
                         if (down && e.nativeKeyEvent.repeatCount == 0) menuPressed = true
@@ -391,7 +391,7 @@ fun AppTile(
                     }
                     true
                 }
-                // Touch (issue #60): a tap opens the app and a long press opens its menu, both
+                // Touch: a tap opens the app and a long press opens its menu, both
                 // focusing the tile first. The lift that ends a long press belongs to this tile's
                 // gesture, so it cannot choose the menu's first row. A drag that scrolls the grid
                 // cancels both.
@@ -429,7 +429,7 @@ fun AppTile(
                 // sampled with the artwork) it took the Xiaomi MFTR0 from 11ms to 15-72ms a frame.
                 // There are two, each shown pixel for pixel: one at rest size, and one at the focused
                 // size, made the first time the tile is focused. With only the rest one, the focus
-                // zoom stretched it and banners read soft (issue #307); with only the focused one,
+                // zoom stretched it and banners read soft; with only the focused one,
                 // tiles at rest were shrunk and lost a little.
                 val fw = focusedPx(size.width)
                 val fh = focusedPx(size.height)
@@ -457,7 +457,7 @@ fun AppTile(
                         else {
                             // Cut to the outline here too, not only by the layer: Redmi X50 (MiTV-NSOP0,
                             // Novatek, Android 9) showed the focused tile square-cornered as Back
-                            // started the screensaver (issue #654). Only until the face is made.
+                            // started the screensaver. Only until the face is made.
                             if (!rawLogged[0] && (focused || lift > 0.01f)) { rawLogged[0] = true; DiagLog.i("tile ${app.label} drawn before its face, ${pw}x$ph") }
                             clipPath(smoothRectPath(Rect(0f, 0f, pw.toFloat(), ph.toFloat()), Corner.toPx() * pw / size.width)) {
                                 drawImage(art.back, dstSize = IntSize(pw, ph), filterQuality = FilterQuality.Medium)
@@ -524,7 +524,7 @@ fun AppTile(
  * A side of the focused tile in pixels: about [FOCUSED_SCALE] times [px], grown by the same whole
  * number of pixels at both ends, so a face of this size lands exactly on the screen's pixels. At
  * 294 px × 1.15 = 338.1 the face drifted across pixel boundaries and was resampled on the screen,
- * which cost about as much sharpness as the stretch it replaced (Xiaomi MiTV-MFTR0, issue #307).
+ * which cost about as much sharpness as the stretch it replaced (Xiaomi MiTV-MFTR0).
  */
 private fun focusedPx(px: Float): Int {
     val r = px.roundToInt()

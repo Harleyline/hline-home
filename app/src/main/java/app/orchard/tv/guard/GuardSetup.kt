@@ -44,7 +44,7 @@ object GuardSetup {
     private const val REVIVAL_WINDOW_MS = 10 * 60 * 1000L
     private const val KEY_KEEP_ADB = "keep_adb"
 
-    /** When [ensureAdbListening] may still act: only boot shows the lying setting (issue #454). */
+    /** When [ensureAdbListening] may still act: only boot shows the lying setting. */
     private const val ADB_BOOT_WINDOW_MS = 3 * 60_000L
     private val adbDanceLock = Any()
     @Volatile private var adbDancing = false
@@ -68,7 +68,7 @@ object GuardSetup {
      * the screen goes off and is put back when it lights. A TCL tc8000_ay30a2 (Android 11) never
      * woke from standby while the guard was enabled, with or without its key filter, the app freezer
      * or anything else of HLine's running; with the guard disabled it woke every time (issue #371;
-     * the same on tcl_mt5879_cn firmware V745 but not V472, #132).
+     * the same on tcl_mt5879_cn firmware V745 but not V472).
      */
     fun offInStandby(context: Context): Boolean = isUserUnlocked(context) &&
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_OFF_IN_STANDBY, false)
@@ -179,7 +179,7 @@ object GuardSetup {
      */
     /**
      * Notes that the notification listener brought HLine back after it was stopped. LeTV's eUI
-     * (X43, issue #63) stops HLine every few seconds to minutes; each time HLine came back, saw
+     * (X43) stops HLine every few seconds to minutes; each time HLine came back, saw
      * nothing in front it knew, took Home, and pulled the viewer out of the app they were in.
      */
     fun noteRevival(context: Context) {
@@ -190,7 +190,7 @@ object GuardSetup {
         // One stop, one count: the sync framework and the notification listener both bring the
         // same process back, a second apart. Nor is starting at power-on a stop. On Xiaomi
         // MiTV-ASTP0 (Android 9) the boot and the first wake counted three, and PatchWall stayed
-        // in front after that wake (issue #470). Nor is an update installed over HLine.
+        // in front after that wake. Nor is an update installed over HLine.
         if (revivalNoted || SystemClock.elapsedRealtime() < BOOT_START_MS) return
         revivalNoted = true
         val updatedAt = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime }.getOrDefault(0L)
@@ -212,7 +212,7 @@ object GuardSetup {
     /**
      * Only since this boot: stops before a restart say nothing about the firmware now. A few
      * reinstalls just before rebooting left the guard leaving the stock launcher in front at boot
-     * (Hisense VIDAA_TV, MT9653, issue #261).
+     * (Hisense VIDAA_TV, MT9653).
      */
     private fun recentRevivals(context: Context, now: Long): List<Long> {
         val bootedAt = now - SystemClock.elapsedRealtime()
@@ -254,7 +254,7 @@ object GuardSetup {
     /**
      * adb_enabled=1 does not mean adbd listens: after a reboot the MiTV4-ANSM0 firmware
      * (Android 6) left adbd out of TCP mode, and only a 0→1 transition of the setting brought
-     * it back (issue #454) — HLine writing 1 over an unchanged 1 restarts nothing. Probe the
+     * it back — HLine writing 1 over an unchanged 1 restarts nothing. Probe the
      * port, and when it is closed walk the setting through 0 and back. Only in the first
      * minutes after a boot, and once: that is when the setting can lie; a TV used over USB
      * debugging also has the port closed, by choice. Up to Android 10: from 11 network ADB is
@@ -298,8 +298,8 @@ object GuardSetup {
      * Android 5.x: the guard is enabled in settings, yet the accessibility manager lists no such
      * service, shows "no services installed" and writes accessibility_enabled back to 0. Hisense
      * VIDAA MSD6A828 (5.1.1) did so after every boot until HLine was installed again, which makes
-     * it read the installed services again (issue #578); Skyworth 8S70 (5.0.1) went without the
-     * guard until HLine was revived minutes later (#579). A package change makes it read them as
+     * it read the installed services again; Skyworth 8S70 (5.0.1) went without the
+     * guard until HLine was revived minutes later. A package change makes it read them as
      * an install does, so HLine changes one of its own components' state there and back.
      */
     fun rescanIfMissing(context: Context) {
@@ -343,11 +343,11 @@ object GuardSetup {
         runCatching {
             // A guard that had to be bound again counts as revived: whatever is in front came up
             // while it was not watching (MiTV-MFTR0, Android 11: woken from standby after HLine's
-            // screensaver, PatchWall stayed in front once the guard was back, issue #47).
+            // screensaver, PatchWall stayed in front once the guard was back).
             lastRevivedAt = SystemClock.elapsedRealtime()
             Settings.Secure.putString(resolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, others.joinToString(":"))
             // Two writes in a row are coalesced and Android sees no change; give it a moment between.
-            // Read the list again then, so a service another app added meanwhile is kept (#57).
+            // Read the list again then, so a service another app added meanwhile is kept.
             Handler(Looper.getMainLooper()).postDelayed({
                 runCatching {
                     val now = Settings.Secure.getString(resolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
@@ -362,7 +362,7 @@ object GuardSetup {
     /**
      * Switches accessibility off and, a moment later, on again, so Android binds every service anew.
      * Past Android 6 accessibility_enabled no longer unbinds anything: on Xiaomi Box 5 Max
-     * (MiTV-AZFU0, Android 14) the guard stayed deaf after it (issue #651). There HLine is taken
+     * (MiTV-AZFU0, Android 14) the guard stayed deaf after it. There HLine is taken
      * out of the list and put back, as rebindIfStalled does.
      */
     fun restartAccessibility(context: Context) {
@@ -423,7 +423,7 @@ object GuardSetup {
     /**
      * "Never" for the screensaver switches the system's off too while it is HLine's, since that is
      * what starts over other apps: on a Haier TV (Android 9) it came up over a phone casting to the
-     * TV, and no delay in Personalize could stop it (issue #333). Switched back on when a delay is
+     * TV, and no delay in Personalize could stop it. Switched back on when a delay is
      * chosen again, and only if HLine was the one that switched it off.
      */
     fun setSystemScreensaverOff(context: Context, off: Boolean) {

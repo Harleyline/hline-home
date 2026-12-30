@@ -91,7 +91,7 @@ object HLineStream {
      * [decodeOnScreen]: the decoder starts only once the player has its SurfaceView, not on
      * ExoPlayer's off-screen placeholder surface. Xiaomi MiTV-MFTR0's Dolby Vision decoder set up on
      * the placeholder copies its frames out through the GPU (MStar's DIP), and keeps doing so on the
-     * SurfaceView it is handed later: the film plays, but not in Dolby Vision (issue #754).
+     * SurfaceView it is handed later: the film plays, but not in Dolby Vision.
      */
     fun player(context: Context, quality: HLineQuality, decodeOnScreen: Boolean = false): ExoPlayer {
         val source = CacheDataSource.Factory()

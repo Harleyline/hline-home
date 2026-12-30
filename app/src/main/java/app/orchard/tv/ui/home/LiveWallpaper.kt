@@ -100,8 +100,8 @@ class LiveFilm {
 }
 
 /**
- * The film wallpaper (issue #216): Apple's film plays behind the tiles while Home is on the top
- * row (in two rows, either row: both are on the shelf, #810), keys and all; going down into the
+ * The film wallpaper: Apple's film plays behind the tiles while Home is on the top
+ * row (in two rows, either row: both are on the shelf), keys and all; going down into the
  * grid stops it on the frame it was showing. That frame
  * becomes the wallpaper's picture (Wallpapers.useLiveFrame), so the glass plate, the grid's frosted
  * background and the next start all match what was on screen. The film starts again from that
@@ -135,7 +135,7 @@ fun LiveWallpaper(
     var showing by remember { mutableStateOf(false) }
     val reader = remember { FrameReader(context) }
     // Plays as soon as Home shows it, and keys do not stop it (Wallpapers.keepsMoving).
-    // A panel over Home stands the film still (2.02); [peek] is a film chosen while one is up, let
+    // A panel over Home stands the film still; [peek] is a film chosen while one is up, let
     // run for its first frame so the choice shows at once, then stopped.
     var peek by remember { mutableStateOf(0) }
     val play = moving || hold || peek > 0
@@ -265,7 +265,7 @@ fun LiveWallpaper(
         if (showing) HLineStream.prepareOpener(context, HLineFilms.all(context), film, HLineFormats.forWallpaper(context), Build.VERSION.SDK_INT < Build.VERSION_CODES.N)
     }
 
-    // The shelf of films chosen in Personalize (1.81): a shelf picked while a film of the old one
+    // The shelf of films chosen in Personalize: a shelf picked while a film of the old one
     // played kept that film until it was let go. Now the film is let go and the new shelf opens.
     var shelf by remember { mutableStateOf(HLineFilms.kind()) }
     var reopen by remember { mutableStateOf(0) }
@@ -277,7 +277,7 @@ fun LiveWallpaper(
             release()
             reopen++
         }
-        // The new shelf's starts are fetched at once (1.90): the film that opens is one whose
+        // The new shelf's starts are fetched at once: the film that opens is one whose
         // start is already on disk, which comes on in a few frames instead of the second and a
         // half a stream takes to answer — what a wallpaper changed in Personalize is judged by.
         val films = HLineFilms.all(context)
@@ -289,7 +289,7 @@ fun LiveWallpaper(
     }
 
     // 个性化菜单打开时切换航拍片源：保持背景静止不拉起视频；
-    // 背景图与毛玻璃已由 Wallpapers.onFilmKindChanged() 从本地/内置高清航拍帧毫秒级切换完成。
+    // 背景图与毛玻璃已由 Wallpapers.onFilmKindChanged 从本地/内置高清航拍帧毫秒级切换完成。
 
     LaunchedEffect(play, reopen, peek) {
         live.stopped = false
@@ -314,7 +314,7 @@ fun LiveWallpaper(
             DiagLog.i("wallpaper film moving")
             cover.animateTo(1f, tween(1200, easing = Motion.EaseOut))
             // Chosen under a panel: one frame is enough to show it; the film stops there and
-            // Home stands still behind the panel (the owner, 2.02).
+            // Home stands still behind the panel.
             if (peek > 0) {
                 delay(PEEK_UNDER_PANEL_MS)
                 p.pause()
@@ -346,7 +346,7 @@ fun LiveWallpaper(
                 val before = Wallpapers.frosted
                 // Any frame of the same shot will do: an film moves slowly, and frosted, seconds
                 // apart look alike, while the glass of another shot showed in the grid until this
-                // one was decoded, 0.5-3 s (Xiaomi MiTV-MFTR0, issue #727).
+                // one was decoded, 0.5-3 s (Xiaomi MiTV-MFTR0).
                 glassSample?.takeIf { it.film == film && abs(it.atMs - at) <= SAME_SHOT_MS }?.let {
                     Wallpapers.useLiveFrost(it.frame)
                     glassReady(live)
@@ -381,7 +381,7 @@ fun LiveWallpaper(
                     // not get, or after KEEP_STOPPED_MS. Not where the copy of the plane came back
                     // green: the paused film shows green there too once Home redraws over it
                     // (Hisense T963, Xiaomi MiTV-MTEQ0 and MFTP0: green until the film moved
-                    // again, issues #256, #412).
+                    // again).
                     if (!copyLostColour) {
                         withTimeoutOrNull(KEEP_STOPPED_MS) { snapshotFlow { standInNow && keepNow }.first { !it } }
                     }
@@ -442,7 +442,7 @@ fun LiveWallpaper(
  * The film's current frame, at the screen's size, or null: PixelCopy needs Android 7.0, and some
  * TVs put video on a plane apps cannot read, which comes back black, or green where the copy holds
  * brightness without colour (Hisense VIDAA_TV T963, Xiaomi MiTV-MTEQ0: the wallpaper turned green
- * at the first key press, issue #256).
+ * at the first key press).
  */
 private suspend fun capture(view: SurfaceView): Bitmap? {
     // The same TV gives the same answer: where it fails, later stops go straight to the film's
@@ -514,7 +514,7 @@ internal const val GLASS_EVERY_MS = 4_000L
 /**
  * While a panel is over Home its glass is made of the film's frames, and a wallpaper chosen there
  * is a new film: frames are taken a second apart, and the first at once, so the panel's own
- * background changes with the film instead of a few seconds behind it (the owner, 1.89).
+ * background changes with the film instead of a few seconds behind it.
  */
 private const val PANEL_GLASS_EVERY_MS = 1_000L
 private const val PANEL_GLASS_FIRST_MS = 120L
@@ -570,7 +570,7 @@ internal suspend fun sampleGlass(
      * Take one frame and be done: a panel up over the film needs its glass once, and one frame it
      * has within a few hundred ms. Kept sampling, the glass it sat behind chased the film every
      * second, which is what cost the panel its smoothness — behind frosted glass a film that has
-     * moved on is not something to show (the owner, 2.01).
+     * moved on is not something to show.
      */
     once: () -> Boolean = { false },
     take: suspend (atMs: Long) -> Bitmap?,
@@ -612,7 +612,7 @@ private fun droppedFrames(p: ExoPlayer): Int = p.videoDecoderCounters?.let { it.
 
 private const val GLASS_SETTLE_MS = 600L
 
-/** How long a film chosen under a panel runs before it is stopped: its first frame, and a moment of it (2.02). */
+/** How long a film chosen under a panel runs before it is stopped: its first frame, and a moment of it. */
 private const val PEEK_UNDER_PANEL_MS = 900L
 
 /** Frames dropped around one frame taken that make it too costly; with none taken, 0 here (TCL MT5879, Xiaomi MiTV-MFTR0). */
@@ -702,7 +702,7 @@ private class FrameReader(private val context: android.content.Context) {
         }
         // The decoder can lose the colour too: on Xiaomi MiTV-MFTP0 (Android 9) the wallpaper and
         // the glass still turned green in 1.36, which reads the film's file wherever the copy of
-        // the screen came back green (issue #284). Only green: a dark film's frame may well be.
+        // the screen came back green. Only green: a dark film's frame may well be.
         if (sized != null && unreadable(sized) == "green") {
             DiagLog.i("wallpaper decoded frame is green; not used")
             return null
@@ -724,7 +724,7 @@ private class FrameReader(private val context: android.content.Context) {
         val started = android.os.SystemClock.elapsedRealtime()
         val mmr = open(url, ranged = urlRefused) ?: run {
             // TCL x32a0 (Android 9): the retriever fails at once on Apple's https address that
-            // ExoPlayer plays from (issue #567); fetch the file in the app and hand it over.
+            // ExoPlayer plays from; fetch the file in the app and hand it over.
             if (urlRefused || Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return null
             urlRefused = true
             open(url, ranged = true) ?: return null

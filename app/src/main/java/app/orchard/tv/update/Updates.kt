@@ -31,7 +31,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Whether a newer release is out (issues #24, #76). Most owners stay on the version they installed
+ * Whether a newer release is out. Most owners stay on the version they installed
  * and report bugs fixed long ago. At most once a day HLine reads the latest release's tag from the
  * website (reachable in China, unlike GitHub); Control Center then names the new version and says
  * how to update. Nothing is downloaded or installed in the background: only when the owner picks
@@ -46,7 +46,7 @@ object Updates {
     private const val PREFS = "updates"
 
     /**
-     * HLine Home's own release channel (the owner, 2.19): the version file and the APK both hang off
+     * HLine Home's own release channel: the version file and the APK both hang off
      * the latest GitHub release, so a release published there is what every TV sees. GitHub is
      * slow behind some Chinese networks, so the download also tries a mirror; the version file is
      * small enough to come straight from GitHub.
@@ -58,7 +58,7 @@ object Updates {
 
     /**
      * A source that delivers less than [STALL_BYTES] in [STALL_MS] is given up for the next one
-     * (issue #390). A slow but moving download (about 8 KB/s and up) still finishes.
+     *. A slow but moving download (about 8 KB/s and up) still finishes.
      */
     private const val STALL_MS = 30_000L
     private const val STALL_BYTES = 256 * 1024L
@@ -92,7 +92,7 @@ object Updates {
     /**
      * [force]: now, however recently it last looked (ConfigReceiver's check_update). Opening Control
      * Center asks with a shorter [maxAgeMs]: that is where the viewer looks for a new version, and a
-     * release out an hour ago was not shown there for hours more (issue #301).
+     * release out an hour ago was not shown there for hours more.
      */
     fun checkIfStale(force: Boolean = false, maxAgeMs: Long = CHECK_EVERY_MS) {
         if (!started) return
@@ -190,7 +190,7 @@ object Updates {
                 return
             }
             // No page to allow it on (Xiaomi MiTV-MFTP0, Android 9, has only Xiaomi's own settings:
-            // "this TV does not let apps install apps", issue #284). Firmware installers often let
+            // "this TV does not let apps install apps"). Firmware installers often let
             // it through or ask themselves, so the download goes ahead and the installer decides.
             Log.i(TAG, "not allowed to install and no page to allow it on; trying the installer anyway")
         }
@@ -223,7 +223,7 @@ object Updates {
      * From Android 13 the installer's ACTION_VIEW records the APK as a local file (packageSource 3),
      * and Android then restricts the app's settings (ACCESS_RESTRICTED_SETTINGS deny; seen on the
      * Android 13 TV emulator). On TCL T966D5 (Android 14) Home Guard was off after every update made
-     * this way, and stayed on after one pushed by 多屏互动 (issue #723). A session that says where
+     * this way, and stayed on after one pushed by 多屏互动. A session that says where
      * the APK came from is not restricted; the system still asks the owner to confirm. Where the
      * firmware turns the session down, the installer's ACTION_VIEW as before (UpdateResult).
      */
@@ -338,7 +338,7 @@ object Updates {
         c.connectTimeout = 10_000
         c.readTimeout = 20_000
         // A throttled route can keep the TLS handshake up and deliver a byte now and then, so no
-        // read() ever blocks long enough to time out and the progress bar sits at 0% for good
+        // read ever blocks long enough to time out and the progress bar sits at 0% for good
         // (issue #390, FFALCON/TCL on China Unicom). So the bytes are counted, not each read timed.
         var windowAt = SystemClock.elapsedRealtime()
         var windowFrom = 0L

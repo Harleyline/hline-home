@@ -7,9 +7,9 @@
 电视亮起来的第一眼：时间、天气、你的 App，和一张会动的壁纸。没有广告，没有推荐位，没有会员
 角标。装在普通的安卓电视上，看起来比它的价格贵得多。
 
-[![下载 APK](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD%20APK-34a853?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Harleyline/hline-tv/releases/latest)
-[![官网](https://img.shields.io/badge/%E5%AE%98%E7%BD%91-hline--tv-111111?style=for-the-badge)](https://harleyline.github.io/hline-tv/)
-[![版本](https://img.shields.io/github/v/release/Harleyline/hline-tv?style=flat-square&label=%E7%89%88%E6%9C%AC&color=2997ff)](https://github.com/Harleyline/hline-tv/releases/latest)
+[![下载 APK](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD%20APK-34a853?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Harleyline/hline-home/releases/latest)
+[![官网](https://img.shields.io/badge/%E5%AE%98%E7%BD%91-hlinetv.com-111111?style=for-the-badge)](https://hlinetv.com/)
+[![版本](https://img.shields.io/github/v/release/Harleyline/hline-home?style=flat-square&label=%E7%89%88%E6%9C%AC&color=2997ff)](https://github.com/Harleyline/hline-home/releases/latest)
 ![Android 5.0+](https://img.shields.io/badge/Android-5.0%2B-3ddc84?style=flat-square&logo=android&logoColor=white)
 ![11 MB](https://img.shields.io/badge/%E4%BD%93%E7%A7%AF-11%20MB-8e8e93?style=flat-square)
 ![14 种语言](https://img.shields.io/badge/%E8%AF%AD%E8%A8%80-14%20%E7%A7%8D-5856d6?style=flat-square)
@@ -42,7 +42,7 @@
 文件夹、隐藏、卸载，或让它开机自动打开。原厂桌面藏起来的系统 App，这里也在。
 
 **用手机改桌面。** 扫电视上的二维码，同一个图标网格就出现在手机浏览器里：拖动排序、改名、
-换图标、把照片和视频直接发到电视。不用注册，手机上也不用装 App。 <!-- TODO(gif)：手机页，拖动 + 换图标，<2 MB -->
+换图标、把照片和视频直接发到电视。不用注册，手机上也不用装 App。
 
 **壁纸不是图库里那几张。** 内置五张实拍（沙丘、浪、城市），也可以放自己的照片和视频、每天
 换一张新图，或者跟着你要打开的 App 取色。
@@ -63,7 +63,7 @@
 **一条命令。** 先在电视上打开 ADB 调试（见下表），然后在电脑上：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Harleyline/hline-tv/main/tools/install.sh | TV=192.168.1.20 bash
+curl -fsSL https://raw.githubusercontent.com/Harleyline/hline-home/main/tools/install.sh | TV=192.168.1.20 bash
 ```
 
 **或者手动：**
@@ -75,7 +75,7 @@ adb install HLine-TV.apk
 
 装好后按系统提示，把 HLine Home 选成桌面即可。
 
-| 文件（在 [Releases](https://github.com/Harleyline/hline-tv/releases/latest) 页面） | 说明 |
+| 文件（在 [Releases](https://github.com/Harleyline/hline-home/releases/latest) 页面） | 说明 |
 |---|---|
 | `HLine-TV.apk` | 标准版，Android 5.0 及以上，先试这个 |
 | `HLine-TV-Guard.apk` | 电视不允许安装桌面类应用时用，功能一样，打包方式不同 |
@@ -146,7 +146,7 @@ adb install HLine-TV.apk
 ## 更新
 
 装一次，之后在电视上更新：控制中心出现新版本时点「下载并安装」，所有设置都保留。每个版本都在
-[Releases](https://github.com/Harleyline/hline-tv/releases) 页，改了什么见
+[Releases](https://github.com/Harleyline/hline-home/releases) 页，改了什么见
 [CHANGELOG.md](../../../CHANGELOG.md)。
 
 ## 致谢与许可

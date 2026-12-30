@@ -7,7 +7,7 @@ import kotlin.math.sqrt
 /**
  * China's cities and counties by their Chinese names (assets/cities-cn.tsv, from GeoNames via
  * tools/make-cities.py). Open-Meteo's geocoder knows few Chinese names: 商丘 and 泉州 found nothing,
- * and 安庆 found a village in Jiangsu instead of the city in Anhui (issue #187).
+ * and 安庆 found a village in Jiangsu instead of the city in Anhui.
  */
 object Cities {
     /**
@@ -57,14 +57,14 @@ object Cities {
 
     /**
      * The listed place nearest to a point, if one is within [km]: how a fix from the TV's own
-     * location is named (2.07). HLine's list is China's, so a fix abroad finds nothing here and
+     * location is named. HLine's list is China's, so a fix abroad finds nothing here and
      * the geocoder is asked instead.
      */
     fun nearest(context: Context, lat: Double, lon: Double, km: Double = 60.0): City? {
         val all = load(context).map { it to distanceKm(it.lat, it.lon, lat, lon) }.filter { it.second <= km }
         if (all.isEmpty()) return null
         // The town one says one is in, not the district of it: within a town's reach the greatest
-        // place wins (杭州, not 下城), and out in the country the nearest one (2.07).
+        // place wins (杭州, not 下城), and out in the country the nearest one.
         val pool = all.filter { it.second <= 25.0 }.ifEmpty { all }
         return pool.minWith(compareBy<Pair<City, Double>> { it.first.rank }.thenBy { it.second }).first
     }

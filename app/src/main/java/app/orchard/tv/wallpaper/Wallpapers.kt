@@ -70,13 +70,13 @@ enum class ScreensaverMode(val key: String) {
  * - Daily: Bing's photo of the day (cn.bing.com, reachable from China without a proxy). The last
  *   eight are kept; "daily:latest" always follows the newest.
  * - Photos: pictures uploaded from a phone through the setup page ([PhoneServer]). "photos:rotate"
- *   shows a different one of them each day (issue #27).
+ *   shows a different one of them each day.
  * - Auto: the previous behaviour, light taken from the focused app's artwork.
  * - Live: Apple's ambient films, moving once Home has sat still a while (ui/home/LiveWallpaper.kt).
  *   Its picture is the frame the film last stopped on, so the glass and the grid match it.
  * - Video: the owner's own films, sent from the phone (ScreensaverVideos), moving the same way
- *   (ui/home/VideoWallpaper.kt), with the frame they stopped on as the picture (issues #410, #583).
- *   "videos:mine" plays all of them in turn; "video:<id>" just that one, on a loop (issue #762).
+ *   (ui/home/VideoWallpaper.kt), with the frame they stopped on as the picture.
+ *   "videos:mine" plays all of them in turn; "video:<id>" just that one, on a loop.
  * - Source: a TV input's picture behind Home, a set-top box on HDMI (ui/home/SourceWallpaper.kt,
  *   issue #267). Only inputs Android lists can be shown; its picture is a dark built-in one.
  *
@@ -108,7 +108,7 @@ object Wallpapers {
     /**
      * The built-in pictures the wallpaper row offers: the featured ones, and whichever picture is
      * in use, so the row never hides the owner's own choice. The phone page lists this same set
-     * (2.17), so both ends offer the same pictures in the same order instead of the phone showing
+     *, so both ends offer the same pictures in the same order instead of the phone showing
      * every preset the TV keeps.
      */
     val offeredBuiltins: List<Wallpaper>
@@ -147,7 +147,7 @@ object Wallpapers {
             else -> ScreensaverMode.Photos
         }
 
-    /** A wallpaper that moves behind Home (ambient films, the owner's videos), with a frame as its picture. */
+    /** A wallpaper that moves behind Home (ambient films's videos), with a frame as its picture. */
     fun moves(id: String = selectedId) = id == LIVE || isVideo(id)
 
     /** The owner's videos, all in turn or one of them. */
@@ -168,7 +168,7 @@ object Wallpapers {
 
     /**
      * Plays as soon as Home shows it and keys do not stop it: the film wallpaper always; the
-     * owner's videos when set to (issue #360).
+     * owner's videos when set to.
      */
     val keepsMoving: Boolean get() = selectedId == LIVE || HLineSettings.wallpaperAlwaysMoves
 
@@ -198,9 +198,9 @@ object Wallpapers {
 
     /**
      * The films' cached openers, gone: a clean start after an update, asked for by the owner
-     * (1.100). Only that folder is touched — the cache folder also carries the tile pictures Home
+     *. Only that folder is touched — the cache folder also carries the tile pictures Home
      * has drawn and the uploads on their way to becoming app icons, and the owner's own pictures
-     * are never ours to clear (2.04).
+     * are never ours to clear.
      */
     private fun wipeCacheOnce() {
         if (prefs.getInt("cache_epoch", 0) >= CACHE_EPOCH) return
@@ -221,7 +221,7 @@ object Wallpapers {
     fun init(context: Context) {
         if (started) {
             // The activity is rebuilt when the language changes, and startWork runs again: the
-            // names are read again in the language now chosen (2.17). Everything else stands.
+            // names are read again in the language now chosen. Everything else stands.
             relabel(context)
             return
         }
@@ -241,7 +241,7 @@ object Wallpapers {
         selectedId = migratedWallpaper
             // A built-in wallpaper from before the Mac-style set: its nearest one now.
             .let { if (it.startsWith("grad:")) "grad:" + Gradients.currentKey(it.removePrefix("grad:")) else it }
-            // Input wallpapers are gone: switching HDMI belongs to Control Center alone (11-10).
+            // Input wallpapers are gone: switching HDMI belongs to Control Center alone.
             // A set that still has one chosen must not be stuck showing a picture it can no longer
             // change from Personalize, so it goes back to the everyday wallpaper.
             .let { if (it.startsWith(SOURCE_PREFIX)) LATEST_DAILY.also { prefs.edit { putString("selected", LATEST_DAILY) } } else it }
@@ -264,7 +264,7 @@ object Wallpapers {
     /**
      * The language the wallpapers' names were read in: the one chosen in Personalize, the test
      * hook's, or the TV's own. Changing it rebuilds the activity, so [relabel] reads the names
-     * again in the new language without touching the pictures (2.17).
+     * again in the new language without touching the pictures.
      */
     private var namesIn: String? = null
 
@@ -285,7 +285,7 @@ object Wallpapers {
     /**
      * Uploads pass through temp files in the cache folder (ours, CustomIcons', and NanoHTTPD's for
      * each part), deleted when the upload ends. One cut off midway, or the process dying, leaves
-     * its file behind, and those piled up (#193). Only those, and only an hour old: the film
+     * its file behind, and those piled up. Only those, and only an hour old: the film
      * cache beside them keeps itself under 48 MB.
      */
     private fun clearStaleUploads() {
@@ -304,7 +304,7 @@ object Wallpapers {
 
     /**
      * A new install's screensaver follows the wallpaper. One that was already in use when that came
-     * (1.38) keeps what it showed, ambient films, until the owner chooses. Kept either way, so it
+     * keeps what it showed, ambient films, until the owner chooses. Kept either way, so it
      * does not change with a later update.
      */
     private fun firstScreensaver(): ScreensaverMode? {
@@ -369,7 +369,7 @@ object Wallpapers {
             ?: firstVideoFrame(wp.id, w, h)
             ?: Gradients.render(Gradients.byKey("dunes_gilded") ?: Gradients.presets.first(), w, h)
         // An input's stand-in: the dune blurred over, so a source reads unlike a chosen wallpaper
-        // (the owner) — and unlike the box's own picture, which covers it when it arrives.
+        // — and unlike the box's own picture, which covers it when it arrives.
         WallpaperKind.Source -> Gradients.byKey(SOURCE_PICTURE)?.let { Images.frost(Gradients.render(it, w, h), app) }
     }
 
@@ -437,7 +437,7 @@ object Wallpapers {
      * What the backdrop on disk was baked from; null when there is none. Baking takes a cold start
      * about two seconds on Xiaomi MiTV-MFTR0 (decoding, or drawing a built-in picture pixel by pixel,
      * then shading and frosting), and Home showed black, then the focused app's light, meanwhile
-     * (issues #277, #294). Reading the baked pair back takes tens of milliseconds.
+     *. Reading the baked pair back takes tens of milliseconds.
      */
     private var bakedKey: String? = null
 
@@ -732,7 +732,7 @@ object Wallpapers {
             Wallpaper("daily:$d", WallpaperKind.Daily, "${d.slice(0..3)}.${d.slice(4..5)}.${d.slice(6..7)}", it.third)
         }
         // Every name is a string resource read in the language chosen in Personalize rather than
-        // in the system's, so the picker says «Дюны · Золото» on a Russian TV (the owner, 2.17).
+        // in the system's, so the picker says «Дюны · Золото» on a Russian TV.
         val names = HLineSettings.localized(app)
         val builtins = Gradients.presets.map {
             Wallpaper("grad:${it.key}", WallpaperKind.Builtin, names.getString(it.nameRes))
@@ -741,7 +741,7 @@ object Wallpapers {
             .sortedByDescending { it.lastModified() }
             .map { Wallpaper("photo:${it.nameWithoutExtension}", WallpaperKind.Photo, names.getString(R.string.wp_photo_mine)) }
         val live = Wallpaper(LIVE, WallpaperKind.Live, names.getString(R.string.ss_films))
-        // All of them in turn, then each on its own (#762); the pickers show the first only for two or more.
+        // All of them in turn, then each on its own; the pickers show the first only for two or more.
         val films = ScreensaverVideos.all(app)
         val videos = if (films.isEmpty()) emptyList() else
             listOf(Wallpaper(VIDEOS, WallpaperKind.Video, names.getString(R.string.wp_videos_rotate))) +
@@ -749,7 +749,7 @@ object Wallpapers {
         val inputs = sources.map { (id, name) -> Wallpaper(SOURCE_PREFIX + id, WallpaperKind.Source, name) }
         items = listOf(live) + videos + daily + builtins + photos + inputs
         // A choice this build no longer lists (the city skyline preset went in 1.14, the Follow App
-        // wallpaper in 1.2, the owner's call): the old selection would point at nothing and Home
+        // wallpaper in 1.2's call): the old selection would point at nothing and Home
         // would open on a black screen. The dunes take over, and the picker shows them as chosen.
         if (selectedId == AUTO || (selectedId.startsWith("grad:") && items.none { it.id == selectedId })) select(DEFAULT_FALLBACK)
     }
@@ -771,9 +771,9 @@ object Wallpapers {
      * Bing publishes one photo a day, at midnight in China; checking a few times a day is plenty,
      * plus once the day has turned (the date-change broadcast, or the first look after it), retried
      * every half hour until the new photo is out: a TV left on Home overnight kept yesterday's
-     * photo for up to six hours (issue #286). A check that failed, usually because the TV was on
+     * photo for up to six hours. A check that failed, usually because the TV was on
      * before its network was, is retried as soon as the network connects ([networkCameUp]), or
-     * else a few minutes later (issue #129).
+     * else a few minutes later.
      */
     fun refreshDailyIfStale(networkCameUp: Boolean = false) {
         if (!started) return
@@ -789,7 +789,7 @@ object Wallpapers {
      * days, so a "no picture dated today" answer would retry every half hour against a feed that
      * cannot say yes. Once the day is done, the next look comes when the day turns — which is
      * also how a Home that stays up all night sees the new picture within half an hour of
-     * midnight (issue #286), without the old six-hour sweep.
+     * midnight, without the old six-hour sweep.
      */
     private fun hasFreshDaily(): Boolean {
         val done = File(dailyDir, "done").takeIf { it.isFile }?.readText()
@@ -1000,7 +1000,7 @@ object Wallpapers {
 
     fun deletePhoto(id: String) {
         // Only photos that are listed: the id comes from the phone page, and "photo:../daily/..."
-        // would otherwise reach other files (#57).
+        // would otherwise reach other files.
         val photo = items.firstOrNull { it.id == id && it.kind == WallpaperKind.Photo } ?: return
         fileFor(photo)?.delete()
         synchronized(thumbs) { thumbs.remove(id); thumbs.remove(ROTATE_PHOTOS) }

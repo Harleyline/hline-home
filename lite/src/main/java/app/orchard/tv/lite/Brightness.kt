@@ -21,7 +21,7 @@ object Brightness {
     private fun installed(context: Context, pkg: String) = runCatching { context.packageManager.getPackageInfo(pkg, 0) }.isSuccess
 
     private fun usesXiaomiBacklight(context: Context) = Build.VERSION.SDK_INT >= 17 &&
-        // MiTV-MFTP0 has picture_backlight but ignores it (the full app's issues #284, #335).
+        // MiTV-MFTP0 has picture_backlight but ignores it (the full app's issues #284).
         !DeviceProfile.current(context).ignoresPictureBacklight &&
         runCatching { Settings.Global.getString(context.contentResolver, XIAOMI_BACKLIGHT) }.getOrNull() != null
 
@@ -46,7 +46,7 @@ object Brightness {
         }
     }
 
-    /** One notch (5%) up or down, never to 0 (Xiaomi turns the backlight off there, issue #174). */
+    /** One notch (5%) up or down, never to 0 (Xiaomi turns the backlight off there). */
     fun adjust(context: Context, direction: Int): Float? {
         val current = level(context) ?: return null
         val percent = Math.round(current * 100)

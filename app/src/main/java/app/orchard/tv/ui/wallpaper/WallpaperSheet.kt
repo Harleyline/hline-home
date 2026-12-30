@@ -172,7 +172,7 @@ fun WallpaperSheet(
     var languagePicker by remember { mutableStateOf(false) }
     var citiesUp by remember { mutableStateOf(false) }
     // The phone's code for the weather section, beside the towns' rows: a city is added on the
-    // phone, where it can be typed and searched worldwide (the owner, 11-03).
+    // phone, where it can be typed and searched worldwide.
     var weatherQr by remember { mutableStateOf<ImageBitmap?>(null) }
     // Either picker over the sheet: the screen behind it goes frosted, as behind Hidden Apps.
     val pickerUp = languagePicker || citiesUp
@@ -180,7 +180,7 @@ fun WallpaperSheet(
     // goes away with the focus it held, and the sheet then sat cursorless until a tap.
     var pickerWas by remember { mutableStateOf<String?>(null) }
     // The cursor's home on the panel: the first row of the section that is open. Right out of the
-    // rail lands here, whatever row the remote happened to leave last (the owner's second rule).
+    // rail lands here, whatever row the remote happened to leave last.
     val firstRow = remember { FocusRequester() }
     // Where the cursor was last, per section: Right out of the rail goes back to that row.
     val book = remember { RowBook() }
@@ -217,18 +217,18 @@ fun WallpaperSheet(
         }
     }
 
-    // The sheet's own background is a deep translucent tint (1.96), not the frosted picture it
+    // The sheet's own background is a deep translucent tint, not the frosted picture it
     // was through 1.95: the blur needed the film's frames to chase (sampling, fading, an ambient
     // stand-in while a new film loaded) and still read as an opaque slab. A tint over the wallpaper
     // — which the strip below draws behind the sheet — shows the picture through, keeps the rows
     // readable, and has nothing to wait for.
     // The towns take turns here as they do on Home: the panel is open a while, and its weather row
-    // was showing the located town whatever Home had turned to (the owner, 1.74). Only while the
-    // panel is up — a hidden sheet ticking them too meant a turn every five seconds (1.83).
+    // was showing the located town whatever Home had turned to. Only while the
+    // panel is up — a hidden sheet ticking them too meant a turn every five seconds.
     WeatherTurns(Weather.rotating && visible)
 
     // Back is one level up, not out: from the rows it returns to the rail, and only from the rail
-    // does it leave the panel (the owner's third rule, 2.22). The pickers below register theirs
+    // does it leave the panel. The pickers below register theirs
     // later, so theirs is the one that answers while one is open.
     BackHandler(enabled = visible) { if (railUp) onDismiss() else railUp = true }
 
@@ -256,7 +256,7 @@ fun WallpaperSheet(
     AnimatedVisibility(visible = visible, enter = fadeIn(tween(220, easing = Motion.EaseOut)), exit = fadeOut(tween(180, easing = Motion.EaseOut)), modifier = Modifier.fillMaxSize()) {
         // A tap above the sheet closes it, as Back does. No dim behind: the wallpaper above the
         // sheet stays as it is, and the half-black band it drew over the sheet's head read as a
-        // strip of another material on top of the panel (the owner, 1.74).
+        // strip of another material on top of the panel.
         Box(Modifier.fillMaxSize().dismissOnTap(onDismiss))
     }
 
@@ -264,8 +264,8 @@ fun WallpaperSheet(
     // this is what lies behind it: the wallpaper as it is — the stopped frame, else the film's
     // latest frosted frame — behind the whole sheet, corners' notches included. Once it settles
     // Home draws nothing under it (SheetCovers); films, videos and inputs show through surfaces
-    // of their own (1.88).
-    // A picker over the sheet frosts the whole screen instead (2.15): the wallpaper blurred small
+    // of their own.
+    // A picker over the sheet frosts the whole screen instead: the wallpaper blurred small
     // and shaded, exactly the picture behind Hidden Apps, so the panel reads as laid on Home
     // rather than on a black pane — the owner's reference is that sheet, not a dark scrim.
     val frostedUp by animateFloatAsState(
@@ -281,7 +281,7 @@ fun WallpaperSheet(
                 // Full screen, as Home draws it: the strip the sheet stands on is the picture
                 // continued, so the sheet's rounded corners lie over wallpaper and nothing else —
                 // a strip of its own, cropped anew to its own size, met the picture above the
-                // sheet at a seam, which is the corner the owner keeps seeing (1.100).
+                // sheet at a seam, which is the corner the owner keeps seeing.
                 val standIn = still ?: Wallpapers.filmFrost ?: Wallpapers.frosted
                 if (standIn != null) {
                     Image(
@@ -317,9 +317,9 @@ fun WallpaperSheet(
                 .consumeTaps()
                 // The wallpaper behind the sheet, blurred and opaque inside its outline: what is
                 // under the panel reads as colour and shape only, and no window black can show at
-                // its corners (the owner, 1.83).
+                // its corners.
                 .focusProperties { if (languagePicker || citiesUp) enter = { FocusRequester.Cancel } }
-                // The dock's own material, edge and all (2.00), a shade deeper (2.01): the same
+                // The dock's own material, edge and all, a shade deeper: the same
                 // glass, the same lit rim, the same rounded corners, with the veil that keeps the
                 // rows readable on a bright picture — the owner wants the contrast high.
                 .liquidGlass(SheetCorner, bottomCorners = false, deeper = true)
@@ -328,12 +328,12 @@ fun WallpaperSheet(
             val scope = rememberCoroutineScope()
             // Six sections, one at a time behind the rail on the left, rather than every setting in
             // one column: the canvas is 540 dp tall and the sheet 360, so all of Home's settings
-            // came to three or four screens of scrolling (the owner, 2.20). A section is one screen,
+            // came to three or four screens of scrolling. A section is one screen,
             // and a row holds two of the shorter settings side by side.
             var tab by remember { mutableStateOf(PersonalizeTab.Wallpaper) }
             // Which card the cursor is standing on in the wallpaper row. The film's source row
             // belongs to the film card and nothing else: stepping right onto 每日照片 takes it
-            // away at once, and stepping back onto 航拍 brings it back (the owner, 2.24). Null
+            // away at once, and stepping back onto 航拍 brings it back. Null
             // until a card has taken the cursor, where the picture in use decides.
             var focusedWallpaper by remember { mutableStateOf<Wallpaper?>(null) }
             // The feedback log's press: on its way, and what came of the last one.
@@ -374,7 +374,7 @@ fun WallpaperSheet(
                     .fillMaxHeight()
                     // Left off the rows goes to the rail — and only Left does. Up and Down stay in
                     // the section even at its last row, where the search used to fall into the rail
-                    // and carry the owner out of the page he had just reached the end of (2.22).
+                    // and carry the owner out of the page he had just reached the end of.
                     // A control that reads Left itself (the minutes, a picker, the cards) takes the
                     // key first, so this only fires where Left had nothing left to do.
                     .onKeyEvent { e ->
@@ -403,7 +403,7 @@ fun WallpaperSheet(
                             drawContent()
                             // More below: the last rows dissolve into the glass rather than being
                             // covered by a band. Nothing is drawn on top, so there is no edge and
-                            // no block to see under the last card (the owner, 2.22).
+                            // no block to see under the last card.
                             if (scroll.canScrollForward) {
                                 val foot = 34.dp.toPx()
                                 drawRect(
@@ -442,9 +442,9 @@ fun WallpaperSheet(
                                 Spacer(Modifier.height(10.dp))
                                 // Only under the film card: a second-level choice of the film has
                                 // no business standing under a static picture, where picking it did
-                                // nothing (the owner, 1.94). Which card the cursor is on decides, so
+                                // nothing. Which card the cursor is on decides, so
                                 // the row goes the moment the cursor leaves 航拍 for 每日照片 and
-                                // comes back with it (2.24); with no cursor yet, the picture in use
+                                // comes back with it; with no cursor yet, the picture in use
                                 // decides, so the section never opens without the row it used to keep.
                                 val underHLine = (focusedWallpaper ?: Wallpapers.resolve())?.kind == WallpaperKind.Live
                                 if (underHLine && HLineFilms.KINDS.size > 1) Group { note ->
@@ -458,7 +458,7 @@ fun WallpaperSheet(
                                         HLineSettings.filmKind, HLineSettings::chooseFilmKind, first = true,
                                         // The kinds belong to the film card above them: Up goes back
                                         // to it, then Down returns here with the cursor where it was
-                                        // (the owner, 2.23).
+                                        //.
                                         up = { runCatching { firstRow.requestFocus() } },
                                     )
                                 }
@@ -476,7 +476,7 @@ fun WallpaperSheet(
                             // peek and the apps taken off it — one setting to a row. Side by side, the
                             // two halves left ~235 dp for a name and its control, and a longer name in a
                             // longer language (「下一排预览」, 表示行数, «Contrôle parental») ran out of
-                            // room and was cut with an ellipsis (the owner, 2.21).
+                            // room and was cut with an ellipsis.
                             PersonalizeTab.Layout -> Group { note ->
                                 SettingRow(R.string.st_layout, stringResource(R.string.st_home_layout_hint), note, first = true) {
                                     Picker(
@@ -543,7 +543,7 @@ fun WallpaperSheet(
                                     }
                                     // The firmware's screensaver starts on the firmware's timer: HLine's
                                     // delay did nothing there, and Xiaomi's 1 minute came before the 5
-                                    // chosen (issue #675).
+                                    // chosen.
                                     if (Wallpapers.screensaver == ScreensaverMode.System) SettingRow(R.string.ss_delay, null, note) {
                                         val delay = remember { SystemScreensaver.firmwareDelayMs(context) }
                                         BasicText(
@@ -558,7 +558,7 @@ fun WallpaperSheet(
                                     } else SettingRow(R.string.ss_delay, null, note) {
                                         // One minute at a time from 2 to 20, with 从不 at the end of the
                                         // same line: five fixed delays in one capsule pushed the row
-                                        // wider than the section, and the label beside it was cut (2.23).
+                                        // wider than the section, and the label beside it was cut.
                                         Minutes(
                                             HLineSettings.screensaverMinutes,
                                             HLineSettings.SCREENSAVER_MINUTES,
@@ -602,7 +602,7 @@ fun WallpaperSheet(
                                         }
                                         // The place the weather stands for and its reading now, said
                                         // in the row's own line — the button beside it does one
-                                        // thing only, add a town, and says so (the owner, 11-03).
+                                        // thing only, add a town, and says so.
                                         val reading = Weather.slots.firstOrNull { it.located }?.let { slot ->
                                             val here = Weather.placeName(slot, appLocale().language)
                                             val temp = slot.now?.celsius?.let { tempText(it) }
@@ -635,7 +635,7 @@ fun WallpaperSheet(
                                 Group { note ->
                                     // The clock, given the same three answers as the weather: it had
                                     // a size and no way to turn it off, which the owner read as an
-                                    // oversight rather than a decision (2.23).
+                                    // oversight rather than a decision.
                                     SettingRow(R.string.st_clock_size, stringResource(R.string.st_clock_size_hint), note, first = true) {
                                         ClockSize()
                                     }
@@ -673,7 +673,7 @@ fun WallpaperSheet(
                             PersonalizeTab.General -> {
                                 Group(stringResource(R.string.st_language_hint)) { note ->
                                     // The language on a row of its own, at the top: it is the one setting a
-                                    // reader who cannot read the rest comes looking for (the owner, 2.21).
+                                    // reader who cannot read the rest comes looking for.
                                     SettingRow(R.string.st_language, stringResource(R.string.st_language_hint), note, first = true) {
                                         ActionChip(
                                             languageName(HLineSettings.language), Glyph.ChevronRight,
@@ -706,7 +706,7 @@ fun WallpaperSheet(
                                     }
                                     SettingRow(R.string.st_pin, stringResource(R.string.st_pin_hint), note) {
                                         // One capsule, as every other switch in the panel: 关 / 开, the
-                                        // cursor on one of them, OK to commit (the owner, 2.23).
+                                        // cursor on one of them, OK to commit.
                                         SwitchPill(
                                             HLineSettings.pinSet == true,
                                             choose = { on -> if (HLineSettings.pinSet != on) onPin(on) },
@@ -714,7 +714,7 @@ fun WallpaperSheet(
                                     }
                                     // The TV's own sleep: what the desktop does with the remote
                                     // untouched, not what it shows — so it sits here with the rest of the
-                                    // box's behaviour rather than under the screensaver (2.20).
+                                    // box's behaviour rather than under the screensaver.
                                     SettingRow(R.string.st_standby, stringResource(R.string.st_standby_hint), note) {
                                         Minutes(
                                             HLineSettings.standbyMinutes, HLineSettings.STANDBY_MINUTES,
@@ -729,7 +729,7 @@ fun WallpaperSheet(
                             // it runs misbehaves. One section, because all three answer the same
                             // question — what am I running, and how do I tell you about it — and two
                             // items in the rail for one question made the rail read longer than the
-                            // sheet is (the owner, 1.62).
+                            // sheet is.
                             PersonalizeTab.About -> {
                                 Group(stringResource(R.string.st_update_hint)) { note ->
                                     SettingRow(
@@ -747,15 +747,15 @@ fun WallpaperSheet(
                                 }
                                 Spacer(Modifier.height(12.dp))
                                 // The log alone. The anonymous install count had a row and a
-                                // one-time question here; the owner asked for both to go, so the
-                                // row says one thing and does one thing (2.24).
+                                // one-time question here asked for both to go, so the
+                                // row says one thing and does one thing.
                                 Group(stringResource(if (UsageReport.configured) R.string.st_feedback_hint else R.string.st_feedback_off_hint)) { note ->
                                     // The log's row, and it is a button whatever the build: 「上传」 on
                                     // the right, and pressing it uploads at once. A build with no
                                     // address says so under the row rather than replacing the button
-                                    // with a word the owner could not read as a control (2.23). The
+                                    // with a word the owner could not read as a control. The
                                     // cursor opens on the row above (the version), so this one is
-                                    // reached with Down rather than taken on the way in (1.62).
+                                    // reached with Down rather than taken on the way in.
                                     SettingRow(
                                         R.string.st_feedback,
                                         stringResource(
@@ -785,7 +785,7 @@ fun WallpaperSheet(
                                 }
                                 // Where the air's figures come from: the station network is free to
                                 // use and asks for the credit, so it is on the page that says what
-                                // this app is (the owner, 1.62).
+                                // this app is.
                                 Spacer(Modifier.height(10.dp))
                                 BasicText(
                                     stringResource(R.string.st_air_source),
@@ -800,12 +800,12 @@ fun WallpaperSheet(
                     }
                     // No block at the foot of the list: a dark band laid over the rows read as a
                     // black bar hanging under the last card, its lower edge a hard line where the
-                    // band stopped (the owner, 2.22). The content itself is erased instead — a
+                    // band stopped. The content itself is erased instead — a
                     // gradient that takes the rows' alpha to nothing, so the glass behind shows
                     // through and there is no edge to see.
                 }
                 // The version on the sheet's last line, whatever the section: the one thing a
-                // reporter is always asked for (the owner, 2.20).
+                // reporter is always asked for.
                 VersionLine()
             }
             Spacer(Modifier.width(20.dp))
@@ -817,9 +817,9 @@ fun WallpaperSheet(
     // HLine's language: five to choose from beside Follow TV, applied at once (the activity is
     // rebuilt, as every string and date in it was resolved with the old one). Declared after the
     // sheet's Box below: Compose paints late declarations on top, and these were painted under the
-    // sheet — two glass panels interleaved, each showing through the other (the owner, 1.74).
+    // sheet — two glass panels interleaved, each showing through the other.
 
-    // A picker laid over the sheet: the sheet itself goes (2.15), leaving one panel on the frosted
+    // A picker laid over the sheet: the sheet itself goes, leaving one panel on the frosted
     // screen — the hidden apps' arrangement, which the owner pointed at as the one to copy. It
     // was dimmed to a fifth through 2.14, and the panel then read as two glass panes interleaved
     // over a dark pane.
@@ -881,7 +881,7 @@ fun WallpaperSheet(
     }
     // The towns the weather is read for: a page of its own, opened from the weather's row. The
     // place it reads, the towns Home turns through, and the phone's code to add one with — a city
-    // is added on the phone now, where it can be typed and searched worldwide (the owner, 11-03).
+    // is added on the phone now, where it can be typed and searched worldwide.
     PickerOverlay(
         visible = citiesUp,
         title = stringResource(R.string.st_cities_title),
@@ -894,7 +894,7 @@ fun WallpaperSheet(
         val scope = rememberCoroutineScope()
         var locating by remember { mutableStateOf(false) }
         // What the last ask for a location found, said in the note under the group: the row is the
-        // one the cursor is on, so its own note answers at once (the owner, 11-03).
+        // one the cursor is on, so its own note answers at once.
         var located by remember { mutableStateOf<String?>(null) }
         Column(Modifier.heightIn(max = 404.dp).verticalScroll(rememberScrollState())) {
             Group(
@@ -903,7 +903,7 @@ fun WallpaperSheet(
                 SettingRow(R.string.wp_weather_city, null, note, first = true) { WeatherValue() }
                 // The network's guess, asked for here: the TV's own fix, then the address — and
                 // said out loud either way, because a TV with neither leaves the place as it was
-                // (the owner, 11-03: a button that did nothing visible).
+                //.
                 SettingRow(R.string.st_weather_place, located, note) {
                     ActionChip(
                         if (locating) stringResource(R.string.st_cities_auto_busy) else stringResource(R.string.st_cities_auto),
@@ -947,7 +947,7 @@ fun WallpaperSheet(
 
 /**
  * Every wallpaper in one row, in the order most people want them: the moving film, Bing's photo
- * of the day, the owner's own photos, then a few of the built-in pictures and "Follow App". Past
+ * of the day's own photos, then a few of the built-in pictures and "Follow App". Past
  * daily photos and the rest of the built-ins are left out unless one of them is the current
  * choice. The focused card's note is under the row, as under a group of settings.
  */
@@ -967,14 +967,14 @@ private fun WallpaperRows(takeFocus: Boolean, focusRequester: FocusRequester? = 
     val list = remember(items, selected, dailyTitle, rotateTitle, videosTitle) {
         buildList {
             addAll(items.filter { it.kind == WallpaperKind.Live })
-            // Each video on its own, and with two or more one card that plays them in turn (#762).
+            // Each video on its own, and with two or more one card that plays them in turn.
             val videos = items.filter { it.kind == WallpaperKind.Video && it.id != Wallpapers.VIDEOS }
             if (videos.size > 1 || selected == Wallpapers.VIDEOS) add(Wallpaper(Wallpapers.VIDEOS, WallpaperKind.Video, videosTitle))
             addAll(videos)
             if (items.any { it.kind == WallpaperKind.Daily }) add(Wallpaper(Wallpapers.LATEST_DAILY, WallpaperKind.Daily, dailyTitle))
             addAll(items.filter { it.kind == WallpaperKind.Daily && it.id == selected })
             val photos = items.filter { it.kind == WallpaperKind.Photo }
-            // With two or more, one card takes turns through all of them, one a day (#27).
+            // With two or more, one card takes turns through all of them, one a day.
             if (photos.size > 1) add(Wallpaper(Wallpapers.ROTATE_PHOTOS, WallpaperKind.Photo, rotateTitle))
             addAll(photos)
             addAll(Wallpapers.offeredBuiltins)
@@ -988,7 +988,7 @@ private fun WallpaperRows(takeFocus: Boolean, focusRequester: FocusRequester? = 
     var note by remember { mutableStateOf<String?>(null) }
     // A row clips to its bounds, and the focused card grows by 8% (168 dp → 181): the row used to
     // be pulled 10 dp the other way to line the cards up with the titles, which put the focused
-    // 航拍 card's left edge outside the clip and cut a few pixels off it (the owner, 2.23). The row
+    // 航拍 card's left edge outside the clip and cut a few pixels off it. The row
     // now keeps its own margin, wide enough for the growth on both sides.
     LazyRow(
         modifier = Modifier.offset(x = 0.dp),
@@ -1034,7 +1034,7 @@ private fun WallpaperCard(wp: Wallpaper, focusRequester: FocusRequester?, atStar
         focusRequester = focusRequester,
         focusedScale = 1.08f,
         // Left walks the row card by card — 沙丘 → 每日照片 → 航拍 — and only from the leftmost
-        // card does it step out to the rail (the owner, 2.23). Walking it here rather than in the
+        // card does it step out to the rail. Walking it here rather than in the
         // section keeps the row's own order in charge of where the cursor can go. Down goes back to
         // the row the cursor was in last — the film's kinds, with the cursor still on 城市 — so
         // the pair reads as one level under the card it belongs to.
@@ -1105,7 +1105,7 @@ private fun WallpaperCard(wp: Wallpaper, focusRequester: FocusRequester?, atStar
  * modules at the top, what replaces it when idle, the towns the weather turns through, the app's own
  * settings — language, sounds, pin — and last what the app is and how to talk to its developer: the
  * version, a look for a newer one, and the log to send when something goes wrong.
- * One at a time behind the rail, so each opens on one screen instead of four (the owner, 2.20).
+ * One at a time behind the rail, so each opens on one screen instead of four.
  */
 private enum class PersonalizeTab(val label: Int, val glyph: Glyph) {
     Wallpaper(R.string.wp_wallpaper, Glyph.Photo),
@@ -1115,7 +1115,7 @@ private enum class PersonalizeTab(val label: Int, val glyph: Glyph) {
     General(R.string.st_tab_general, Glyph.Gear),
     // Last, and on its own: the version, the press that looks for a newer one, and the log to send
     // when the one it runs misbehaves — the three things that leave the box. It had two rail items
-    // for one question (the owner, 1.62).
+    // for one question.
     About(R.string.st_tab_about, Glyph.Info),
 }
 
@@ -1141,7 +1141,7 @@ private fun PersonalizeRail(
     // `onLost` fires once if the rail cannot take the remote after all (the rows had nothing to
     // give it), so Left can be tried again. It is *not* wired to the rail column's focus: focus
     // moving from one item to the next leaves the column without focus for a frame, and closing
-    // the rail on that frame is what made Up and Down dead inside it (the owner, 2.22).
+    // the rail on that frame is what made Up and Down dead inside it.
     val requesters = remember { PersonalizeTab.entries.associateWith { FocusRequester() } }
     // Left from the rows asks for the rail; the items become focusable a frame later, so the take
     // is retried until it lands (as the pickers' chips do).
@@ -1231,7 +1231,7 @@ private fun RailItem(
 
 /**
  * The sheet's last line: which build this TV runs. Whatever section is open, it is the one thing a
- * reporter is always asked for, so it never scrolls away (the owner, 2.20).
+ * reporter is always asked for, so it never scrolls away.
  */
 @Composable
 private fun VersionLine() {
@@ -1309,7 +1309,7 @@ private fun ConsentCard(onAllow: () -> Unit, onDeny: () -> Unit) {
  * The one line of explanation under a card or a group of rows: two lines of room, measured in the
  * font the language actually uses. A fixed height was the bug — a line of Caption is ~16 dp in
  * Latin and ~24 dp in Japanese, Chinese and Russian, so the fixed box held two Latin lines and one
- * CJK one and cut every Japanese hint into an ellipsis (the owner, 2.22). Reading the line height
+ * CJK one and cut every Japanese hint into an ellipsis. Reading the line height
  * off the style keeps the box steady for one- and two-line hints, and lets the three-line ones
  * (ру́сский) push it open rather than lose their last line.
  */
@@ -1346,7 +1346,7 @@ private fun Group(note: String? = null, rows: @Composable ColumnScope.(note: (St
     // Two lines of room, measured rather than guessed: a line of Caption is ~16 dp in Latin and
     // ~24 dp in Japanese and Russian, because a CJK or Cyrillic face carries taller metrics. A
     // fixed 40 dp held two Latin lines and one Japanese one, so the Japanese hint ended in an
-    // ellipsis (the owner, 2.22). Taller hints (ру́сский runs to three lines) push the box open
+    // ellipsis. Taller hints (ру́сский runs to three lines) push the box open
     // instead of being cut.
     HintText(if (inside) focusedNote ?: note else note, start = 16.dp, end = 8.dp)
 }
@@ -1365,7 +1365,7 @@ private fun GroupLabel(text: String) {
 @Composable
 private fun SettingRow(label: Int, hint: String?, note: (String?) -> Unit, first: Boolean = false, control: @Composable () -> Unit) {
     // The row's name, so the control it holds can be found again: Right out of the rail goes back
-    // to the row the cursor was in, not to the top of the section (the owner, 2.23).
+    // to the row the cursor was in, not to the top of the section.
     val book = LocalRowBook.current
     val key = label.toString()
     if (!first) Box(Modifier.padding(start = 16.dp).fillMaxWidth().height(1.dp).background(Palette.Hairline))
@@ -1396,7 +1396,7 @@ private fun SettingRow(label: Int, hint: String?, note: (String?) -> Unit, first
     }
 }
 /** The weather's size, and with it whether there is one: 关 / 小 / 大 in one capsule. A switch for
- *  "show weather" beside a size row asked the same question twice (the owner, 2.20). */
+ *  "show weather" beside a size row asked the same question twice. */
 @Composable
 private fun WeatherSize(focusRequester: FocusRequester? = null) {
     val size = when {
@@ -1416,7 +1416,7 @@ private fun WeatherSize(focusRequester: FocusRequester? = null) {
 }
 
 /** The clock's size, and with it whether there is one — 关 / 小 / 大, the same three answers the
- *  weather is given (the owner, 2.23: a size with no 关 read as an oversight). */
+ *  weather is given. */
 @Composable
 private fun ClockSize(focusRequester: FocusRequester? = null) {
     val size = when {
@@ -1462,7 +1462,7 @@ private fun <T> Choices(
 }
 
 /**
- * The menu's rules, as one component (the owner, 2.22):
+ * The menu's rules, as one component:
  *
  * - Left and Right walk a row's values one at a time — they do not set anything. The cursor is a
  *   preview; OK is what commits it ("选中后，按 OK 键才会执行设置").
@@ -1470,7 +1470,7 @@ private fun <T> Choices(
  *   the walks only cover what would change something.
  * - The ends of a row are the ends of the key: Left at the first value, or Right at the last, hands
  *   the key on. Left of the leftmost goes out to the rail; Right of the last goes to whatever the
- *   row shares its line with — 时钟 → 立即开始 on the screensaver's kind row (the owner, 2.23).
+ *   row shares its line with — 时钟 → 立即开始 on the screensaver's kind row.
  * - The first Right from a row lands on the leftmost value that is not in use.
  */
 @Composable
@@ -1486,7 +1486,7 @@ private fun <T> OptionRow(
     val inUse = options.indexOfFirst { it.first == current }.coerceAtLeast(0)
     val last = options.lastIndex
     // The cursor is on a value from the moment the row takes the focus: waiting for a second Right
-    // first framed the whole row, which the owner called an empty stop on the way (2.23).
+    // first framed the whole row, which the owner called an empty stop on the way.
     fun firstStop(): Int = (0..last).firstOrNull { it != inUse } ?: 0
     var cursor by remember { mutableStateOf(firstStop()) }
     // A row keeps the value the cursor was on while the panel is open, so coming back to it from
@@ -1513,7 +1513,7 @@ private fun <T> OptionRow(
                     if (i in 0..last) { cursor = i; true } else false
                 }
                 // Up is one level up, not a walk of the grid: the film's kinds belong to the
-                // film card above them, and Up goes there rather than to a neighbour (2.23).
+                // film card above them, and Up goes there rather than to a neighbour.
                 NativeKeyEvent.KEYCODE_DPAD_UP -> if (up != null) { up(); true } else false
                 else -> false
             }
@@ -1589,7 +1589,7 @@ private fun OptionPill(label: String, selected: Boolean, cursor: Boolean, big: B
 }
 
 /** The values of a setting on their own, in one capsule whatever their number: 自动 / 1080P / 4K /
- *  4K 杜比 read as one control the cursor walks, not as four separate chips (the owner, 2.23). */
+ *  4K 杜比 read as one control the cursor walks, not as four separate chips. */
 @Composable
 private fun <T> Picker(
     options: List<Pair<T, Any>>,
@@ -1601,7 +1601,7 @@ private fun <T> Picker(
     OptionRow(options, current, choose, focusRequester, up = up)
 }
 
-/** 关 on the left, 开 on the right, one capsule: iOS's switch, as the owner asked (2.16). */
+/** 关 on the left, 开 on the right, one capsule: iOS's switch, as the owner asked. */
 @Composable
 private fun SwitchPill(on: Boolean, focusRequester: FocusRequester? = null, choose: (Boolean) -> Unit) {
     OptionRow(listOf(false to R.string.st_off, true to R.string.st_on), on, choose, focusRequester)
@@ -1714,7 +1714,7 @@ private fun StepKey(glyph: Glyph, cursor: Boolean, enabled: Boolean) {
     }
 }
 
-/** Parental PIN on or off; either way goes through the PIN pad (issue #10). */
+/** Parental PIN on or off; either way goes through the PIN pad. */
 @Composable
 private fun PinChoice(onPin: (on: Boolean) -> Unit, onFocused: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1867,7 +1867,7 @@ private fun PhoneCard(url: String?, qr: ImageBitmap?) {
         if (url != null) {
             Spacer(Modifier.height(6.dp))
             // The whole address, token and all, to type into a computer's browser — one line, in a
-            // size that holds it: wrapped over two it read like two addresses (the owner, 11-03).
+            // size that holds it: wrapped over two it read like two addresses.
             BasicText(
                 url.removePrefix("http://").removePrefix("https://").trimEnd('/'),
                 style = Type.Caption.copy(color = Palette.SecondaryLabel, fontSize = 10.sp),
@@ -1880,7 +1880,7 @@ private fun PhoneCard(url: String?, qr: ImageBitmap?) {
 
 /**
  * The phone's code beside the weather's towns, with what it is for: scan, search a city anywhere,
- * tap it in (the owner, 11-03). Its own words, not the setup page's.
+ * tap it in. Its own words, not the setup page's.
  */
 @Composable
 private fun WeatherPhoneCard(url: String?, qr: ImageBitmap?) {
@@ -1937,7 +1937,7 @@ private fun languageName(language: AppLanguage): String = stringResource(
 @Composable
 private fun TownRow(name: String, hint: String?, note: (String?) -> Unit, focusRequester: FocusRequester? = null, onRemove: () -> Unit) {
     // A town is a row of its own, and the panel comes back to it: Right out of the rail returns to
-    // this town's 删除, not to the first row (the owner, 2.23).
+    // this town's 删除, not to the first row.
     val book = LocalRowBook.current
     val key = "town:$name"
     Box(Modifier.padding(start = 16.dp).fillMaxWidth().height(1.dp).background(Palette.Hairline))
@@ -1992,7 +1992,7 @@ private fun PickerOverlay(
         }
     }
     // The sheet dimmed behind, as over Home: blacking the screen out made the panel read as
-    // another page rather than something laid on top (the owner, 2.13).
+    // another page rather than something laid on top.
     AnimatedVisibility(
         visible = visible,
         enter = fadeIn(tween(200, easing = Motion.EaseOut)) + scaleIn(tween(300, easing = Motion.Drawer), initialScale = 0.94f),
@@ -2000,7 +2000,7 @@ private fun PickerOverlay(
         modifier = Modifier.fillMaxSize(),
     ) {
         Box(
-            // No pane of its own: the frosted wallpaper under it is the backdrop (2.15), as the
+            // No pane of its own: the frosted wallpaper under it is the backdrop, as the
             // hidden apps' sheet has Home's. A black scrim here was what the owner kept seeing.
             Modifier
                 .fillMaxSize()
@@ -2022,9 +2022,9 @@ private fun PickerOverlay(
                         .padding(22.dp),
                 ) { content() }
             } else {
-                // Rows on the left, the companion on the right, one panel (the owner, 11-03). The
+                // Rows on the left, the companion on the right, one panel. The
                 // rows carry the towns and their hints: 620 was a step too narrow for them, 780 too
-                // wide for the code beside them (the owner, 11-03).
+                // wide for the code beside them.
                 Row(
                     Modifier
                         .width(700.dp)
@@ -2073,7 +2073,7 @@ private fun LetterChip(label: String, on: Boolean, focusRequester: FocusRequeste
                 .widthIn(min = 42.dp)
                 .clip(RoundedCornerShape(10.dp))
                 // The cursor: a white rim around the pill. The chosen pill and the focused one are
-                // both light otherwise, and the remote's place was invisible (the owner, 1.74).
+                // both light otherwise, and the remote's place was invisible.
                 .then(if (state.focused) Modifier.border(1.6.dp, Color.White, RoundedCornerShape(10.dp)) else Modifier)
                 .background(bg)
                 .height(38.dp)
@@ -2138,7 +2138,7 @@ private fun CityPickerOverlay(visible: Boolean, onDismiss: () -> Unit, onPick: (
             }
         }
     }
-    // The names read in the language the TV is set to (the owner, 2.16): the list itself is
+    // The names read in the language the TV is set to: the list itself is
     // Chinese (GeoNames' Chinese names, which are how these places are found), so a French or
     // Russian TV showed 浙江, 杭州 and 余杭 in the middle of its own language. The Chinese
     // characters stay for Chinese and Japanese, which read them; everything else gets the Latin
@@ -2149,7 +2149,7 @@ private fun CityPickerOverlay(visible: Boolean, onDismiss: () -> Unit, onPick: (
     val added = Weather.extras.map { it.name }.toSet()
     // One step at a time: the province, then the prefecture-level city it holds, then that city's
     // district. A row does not appear until the one above it has been chosen, and the town is only
-    // taken at the bottom, a district of a city of a province (the owner, 1.74).
+    // taken at the bottom, a district of a city of a province.
     var province by remember { mutableStateOf<String?>(null) }
     var prefecture by remember { mutableStateOf<String?>(null) }
     val provinces = remember(cities) {
@@ -2211,7 +2211,7 @@ private fun CityPickerOverlay(visible: Boolean, onDismiss: () -> Unit, onPick: (
         // The towns load off the main thread, so the picker's rows are empty on its first frame.
         // The remote goes to the first province, then, as a row appears under the one just chosen,
         // to that row's first; each grab waits a frame or two, or it lands where the row was and
-        // the cursor wandered (the owner, 1.74).
+        // the cursor wandered.
         LaunchedEffect(visible, cities.isNotEmpty()) {
             if (visible && cities.isNotEmpty()) {
                 var taken = false

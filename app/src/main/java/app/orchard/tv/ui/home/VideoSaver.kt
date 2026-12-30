@@ -113,7 +113,7 @@ private fun LocalFilms(films: List<ScreensaverVideo>?, steps: SharedFlow<Int>, o
     }
     // The list is read off the main thread, but the film's view is there from the first frame: a
     // SurfaceView added to the dream's window after its first frame never got a surface, and the
-    // film played into nothing, a black screen (TCL MT5879, Android 11, issue #609). FilmSaver's
+    // film played into nothing, a black screen (TCL MT5879, Android 11). FilmSaver's
     // view is in the first frame, which is why the film screensaver showed.
     LaunchedEffect(films) {
         val list = films ?: return@LaunchedEffect
@@ -128,7 +128,7 @@ private fun LocalFilms(films: List<ScreensaverVideo>?, steps: SharedFlow<Int>, o
         if (films == null || playing) return@LaunchedEffect
         delay(8_000)
         // Only a film that never showed is dropped. One that played once and was then taken for a
-        // stall ended the owner's videos for the photos after one pass (Sony 85X95EK, issue #659).
+        // stall ended the owner's videos for the photos after one pass (Sony 85X95EK).
         if (player.currentMediaItem?.mediaId in shown) DiagLog.i("local screensaver: no new frame for 8 s from a film that played; kept")
         else failed()
     }

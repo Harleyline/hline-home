@@ -34,7 +34,7 @@ enum class WeatherKind { Clear, PartlyCloudy, Cloudy, Fog, Rain, Snow, Thunder }
 /**
  * [high] and [low] are today's, shown under the large clock; null in a reading saved by an older
  * version. [celsius], [humidity] and [usAqi] are the station's three figures, read from 在意空气
- * in one answer (1.14) so they are true of the same moment; the first two fall back to Open-Meteo
+ * in one answer so they are true of the same moment; the first two fall back to Open-Meteo
  * when the station does not carry them. [usAqi] has exactly one source: the index the station
  * publishes itself — the number its site and app show. No second feed, no re-grading: both made
  * the figure change between refreshes (owner, 11-10). It keeps its old name because that is the
@@ -63,7 +63,7 @@ data class CitySlot(
  * the one the owner names on the phone page, or else the one the TV puts itself in (weather/Where:
  * GPS, the network's or the fused fix). Only a TV that has no location of its own falls back to a
  * guess from the address its traffic leaves by, which behind a proxy is the proxy's town — that is
- * how a home in Hangzhou read as Tokyo (2.07).
+ * how a home in Hangzhou read as Tokyo.
  *
  * Up to two more towns can be added in Personalize; Home then takes turns through them, ten
  * seconds each, like a departure board.
@@ -132,7 +132,7 @@ object Weather {
     }
 
     /**
-     * When the towns next take their turn, on the monotonic clock (1.83). A time, not a delay the
+     * When the towns next take their turn, on the monotonic clock. A time, not a delay the
      * ticker sleeps for: the ticker is restarted whenever an overlay opens or closes, and Home and
      * the Personalize sheet each have one — with a fresh delay every restart the towns stood still
      * for a while after every panel, and with two tickers up at once they turned twice as fast.
@@ -143,7 +143,7 @@ object Weather {
      * One turn, if it is due. The first caller starts the clock, and a second ticker asking in the
      * same instant finds the next turn already ten seconds away — Home and the sheet each have a
      * ticker, and both taking the turn made the towns jump two at once and turn twice as often
-     * (the owner, 1.83: "滚动不按 10 秒一次").
+     *.
      */
     fun turnIfDue(everyMs: Long): Boolean {
         val now = android.os.SystemClock.elapsedRealtime()
@@ -196,7 +196,7 @@ object Weather {
         // 1.78). The locate path writes the pair together; only old prefs miss the Latin half.
         // Some of those older builds wrote the Chinese name into both halves, which is why a
         // perfectly non-empty 杭州 in the Latin half still left the whole panel Chinese on a
-        // French or Russian TV (the owner, 2.17): the pair that reads the same is backfilled too.
+        // French or Russian TV: the pair that reads the same is backfilled too.
         if (place != null && (placeAscii.isNullOrBlank() || placeAscii == place)) {
             val name = place
             scope.launch {
@@ -239,7 +239,7 @@ object Weather {
 
     private var failed = false
 
-    /** Like the daily photos: a failed reading is retried when the network connects (issue #129). */
+    /** Like the daily photos: a failed reading is retried when the network connects. */
     fun refreshIfStale(networkCameUp: Boolean = false) {
         if (!started) return
         val since = System.currentTimeMillis() - lastAttempt
@@ -347,11 +347,11 @@ object Weather {
             correctChosenPlace(lat, lon)?.let { lat = it.lat.toFloat(); lon = it.lon.toFloat() }
         }
         // A town the address named is a guess until the TV has placed itself: a fix of the TV's own
-        // is asked for again, once, however fresh the guess is (2.07).
+        // is asked for again, once, however fresh the guess is.
         val neverLocatedByTv = prefs.getString("located_by", null) !in listOf("device", "phone")
         if (!prefs.getBoolean("chosen", false) && (lat.isNaN() || guessedLongAgo || neverLocatedByTv)) {
             // The TV's own fix first: the address its traffic leaves by is the proxy's town behind
-            // one, and that is how a home in Hangzhou read as Tokyo (the owner, 2.07).
+            // one, and that is how a home in Hangzhou read as Tokyo.
             val fix = Where.device(app)
             if (fix != null) {
                 val named = nameAt(fix.lat, fix.lon)
@@ -465,7 +465,7 @@ object Weather {
 
     /**
      * The three figures the owner checks — the degrees, the humidity, the air's index — read from
-     * one place, one station, one moment (the owner, 1.14): 在意空气 has all three in one answer,
+     * one place, one station, one moment: 在意空气 has all three in one answer,
      * where they used to come from two hosts and two clocks. A reading it does not carry falls
      * back to Open-Meteo's own, so a station without a thermometer costs only the thermometer.
      */
@@ -673,7 +673,7 @@ object Weather {
     }
 
     /** A town without the rank on it: 서울특별시 reads 서울. No guessing beyond the known ranks —
-     *  a blind cut turned 首尔特别市 into 首尔特别 (the owner, 11-03). */
+     *  a blind cut turned 首尔特别市 into 首尔特别. */
     private fun tidyTown(name: String): String =
         listOf("특별자치시", "특별자치도", "광역시", "특별시")
             .firstOrNull { name.endsWith(it) && name.length > it.length }
@@ -701,7 +701,7 @@ object Weather {
     /**
      * Places the weather at a point somebody else found: the phone page, whose browser knows where
      * the phone is. The one sure place for a TV that has no location of its own — no GPS, no
-     * network location — and whose address reads as the proxy's town (the owner, 2.07).
+     * network location — and whose address reads as the proxy's town.
      * [named] is the town at that point, already looked up off the main thread.
      */
     fun locate(lat: Double, lon: Double, named: Pair<String, String>? = null, how: String = "phone") {
