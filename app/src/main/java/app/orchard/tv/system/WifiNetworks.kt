@@ -114,9 +114,14 @@ object WifiNetworks {
      * armed again right after, so a dropped signal still falls back on its own — enabling does not
      * move the TV off the one just joined.
      */
-    fun join(context: Context, network: WifiNetwork, password: String): Boolean {
-        val wm = context.applicationContext.getSystemService<WifiManager>() ?: return false
-        if (!canJoin) return false
+    /**
+     * 切换到指定 Wi-Fi（已保存直接启用，新网络先添加）；返回目标 networkId，失败返回 -1。
+     * 注意：此处不再在同一毫秒立刻重新启用旧网络，避免与 wpa_supplicant 握手抢通道，
+     * 待新网络连接稳定后再由调用方延迟调用 [rearmOthers] 恢复其他已保存网络的自动回连。
+     */
+    fun joinForId(context: Context, network: WifiNetwork, password: String): Int {
+        val wm = context.applicationContext.getSystemService<WifiManager>() ?: return -1
+        if (!canJoin) return -1
         return runCatching {
             val id = if (network.saved) network.id else {
                 val config = WifiConfiguration().apply {
@@ -124,8 +129,6 @@ object WifiNetworks {
                     if (network.open) {
                         allowedKeyManagement.set(WifiConfiguration.KeyMgmt.NONE)
                     } else {
-                        // WPA2-PSK, as every home network is: the key wrapped in quotes tells the
-                        // platform it is the typed phrase, not its hex.
                         preSharedKey = "\"$password\""
                         allowedProtocols.set(WifiConfiguration.Protocol.RSN)
                         allowedProtocols.set(WifiConfiguration.Protocol.WPA)
@@ -140,21 +143,28 @@ object WifiNetworks {
             }
             if (id < 0) {
                 DiagLog.i("wifi: the TV would not add ${network.ssid}")
-                false
+                -1
             } else {
                 wm.enableNetwork(id, true)
                 wm.reconnect()
-                // The forced move disabled the networks it left; arm them again so the TV can
-                // fall back on its own when the one it is on drops (the owner, 1.62).
-                runCatching {
-                    wm.configuredNetworks.orEmpty()
-                        .filter { it.status == WifiConfiguration.Status.DISABLED && it.networkId != id }
-                        .forEach { wm.enableNetwork(it.networkId, false) }
-                }
                 DiagLog.i("wifi: joining ${network.ssid}${if (network.saved) " (saved)" else ""}")
-                true
+                id
             }
-        }.getOrDefault(false)
+        }.getOrDefault(-1)
+    }
+
+    fun join(context: Context, network: WifiNetwork, password: String): Boolean =
+        joinForId(context, network, password) >= 0
+
+    /** 在新 Wi-Fi 握手完成后静默恢复其他已保存网络的自动回连能力（不切走当前网络）。 */
+    fun rearmOthers(context: Context, keepId: Int) {
+        if (!canJoin || keepId < 0) return
+        val wm = context.applicationContext.getSystemService<WifiManager>() ?: return
+        runCatching {
+            wm.configuredNetworks.orEmpty()
+                .filter { it.status == WifiConfiguration.Status.DISABLED && it.networkId != keepId }
+                .forEach { wm.enableNetwork(it.networkId, false) }
+        }
     }
 
     private fun level(wm: WifiManager, rssi: Int): Float =

@@ -117,6 +117,7 @@ fun Screensaver(visible: Boolean, apps: List<AppEntry>, now: LocalDateTime, skip
         }
         var filmFailed by remember { mutableStateOf(false) }
         var videosFailed by remember { mutableStateOf(false) }
+        var cosmosFailed by remember { mutableStateOf(false) }
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             when (Wallpapers.screensaver) {
                 ScreensaverMode.Films -> if (filmFailed) PhotoSaver(now, skips.steps) else FilmSaver(
@@ -127,7 +128,9 @@ fun Screensaver(visible: Boolean, apps: List<AppEntry>, now: LocalDateTime, skip
                     },
                 )
                 ScreensaverMode.Photos -> PhotoSaver(now, skips.steps, remember { Wallpapers.screensaverPicture() })
-                ScreensaverMode.Clock, ScreensaverMode.System -> ClockSaver(apps, now)
+                ScreensaverMode.Clock -> FlipClockSaver(now)
+                ScreensaverMode.System -> ClockSaver(apps, now)
+                ScreensaverMode.Cosmos -> if (cosmosFailed) PhotoSaver(now, skips.steps) else CosmosSaver(now, skips.steps, onUnavailable = { cosmosFailed = true })
                 ScreensaverMode.Videos -> if (videosFailed) PhotoSaver(now, skips.steps) else VideoSaver(skips.steps, onUnavailable = { videosFailed = true })
             }
         }

@@ -111,6 +111,7 @@
     <string name="ss_films">Films</string>
     <string name="ss_photos">Wallpaper</string>
     <string name="ss_clock">Clock</string>
+    <string name="ss_cosmos">Cosmos</string>
     <string name="wp_phone_title">Scan to set up from your phone</string>
     <string name="wp_phone_body">On the same Wi-Fi as the TV, scan to make the wallpaper and icons yours.</string>
     <string name="wp_phone_offline">Connect the TV to a network to set it up from a phone or computer.</string>

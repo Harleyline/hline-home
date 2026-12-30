@@ -4,7 +4,10 @@ import android.app.Activity
 import android.os.Build
 import android.view.KeyEvent as NativeKeyEvent
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloatAsState
@@ -15,6 +18,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -111,6 +115,7 @@ import app.orchard.tv.ui.components.dismissOnTap
 import app.orchard.tv.ui.components.liquidGlass
 import app.orchard.tv.ui.theme.Glyph
 import app.orchard.tv.ui.theme.GlyphIcon
+import app.orchard.tv.ui.theme.LocalReducedMotion
 import app.orchard.tv.ui.theme.Motion
 import app.orchard.tv.ui.theme.Palette
 import app.orchard.tv.ui.theme.Type
@@ -413,8 +418,25 @@ fun WallpaperSheet(
                             }
                         },
                 ) {
+                    val reducedMotion = LocalReducedMotion.current
                     Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
-                        when (tab) {
+                        AnimatedContent(
+                            targetState = tab,
+                            transitionSpec = {
+                                if (reducedMotion) {
+                                    EnterTransition.None togetherWith ExitTransition.None
+                                } else {
+                                    val dir = if (targetState.ordinal >= initialState.ordinal) 1 else -1
+                                    (fadeIn(tween(240, delayMillis = 35, easing = Motion.EaseOut)) +
+                                        slideInVertically(tween(260, easing = Motion.EaseOut)) { dir * 24 }) togetherWith
+                                        (fadeOut(tween(130, easing = Motion.EaseOut)) +
+                                            slideOutVertically(tween(150, easing = Motion.EaseOut)) { -dir * 16 })
+                                }
+                            },
+                            label = "personalize-tab",
+                        ) { activeTab ->
+                            Column(Modifier.fillMaxWidth()) {
+                        when (activeTab) {
                             // The picture behind everything, then which shelf of films it comes from.
                             PersonalizeTab.Wallpaper -> {
                                 // The rail holds the cursor when the panel opens, so the cards do
@@ -508,7 +530,10 @@ fun WallpaperSheet(
                                             else -> null
                                         },
                                         note, first = true,
-                                    ) { ScreensaverChoice(onStartScreensaver, firstRow) }
+                                    ) { ScreensaverChoice(firstRow) }
+                                    SettingRow(R.string.ss_start, null, note) {
+                                        ScreensaverStartButton(onStartScreensaver)
+                                    }
                                     // Only the qualities this TV can play; a 1080p-only TV has nothing to choose.
                                     val qualities = remember { HLineFormats.supported(context) }
                                     if (qualities.size > 1) SettingRow(R.string.ss_quality, stringResource(R.string.ss_quality_hint), note) {
@@ -545,7 +570,7 @@ fun WallpaperSheet(
                                         )
                                     }
                                     // The clock screensaver is its clock, and the others show none.
-                                    val showClock = Wallpapers.screensaver == ScreensaverMode.Films || Wallpapers.screensaver == ScreensaverMode.Photos
+                                    val showClock = Wallpapers.screensaver == ScreensaverMode.Films || Wallpapers.screensaver == ScreensaverMode.Photos || Wallpapers.screensaver == ScreensaverMode.Cosmos
                                     SettingRow(R.string.ss_back, stringResource(R.string.ss_back_choice_hint), note) {
                                         SwitchPill(HLineSettings.backStartsScreensaver, choose = HLineSettings::chooseBackStartsScreensaver)
                                     }
@@ -770,6 +795,8 @@ fun WallpaperSheet(
                                     style = Type.Caption.copy(color = Palette.SecondaryLabel),
                                     modifier = Modifier.padding(start = 20.dp, end = 16.dp),
                                 )
+                            }
+                        }
                             }
                         }
                         Spacer(Modifier.height(14.dp))
@@ -1788,45 +1815,33 @@ private fun ActionChip(label: String, glyph: Glyph, focusRequester: FocusRequest
 }
 
 @Composable
-private fun ScreensaverChoice(onStart: () -> Unit, focusRequester: FocusRequester? = null) {
-    // The choice first, then the action that tries it, on the same line and so at the end of the
-    // same walk: 时钟 → 立即开始 → and back (the owner, 2.23). Three kinds only (2.18): the films,
-    // the wallpaper itself, and the clock. The videos and the system's own screensaver stay for
-    // whoever chose them, but they are no longer offered here.
-    val focusManager = LocalFocusManager.current
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Picker(
-            listOf(
-                ScreensaverMode.Films to R.string.ss_films,
-                ScreensaverMode.Photos to R.string.ss_photos,
-                ScreensaverMode.Clock to R.string.ss_clock,
-            ),
-            Wallpapers.screensaver, Wallpapers::chooseScreensaver, focusRequester,
-        )
-        Spacer(Modifier.width(6.dp))
-        Pressable(
-            onClick = onStart,
-            focusedScale = 1.06f,
-            // The row's own right end: Left comes back to the kind, rather than stepping out to
-            // the rail as a lone control would.
-            onKey = { e ->
-                if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.keyCode == NativeKeyEvent.KEYCODE_DPAD_LEFT) {
-                    focusManager.moveFocus(FocusDirection.Left)
-                } else {
-                    false
-                }
-            },
-        ) { state ->
-            val bg by animateColorAsState(if (state.focused) Palette.Focus else Palette.FillStrong, tween(140, easing = Motion.EaseOut), label = "ss-start")
-            val fg = if (state.focused) Palette.OnFocus else Palette.Label
-            Row(
-                Modifier.clip(RoundedCornerShape(50)).background(bg).height(40.dp).padding(horizontal = 20.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                GlyphIcon(Glyph.Play, fg, 14.dp)
-                BasicText(stringResource(R.string.ss_start), style = Type.Body.copy(color = fg))
-            }
+private fun ScreensaverChoice(focusRequester: FocusRequester? = null) {
+    Picker(
+        listOf(
+            ScreensaverMode.Films to R.string.ss_films,
+            ScreensaverMode.Photos to R.string.ss_photos,
+            ScreensaverMode.Clock to R.string.ss_clock,
+            ScreensaverMode.Cosmos to R.string.ss_cosmos,
+        ),
+        Wallpapers.screensaver, Wallpapers::chooseScreensaver, focusRequester,
+    )
+}
+
+@Composable
+private fun ScreensaverStartButton(onStart: () -> Unit) {
+    Pressable(
+        onClick = onStart,
+        focusedScale = 1.06f,
+    ) { state ->
+        val bg by animateColorAsState(if (state.focused) Palette.Focus else Palette.FillStrong, tween(140, easing = Motion.EaseOut), label = "ss-start")
+        val fg = if (state.focused) Palette.OnFocus else Palette.Label
+        Row(
+            Modifier.clip(RoundedCornerShape(50)).background(bg).height(40.dp).padding(horizontal = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            GlyphIcon(Glyph.Play, fg, 14.dp)
+            BasicText(stringResource(R.string.ss_start), style = Type.Body.copy(color = fg))
         }
     }
 }

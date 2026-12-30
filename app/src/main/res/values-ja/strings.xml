@@ -110,6 +110,7 @@
     <string name="ss_films">空撮</string>
     <string name="ss_photos">壁紙</string>
     <string name="ss_clock">時計</string>
+    <string name="ss_cosmos">宇宙</string>
     <string name="wp_phone_title">スキャンしてスマホで設定</string>
     <string name="wp_phone_body">テレビと同じ Wi-Fi につないでスキャンすれば、壁紙やアイコンを好きに設定できます。</string>
     <string name="wp_phone_offline">テレビをネットに接続すると、スマホやパソコンから設定できます。</string>

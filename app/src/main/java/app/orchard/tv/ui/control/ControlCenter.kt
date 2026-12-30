@@ -765,6 +765,7 @@ private fun WifiPage(vm: HomeViewModel, takeFocus: Boolean, onOpen: (android.con
         }
     }
     val connected = stringResource(R.string.input_connected)
+    val connectingLabel = if (java.util.Locale.getDefault().language == "zh") "连接中…" else "Connecting…"
     val saved = stringResource(R.string.wifi_saved)
     val openLabel = stringResource(R.string.wifi_open)
     /** The TV's own network page, the last row here and what HLine falls back on. */
@@ -788,6 +789,7 @@ private fun WifiPage(vm: HomeViewModel, takeFocus: Boolean, onOpen: (android.con
                 glyph = Glyph.Wifi,
                 text = net.ssid,
                 trailing = when {
+                    vm.wifiConnecting == net.ssid -> connectingLabel
                     net.current -> connected
                     net.saved -> saved
                     net.open -> openLabel

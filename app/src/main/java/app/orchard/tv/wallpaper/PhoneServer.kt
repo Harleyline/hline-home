@@ -1,14 +1,20 @@
 package app.orchard.tv.wallpaper
 
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.ConnectivityManager
+import android.net.Uri
 import android.net.wifi.WifiManager
 import android.net.NetworkCapabilities
 import android.os.Build
+import android.provider.Settings
 import android.util.Log
+import androidx.core.content.FileProvider
 import androidx.core.content.getSystemService
+import app.orchard.tv.guard.GuardSetup
 import app.orchard.tv.apps.AppCatalog
 import app.orchard.tv.system.DiagLog
 import app.orchard.tv.apps.FOLDER_KEY_PREFIX
@@ -117,6 +123,7 @@ class PhoneServer private constructor(private val context: Context, private val 
                     if (removed) onMain { Wallpapers.videosChanged() }
                     json(state().put("removed", removed))
                 }
+                session.method == Method.POST && path == "/api/apk/install" -> installApk(session)
                 path.startsWith("/tile/") -> tile(java.net.URLDecoder.decode(path.removePrefix("/tile/"), "UTF-8"), own = session.parameters["art"]?.firstOrNull() == "own")
                 path.startsWith("/library/") -> libraryPicture(java.net.URLDecoder.decode(path.removePrefix("/library/"), "UTF-8"))
                 session.method == Method.POST && path == "/api/icon" -> icon(session)
@@ -527,6 +534,113 @@ class PhoneServer private constructor(private val context: Context, private val 
         return json(state().put("saved", saved))
     }
 
+    /** 手机/电脑网页无线推送安装 APK：校验合法安装包并复用系统安装器唤起安装。 */
+    @Suppress("DEPRECATION")
+    private fun installApk(session: IHTTPSession): Response {
+        val length = session.headers["content-length"]?.toLongOrNull() ?: 0L
+        if (length <= 0 || length > MAX_APK_UPLOAD) {
+            return json(JSONObject().put("ok", false).put("reason", "too_large"))
+        }
+        val files = HashMap<String, String>()
+        session.parseBody(files)
+        val tmpPath = files["apk"] ?: files.values.firstOrNull()
+            ?: return json(JSONObject().put("ok", false).put("reason", "no_file"))
+        val tmp = File(tmpPath)
+        if (!tmp.isFile || tmp.length() == 0L) {
+            return json(JSONObject().put("ok", false).put("reason", "no_file"))
+        }
+        val info = runCatching { context.packageManager.getPackageArchiveInfo(tmp.path, 0) }.getOrNull()
+            ?: return json(JSONObject().put("ok", false).put("reason", "invalid_apk"))
+        val pkg = info.packageName.orEmpty()
+
+        // Android 5.0–6.0 (API 21–23) 系统安装器跨 UID 读文件需放外置缓存并设可读（兼容小米 MiTV4 Android 6.0.1）
+        val baseDir = if (Build.VERSION.SDK_INT < 24) {
+            context.externalCacheDir ?: context.cacheDir
+        } else {
+            context.cacheDir
+        }
+        val dir = File(baseDir, "updates").apply { mkdirs() }
+        if (dir.usableSpace < tmp.length() + 16L * 1024 * 1024) {
+            return json(JSONObject().put("ok", false).put("reason", "no_space"))
+        }
+        val dest = File(dir, "phone-install.apk")
+        val part = File(dir, "phone-install.apk.part")
+        try {
+            if (dest.exists()) dest.delete()
+            // 优先原子移动（零额外磁盘占用），跨分区时再拷贝
+            if (!tmp.renameTo(dest)) {
+                tmp.inputStream().use { input -> part.outputStream().use { input.copyTo(it) } }
+                if (!part.renameTo(dest)) {
+                    part.copyTo(dest, overwrite = true)
+                    part.delete()
+                }
+                tmp.delete()
+            }
+            if (Build.VERSION.SDK_INT < 24) dest.setReadable(true, false)
+        } catch (e: Exception) {
+            part.delete()
+            Log.w(TAG, "failed to stage uploaded apk", e)
+            return json(JSONObject().put("ok", false).put("reason", "io_error"))
+        }
+
+        // Android 8.0+ 若尚未授予「安装未知应用」权限，先尝试拉起系统授权页；
+        // 部分国产电视固件（小米/创维/海信等）裁剪了该设置页，失败时直接降级拉起系统安装器由固件接管。
+        if (Build.VERSION.SDK_INT >= 26 && !context.packageManager.canRequestPackageInstalls()) {
+            val openedPerm = runBlocking(Dispatchers.Main) {
+                try {
+                    GuardSetup.noteInstallerOpened(context)
+                    context.startActivity(
+                        Intent(
+                            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                            Uri.parse("package:${context.packageName}")
+                        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                    true
+                } catch (e: Exception) {
+                    Log.w(TAG, "unknown sources settings unavailable on this TV firmware, falling through to installer", e)
+                    false
+                }
+            }
+            if (openedPerm) {
+                return json(
+                    JSONObject()
+                        .put("ok", true)
+                        .put("needPermission", true)
+                        .put("pkg", pkg)
+                )
+            }
+        }
+
+        val opened = runBlocking(Dispatchers.Main) {
+            val uri = if (Build.VERSION.SDK_INT >= 24) {
+                FileProvider.getUriForFile(context, "${context.packageName}.files", dest)
+            } else {
+                Uri.fromFile(dest)
+            }
+            val intent = Intent(Intent.ACTION_VIEW)
+                .setDataAndType(uri, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            try {
+                GuardSetup.noteInstallerOpened(context)
+                context.startActivity(intent)
+                Log.i(TAG, "remote apk installer opened: $pkg (${dest.length()} bytes)")
+                true
+            } catch (e: ActivityNotFoundException) {
+                Log.w(TAG, "no package installer found", e)
+                false
+            } catch (e: SecurityException) {
+                Log.w(TAG, "package installer refused", e)
+                false
+            }
+        }
+        return json(
+            JSONObject()
+                .put("ok", opened)
+                .put("pkg", pkg)
+                .apply { if (!opened) put("reason", "installer_failed") }
+        )
+    }
+
     // NanoHTTPD writes the whole body to the cache before we see it; keep a stray or hostile
     // upload from filling the TV's storage (#57).
     private fun tooLarge(session: IHTTPSession): Boolean =
@@ -584,6 +698,8 @@ class PhoneServer private constructor(private val context: Context, private val 
         private const val TAG = "HLinePhone"
         /** Enough for a batch of phone photos at full size. */
         private const val MAX_UPLOAD = 200L * 1024 * 1024
+        /** 无线推送安装 APK 单包上限（300 MB，覆盖 Kodi / 播放器等大包）。 */
+        private const val MAX_APK_UPLOAD = 300L * 1024 * 1024
         /** As for an input's name: Home's caption has room for about this much. */
         private const val FOLDER_NAME_MAX = 24
 

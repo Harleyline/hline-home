@@ -110,6 +110,7 @@
     <string name="ss_films">空拍</string>
     <string name="ss_photos">壁紙</string>
     <string name="ss_clock">時鐘</string>
+    <string name="ss_cosmos">宇宙</string>
     <string name="wp_phone_title">掃碼，用手機設定</string>
     <string name="wp_phone_body">手機與電視連同一個 Wi-Fi，掃碼即可自訂桌布與圖示。</string>
     <string name="wp_phone_offline">電視連上網路後，就能用手機或電腦設定。</string>

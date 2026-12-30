@@ -157,6 +157,7 @@
   #ss [data-mode="film"] .txt::before { content: "🏞"; }
   #ss [data-mode="photos"] .txt::before { content: "🖼"; }
   #ss [data-mode="clock"] .txt::before { content: "🕐"; }
+  #ss [data-mode="cosmos"] .txt::before { content: "🌌"; }
   #ss [data-mode="videos"] .txt::before { content: "🎬"; }
   #ss .item .txt > span:first-child { font-size: 14px; font-weight: 600; }
   #ss .item .sub {
@@ -393,6 +394,7 @@
     <button class="item" role="radio" data-mode="film"><span class="txt"><span data-i18n="ss_films"></span><span class="sub" data-i18n="hint_films"></span></span><svg class="tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
     <button class="item" role="radio" data-mode="photos"><span class="txt"><span data-i18n="ss_photos"></span><span class="sub" data-i18n="hint_photos"></span></span><svg class="tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
     <button class="item" role="radio" data-mode="clock"><span class="txt"><span data-i18n="ss_clock"></span><span class="sub" data-i18n="hint_clock"></span></span><svg class="tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+    <button class="item" role="radio" data-mode="cosmos"><span class="txt"><span id="ssCosmosTitle"></span><span class="sub" id="ssCosmosSub"></span></span><svg class="tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
     <button class="item" role="radio" data-mode="videos"><span class="txt"><span data-i18n="ss_videos"></span><span class="sub" data-i18n="hint_videos"></span></span><svg class="tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
   </div>
   <p class="foot" id="ssFoot"></p>
@@ -446,6 +448,15 @@
   <!-- The phone page's city search: type, and the answers come back in this page's language. -->
   <div class="list" id="cityHits" hidden></div>
   <p class="foot" id="wxHint"></p>
+
+  <h2 id="apkHeading"></h2>
+  <div class="list">
+    <label class="item tint center" id="apkInstallBtn">
+      <span id="apkInstallLabel"></span>
+      <input id="apkFile" type="file" accept=".apk,application/vnd.android.package-archive" hidden>
+    </label>
+  </div>
+  <p class="foot" id="apkFoot"></p>
 
   <h2 data-i18n="this_tv"></h2>
   <div class="list">
@@ -2234,8 +2245,17 @@ function renderScreensaver() {
   document.querySelectorAll('#ss [data-mode]').forEach(b => b.setAttribute('aria-checked', b.dataset.mode === state.screensaver ? 'true' : 'false'));
   $('#ssFoot').textContent = state.screensaverFollows ? t('hint_follows') : state.screensaver === 'system' ? hints().system : '';
   $('#ssFoot').hidden = !$('#ssFoot').textContent;
-  // The time only over the film and photo screensavers; the clock one is its clock.
-  $('#ssTimeBox').hidden = state.screensaver !== 'film' && state.screensaver !== 'photos';
+  // The time only over the film, photo and cosmos screensavers; the clock modes are their own clock.
+  $('#ssTimeBox').hidden = state.screensaver !== 'film' && state.screensaver !== 'photos' && state.screensaver !== 'cosmos';
+  const ssExtra = {
+    zh: ['宇宙', '每日天文摄影大片与策展铭牌，离线也能轮播。'],
+    'zh-TW': ['宇宙', '每日天文攝影大片與策展銘牌，離線也能輪播。'],
+    ja: ['宇宙', '毎日天文写真ギャラリー。オフラインでも再生。'],
+    ko: ['우주', '오늘의 천문 사진 갤러리. 오프라인 재생 지원.'],
+    en: ['Cosmos', 'Daily NASA astrophotography with curated museum plaque.'],
+  };
+  const ex = ssExtra[LANG] || (LANG.startsWith('zh') ? ssExtra.zh : ssExtra.en);
+  if ($('#ssCosmosTitle')) { $('#ssCosmosTitle').textContent = ex[0]; $('#ssCosmosSub').textContent = ex[1]; }
   $('#swSaverTime').checked = !!state.screensaverClock;
   const list = $('#videoList'); list.replaceChildren();
   const videos = state.videos || [];
@@ -2287,14 +2307,107 @@ window.addEventListener('drop', e => {
   if (!carriesFiles(e)) return;
   e.preventDefault(); dragDepth = 0; $('#drop').classList.remove('on');
   const files = [...e.dataTransfer.files];
+  const apks = files.filter(f => /\.apk$/i.test(f.name) || f.type === 'application/vnd.android.package-archive');
   const photos = files.filter(f => f.type.startsWith('image/'));
   const videos = files.filter(f => /^video\/(mp4|quicktime)$/.test(f.type) || /\.(mp4|mov)$/i.test(f.name));
+  if (apks.length) { show('more', true); sendApk(apks[0]); return; }
   if (!photos.length && !videos.length) { toast(t('drop_none')); return; }
   // Both land in the Wallpaper tab: the photos at its top, the videos under the screensaver.
   show('looks', true);
   if (photos.length) sendPhotos(photos);
   if (videos.length) sendVideos(videos);
 });
+
+/* 无线推送安装 APK（手机/电脑直接选择或拖入 .apk，电视自动拉起系统安装器） */
+const APK_STR = {
+  zh: {
+    h: '无线安装应用', btn: '选择 APK 安装包推送到电视',
+    hint: '选择手机或电脑上的 .apk 文件（电脑端也可直接拖入页面），传完后电视会自动弹出系统安装确认。',
+    sending: p => `正在发送到电视… ${p}%`, parsing: '电视正在校验安装包…',
+    ok: '已发送到电视，请在电视上确认安装',
+    perm: '请在电视上允许“安装未知来源应用”，授权后再重新发送一次',
+    bad: '无效的 APK 安装包，请检查文件是否完整',
+    big: '安装包超过 300 MB 上限', fail: '发送失败，请确认与电视在同一网络'
+  },
+  'zh-TW': {
+    h: '無線安裝應用程式', btn: '選擇 APK 安裝檔推送至電視',
+    hint: '選擇手機或電腦上的 .apk 檔案（也可直接拖曳至頁面），傳送完成後電視會自動彈出系統安裝確認。',
+    sending: p => `正在傳送至電視… ${p}%`, parsing: '電視正在校驗安裝檔…',
+    ok: '已傳送至電視，請在電視上確認安裝',
+    perm: '請在電視上允許「安裝未知來源應用程式」，授權後再重新傳送',
+    bad: '無效的 APK 安裝檔', big: '安裝檔超過 300 MB 上限', fail: '傳送失敗，請確認與電視在同一網路'
+  },
+  ja: {
+    h: 'アプリをワイヤレスインストール', btn: 'APK を選んでテレビに送信',
+    hint: 'スマホや PC の .apk ファイルを選ぶと、テレビ側でインストール確認画面が自動で開きます。',
+    sending: p => `テレビへ送信中… ${p}%`, parsing: 'テレビで検証中…',
+    ok: '送信完了。テレビ画面でインストールを承認してください',
+    perm: 'テレビ側で「不明なアプリのインストール」を許可してから再送信してください',
+    bad: '有効な APK ファイルではありません', big: '300 MB を超えています', fail: '送信に失敗しました'
+  },
+  ko: {
+    h: '무선 앱 설치 (APK)', btn: 'APK 파일을 선택해 TV로 전송',
+    hint: '휴대폰이나 PC의 .apk 파일을 선택하면 전송 후 TV에서 자동으로 설치 확인 창이 열립니다.',
+    sending: p => `TV로 전송 중… ${p}%`, parsing: 'TV에서 패키지 확인 중…',
+    ok: '전송 완료. TV 화면에서 설치를 확인해 주세요',
+    perm: 'TV에서 "출처를 알 수 없는 앱 설치"를 허용한 뒤 다시 전송해 주세요',
+    bad: '올바른 APK 파일이 아닙니다', big: '300 MB를 초과했습니다', fail: '전송에 실패했습니다'
+  },
+  en: {
+    h: 'Install App (APK)', btn: 'Send APK to TV',
+    hint: 'Pick an .apk file from your phone or computer (or drop it anywhere on this page). The TV opens the system installer once sent.',
+    sending: p => `Sending to TV… ${p}%`, parsing: 'Verifying package on TV…',
+    ok: 'Sent to TV — confirm installation on your TV screen',
+    perm: 'Allow "Install unknown apps" on the TV, then send the APK again',
+    bad: 'Not a valid APK package', big: 'File exceeds the 300 MB limit', fail: 'Upload failed — check Wi-Fi connection'
+  }
+};
+const apkStr = () => APK_STR[LANG] || (LANG.startsWith('zh') ? APK_STR.zh : APK_STR.en);
+let sendingApk = '';
+function renderApkSection() {
+  const s = apkStr();
+  const h = $('#apkHeading'), lbl = $('#apkInstallLabel'), foot = $('#apkFoot');
+  if (h) h.textContent = s.h;
+  if (lbl) lbl.textContent = sendingApk || s.btn;
+  if (foot) foot.textContent = s.hint;
+}
+if ($('#apkFile')) $('#apkFile').onchange = e => { if (e.target.files[0]) sendApk(e.target.files[0]); };
+function sendApk(file) {
+  const input = $('#apkFile'), btn = $('#apkInstallBtn'), s = apkStr();
+  if (!file || (input && input.disabled)) return;
+  if (!file.size || file.size > 300 * 1024 * 1024) { toast(s.big); if (input) input.value = ''; return; }
+  if (input) input.disabled = true;
+  if (btn) btn.setAttribute('disabled', '');
+  sendingApk = s.sending(0); renderApkSection();
+  const fd = new FormData(); fd.append('apk', file, file.name);
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', base + 'api/apk/install', true);
+  xhr.upload.onprogress = ev => {
+    if (!ev.lengthComputable) return;
+    const pct = Math.min(99, Math.round((ev.loaded / ev.total) * 100));
+    sendingApk = pct >= 99 ? s.parsing : s.sending(pct);
+    renderApkSection();
+  };
+  const done = msg => {
+    sendingApk = '';
+    if (input) { input.disabled = false; input.value = ''; }
+    if (btn) btn.removeAttribute('disabled');
+    renderApkSection();
+    if (msg) toast(msg);
+  };
+  xhr.onload = () => {
+    try {
+      const res = JSON.parse(xhr.responseText || '{}');
+      if (res.needPermission) done(s.perm);
+      else if (res.ok) done(s.ok);
+      else if (res.reason === 'invalid_apk') done(s.bad);
+      else if (res.reason === 'too_large') done(s.big);
+      else done(s.fail);
+    } catch (e) { done(s.fail); }
+  };
+  xhr.onerror = () => done(s.fail);
+  xhr.send(fd);
+}
 
 /* More tab: focus style and weather. */
 const weatherNames = () => ({ clear: t('wx_clear'), partlycloudy: t('wx_partlycloudy'), cloudy: t('wx_cloudy'), fog: t('wx_fog'), rain: t('wx_rain'), snow: t('wx_snow'), thunder: t('wx_thunder') });
@@ -3051,12 +3164,14 @@ function render() {
   renderWallpapers();
   renderScreensaver();
   renderMore();
+  renderApkSection();
   renderInputs();
   renderArrange(false);
 }
 
 initLangSwitch();
 applyI18n();
+renderApkSection();
 
 /*
  * The QR code on the TV opens this page with a fragment: #app=<key> for one tile's sheet (its name,

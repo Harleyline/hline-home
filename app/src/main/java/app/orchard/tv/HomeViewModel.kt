@@ -34,6 +34,7 @@ import app.orchard.tv.system.SourceKind
 import app.orchard.tv.system.SystemProbe
 import app.orchard.tv.system.TvSource
 import app.orchard.tv.system.VolumeStatus
+import app.orchard.tv.system.NetKind
 import app.orchard.tv.system.WifiNetwork
 import app.orchard.tv.system.WifiNetworks
 import app.orchard.tv.update.Updates
@@ -109,6 +110,10 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
 
     /** The last join was refused: the page says so, and the TV's own page can still do it. */
     var wifiRefused by mutableStateOf(false); private set
+
+    /** 正在无缝切换中的目标 Wi-Fi SSID：切换过渡期内不把顶栏闪成断网，列表项显示「连接中…」。 */
+    var wifiConnecting by mutableStateOf<String?>(null); private set
+    private var wifiJoinJob: Job? = null
 
     /** The label of the source on screen, where the TV tells (Xiaomi's tvplayer); else null. */
     var currentSourceLabel by mutableStateOf<String?>(null); private set
@@ -533,7 +538,13 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val ctx = context
             val n = withContext(Dispatchers.Default) { SystemProbe.network(ctx) }
+            // Wi-Fi 主动切换过渡期内屏蔽瞬时断网态，避免右上角胶囊闪成未连接
+            val switching = wifiConnecting
+            if (switching != null && n.kind == NetKind.Offline) return@launch
             network = n
+            if (switching != null && n.kind == NetKind.Wifi && n.name == switching) {
+                wifiConnecting = null
+            }
             // For the owner's check that the panel names the Wi-Fi it is on.
             DiagLog.i("network: ${n.kind} name=${n.name} level=${n.level}")
         }
@@ -571,8 +582,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         network.closed || !WifiNetworks.canJoin -> WifiStep.InSettings
         network.current -> WifiStep.Done
         network.saved || network.open -> {
-            wifiRefused = !WifiNetworks.join(context, network, "")
-            if (!wifiRefused) refreshNetwork()
+            startWifiSwitch(network, "")
             WifiStep.Done
         }
         // One the TV does not know yet: its own page takes the password, with the keyboard the
@@ -585,14 +595,43 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     fun joinWifi(password: String) {
         val network = wifiAsking ?: return
         wifiAsking = null
-        viewModelScope.launch {
+        startWifiSwitch(network, password)
+    }
+
+    /**
+     * 后台异步切换 Wi-Fi：
+     * 1. 立即进入 wifiConnecting 过渡态（不把右上角胶囊闪成断网）；
+     * 2. 等待新 Wi-Fi 真正连上（最长 5.5 秒）后再更新状态并延迟恢复其他已保存网络的自动回连。
+     */
+    private fun startWifiSwitch(target: WifiNetwork, password: String) {
+        wifiJoinJob?.cancel()
+        wifiRefused = false
+        wifiConnecting = target.ssid
+        wifiJoinJob = viewModelScope.launch {
             val ctx = context
-            val took = withContext(Dispatchers.Default) { WifiNetworks.join(ctx, network, password) }
-            wifiRefused = !took
-            // The Wi-Fi takes a moment to say what it is on, and the panel's name of it would
-            // otherwise still be the network it left.
-            if (took) delay(600)
-            refreshNetwork()
+            val joinedId = withContext(Dispatchers.Default) { WifiNetworks.joinForId(ctx, target, password) }
+            if (joinedId < 0) {
+                wifiConnecting = null
+                wifiRefused = true
+                return@launch
+            }
+            var connected = false
+            repeat(16) {
+                delay(350L)
+                val cur = withContext(Dispatchers.Default) { SystemProbe.network(ctx) }
+                if (cur.kind == NetKind.Wifi && cur.name == target.ssid) {
+                    network = cur
+                    connected = true
+                    return@repeat
+                }
+            }
+            wifiConnecting = null
+            if (!connected) {
+                network = withContext(Dispatchers.Default) { SystemProbe.network(ctx) }
+            }
+            scanWifi()
+            // 握手完成（或超时）后再静默恢复其他已保存网络的自动回连，不干扰本次切换
+            withContext(Dispatchers.Default) { WifiNetworks.rearmOthers(ctx, joinedId) }
         }
     }
 

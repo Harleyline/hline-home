@@ -51,11 +51,12 @@ data class Wallpaper(
 
 /** System: none of HLine's; the TV's own screensaver starts as the firmware has it (SystemScreensaver). */
 enum class ScreensaverMode(val key: String) {
-    Films("films"), Photos("photos"), Clock("clock"), Videos("videos"), System("system");
+    Films("films"), Photos("photos"), Clock("clock"), Cosmos("cosmos"), Videos("videos"), System("system");
 
     companion object {
         fun of(key: String?): ScreensaverMode = when (key) {
             MigrationKeys.screensaver -> Films
+            "flip" -> Clock
             else -> entries.firstOrNull { it.key == key } ?: Films
         }
     }
