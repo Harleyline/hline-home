@@ -522,8 +522,8 @@ object HLineSettings {
         if (kind !in FILM_KINDS || kind == filmKind) return
         filmKind = kind
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putString("film_kind", kind) }
-        // 切换航拍分类（宇宙/城市/水下）时彻底清掉旧分类的静止帧与毛玻璃缓存，防止进入个性化仍残留旧画面
-        Wallpapers.forgetLivePicture()
+        // 切换航拍分类时立即切换到该分类已缓存的静图（若未缓存则保留原图等首帧，绝不回退沙丘）
+        Wallpapers.onFilmKindChanged(kind)
     }
 
     fun chooseScreensaverMinutes(minutes: Int) {

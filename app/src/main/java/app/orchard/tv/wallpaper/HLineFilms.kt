@@ -152,6 +152,14 @@ object HLineFilms {
 
     fun kind(): String = HLineSettings.filmKind.takeIf { it in KINDS } ?: "space"
 
+    /** 取指定航拍分类（space/cities/underwater）的第一个片源，用于后台预缓存分类静图。 */
+    fun firstOf(context: Context, kind: String): HLineFilm? = load(context, kind).firstOrNull()
+
+    /** 按视频 id 在全部航拍分类中查找片源，供跨分类首帧预抓取使用。 */
+    fun byId(context: Context, id: String): HLineFilm? =
+        all(context).firstOrNull { it.id == id }
+            ?: KINDS.firstNotNullOfOrNull { k -> load(context, k).firstOrNull { it.id == id } }
+
     private fun load(context: Context, kind: String): List<HLineFilm> {
         val root = JSONObject(context.assets.open("films.json").bufferedReader().use { it.readText() })
         val arr = root.getJSONArray("videos")

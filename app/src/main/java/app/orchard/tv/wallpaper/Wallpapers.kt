@@ -120,7 +120,9 @@ object Wallpapers {
     private val prefs by lazy { app.getSharedPreferences("wallpaper", Context.MODE_PRIVATE) }
     private val dailyDir by lazy { File(app.filesDir, "daily").apply { mkdirs() } }
     private val photoDir by lazy { File(app.filesDir, "photos").apply { mkdirs() } }
-    private val liveFrame by lazy { File(app.filesDir, "live-frame.jpg") }
+    /** 按航拍分类（space/cities/underwater）独立保存的静止帧，切换分类时可毫秒级秒切且不回退沙丘。 */
+    private fun liveFrameFor(kind: String = HLineSettings.filmKind): File = File(app.filesDir, "live-frame-$kind.jpg")
+    fun hasLiveFrame(kind: String = HLineSettings.filmKind): Boolean = started && liveFrameFor(kind).exists()
     private val videoFrame by lazy { File(app.filesDir, "video-frame.jpg") }
 
     /** TV inputs that can play behind Home, by TvInputInfo id and name; set as Home lists inputs. */
@@ -360,7 +362,7 @@ object Wallpapers {
         WallpaperKind.Auto -> null
         // Until a film has stopped on a frame, a drawn built-in stands in: one to hand, where the
         // head of the list is now a photograph to decode.
-        WallpaperKind.Live -> liveFrame.takeIf { it.exists() }?.let { Images.decodeCover(it, w, h) }
+        WallpaperKind.Live -> liveFrameFor().takeIf { it.exists() }?.let { Images.decodeCover(it, w, h) }
             ?: Gradients.render(Gradients.byKey("dunes_gilded") ?: Gradients.presets.first(), w, h)
         // Until one of its films has stopped on a frame, the first film's opening frame.
         WallpaperKind.Video -> videoFrame.takeIf { videoFrameIsOf(wp.id) }?.let { Images.decodeCover(it, w, h) }
@@ -434,13 +436,14 @@ object Wallpapers {
     private fun bakedKey(wp: Wallpaper): String {
         val stamp = when (wp.kind) {
             WallpaperKind.Daily, WallpaperKind.Photo -> fileFor(wp)?.lastModified() ?: 0L
-            WallpaperKind.Live -> liveFrame.lastModified()
+            WallpaperKind.Live -> liveFrameFor().lastModified()
             WallpaperKind.Video -> if (videoFrameIsOf(wp.id)) videoFrame.lastModified() else 0L
             else -> 0L
         }
         // "clear": a film's picture baked unshaded, not one kept from when it was shaded.
         // "src": the input's stand-in baked blurred, not one kept from when it was sharp.
-        val film = if (wp.kind == WallpaperKind.Live || wp.kind == WallpaperKind.Video) "|clear" else ""
+        val film = if (wp.kind == WallpaperKind.Live) "|clear|${HLineSettings.filmKind}"
+        else if (wp.kind == WallpaperKind.Video) "|clear" else ""
         val src = if (wp.kind == WallpaperKind.Source) "|src" else ""
         return "${wp.id}|$stamp|${screenW}x$screenH|${BuildConfig.VERSION_CODE}$film$src"
     }
@@ -503,18 +506,23 @@ object Wallpapers {
      * and kept for the next start. Returns once Home has it. [frame] is screen-sized and is used up.
      * It was [atMs] into [film], where the film picks up when it next moves ([liveSpot]).
      */
-    suspend fun useLiveFrame(frame: Bitmap, film: String, atMs: Long) {
+    suspend fun useLiveFrame(frame: Bitmap, film: String, atMs: Long, kind: String = HLineSettings.filmKind) {
         if (!moves()) return
         val id = selectedId
-        backdropJob?.cancel()
+        val targetFile = if (isVideo(id)) videoFrame else liveFrameFor(kind)
+        val isCurrentKind = isVideo(id) || kind == HLineSettings.filmKind
+        if (isCurrentKind) backdropJob?.cancel()
         val key = if (isVideo(id)) "video" else "live"
-        prefs.edit { putString("${key}_film", film).putLong("${key}_at", atMs).remove("${key}_left_film").remove("${key}_left_at") }
+        if (isCurrentKind) {
+            prefs.edit { putString("${key}_film", film).putLong("${key}_at", atMs).remove("${key}_left_film").remove("${key}_left_at") }
+        }
         val (bmp, frost) = withContext(Dispatchers.Default) {
-            runCatching { (if (isVideo(id)) videoFrame else liveFrame).outputStream().use { frame.compress(Bitmap.CompressFormat.JPEG, 90, it) } }
+            runCatching { targetFile.outputStream().use { frame.compress(Bitmap.CompressFormat.JPEG, 90, it) } }
                 .onFailure { Log.w(TAG, "could not keep the film's frame", it) }
             // Not shaded, as the film is not (HomeBackground).
             Images.frost(frame, app).let { frost -> frame to frost }
         }
+        if (!isCurrentKind) return
         // The frame is both the film's own card and the card that plays them all in turn.
         synchronized(thumbs) { thumbs.remove(id); if (isVideo(id)) { thumbs.remove(VIDEOS); thumbs.remove(VIDEO_PREFIX + film) } }
         backdrop = bmp.asImageBitmap()
@@ -640,22 +648,29 @@ object Wallpapers {
     }
 
     /**
-     * 切换航拍分类（宇宙/城市/水下）时，彻底清掉上一个分类残留的静止截图、毛玻璃和断点记录，
-     * 防止进入个性化设置页或视频暂停时重新露出旧分类的画面。
+     * 切换航拍分类（宇宙/城市/水下）时：
+     * - 清除上一分类的临时毛玻璃与播放断点；
+     * - 若新分类已有本地缓存静止帧，立即切换背景（毫秒级，不出现沙丘）；
+     * - 若新分类尚未缓存静止帧，保留当前背景不回退沙丘，等待后台抓取新分类首帧后平滑替换。
      */
-    fun forgetLivePicture() {
+    fun onFilmKindChanged(kind: String) {
         dropFilmFrost()
         clipGlass = null
+        if (!started) return
+        clearLiveSpots()
+        synchronized(thumbs) { thumbs.remove(LIVE) }
+        if (selectedId == LIVE && liveFrameFor(kind).exists()) {
+            bakedKey = null
+            rebuildBackdrop()
+        }
+    }
+
+    /** 仅清除航拍播放位置记录，不删除已缓存的静止底图，避免误回退到沙丘。 */
+    fun clearLiveSpots() {
         if (!started) return
         prefs.edit {
             remove("live_film").remove("live_at")
             remove("live_left_film").remove("live_left_at")
-        }
-        synchronized(thumbs) { thumbs.remove(LIVE) }
-        runCatching { liveFrame.delete() }
-        if (selectedId == LIVE) {
-            bakedKey = null
-            rebuildBackdrop()
         }
     }
 

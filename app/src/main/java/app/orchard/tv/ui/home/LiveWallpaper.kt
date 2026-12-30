@@ -176,8 +176,8 @@ fun LiveWallpaper(
         val spot = (if (atPicture) Wallpapers.livePictureSpot() else Wallpapers.liveSpot()).takeIf { !fresh }
         fresh = false
         val resume = spot?.let { (id, _) -> all.firstOrNull { it.id == id } }
-        // 若磁盘残留的旧静止截图不属于当前航拍分类（例如已从城市切换到水下），立即清理，避免暂停或进入个性化时露出旧分类画面
-        if (spot != null && resume == null) Wallpapers.forgetLivePicture()
+        // 若断点记录不属于当前航拍分类，仅清掉断点从新分类片头开始播，不删图避免回退沙丘
+        if (spot != null && resume == null) Wallpapers.clearLiveSpots()
         val films = if (resume != null) listOf(resume) + (all - resume) else HLineStream.withOpenerFirst(context, all, quality)
         var failures = 0
         var rendered = false
@@ -291,11 +291,32 @@ fun LiveWallpaper(
         }
     }
 
-    // A wallpaper chosen while a panel is up: run the film for a moment so the choice shows, then
-    // stand it still (the owner, 2.02). On Home it plays anyway, so this is for the panels only.
-    LaunchedEffect(HLineSettings.filmKind, Wallpapers.selectedId) {
-        if (!panel) return@LaunchedEffect
-        peek++
+    // 个性化菜单打开时切换航拍片源：保持背景静止不拉起视频；
+    // 若该分类已有本地缓存静图则已在 onFilmKindChanged 秒切；若尚未缓存则静默抓取新分类首帧关键帧并存盘切换。
+    LaunchedEffect(HLineSettings.filmKind, Wallpapers.selectedId, panel) {
+        if (!panel || Wallpapers.selectedId != Wallpapers.LIVE) return@LaunchedEffect
+        val kind = HLineSettings.filmKind
+        if (Wallpapers.hasLiveFrame(kind)) return@LaunchedEffect
+        val first = HLineFilms.all(context).firstOrNull() ?: return@LaunchedEffect
+        val frame = reader.frame(first.id, 0L, Wallpapers.screenW, Wallpapers.screenH, exact = false, nearest = true)
+        if (frame != null) {
+            Wallpapers.useLiveFrame(frame, first.id, 0L, kind)
+        }
+    }
+
+    // 首页航拍稳定播放后，后台静默为尚未缓存静图的其他航拍分类各预抓一张首帧，
+    // 这样进入个性化菜单切换宇宙/城市/水下时全部毫秒级秒切，绝不出现沙丘占位图。
+    LaunchedEffect(showing, panel) {
+        if (!showing || panel || Wallpapers.selectedId != Wallpapers.LIVE) return@LaunchedEffect
+        delay(3_500L)
+        for (kind in HLineFilms.KINDS) {
+            if (Wallpapers.hasLiveFrame(kind)) continue
+            val first = withContext(Dispatchers.IO) { HLineFilms.firstOf(context, kind) } ?: continue
+            val frame = reader.frame(first.id, 0L, Wallpapers.screenW, Wallpapers.screenH, exact = false, nearest = true)
+            if (frame != null) {
+                Wallpapers.useLiveFrame(frame, first.id, 0L, kind)
+            }
+        }
     }
 
     LaunchedEffect(play, reopen, peek) {
@@ -721,7 +742,7 @@ private class FrameReader(private val context: android.content.Context) {
     private fun retrieverFor(id: String): MediaMetadataRetriever? {
         if (openFor == id) retriever?.let { return it }
         close0()
-        val film = HLineFilms.all(context).firstOrNull { it.id == id } ?: return null
+        val film = HLineFilms.byId(context, id) ?: return null
         val url = HLineStream.url(film, HLineQuality.Hd, Build.VERSION.SDK_INT < Build.VERSION_CODES.N)
         val started = android.os.SystemClock.elapsedRealtime()
         val mmr = open(url, ranged = urlRefused) ?: run {
