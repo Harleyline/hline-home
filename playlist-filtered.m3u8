@@ -3758,25 +3758,3 @@ https://j78dpr7nyq5r-hls-live.mariatvcdn.it/teleradiopace4/13d74f2cfe921bfbc2626
 https://5f22d76e220e1.streamlock.net/vintageradiotv/vintageradiotv/playlist.m3u8
 #EXTINF:-1 tvg-name="Radiowa Czworka (1080p)" tvg-logo="https://i.imgur.com/VAtxF7k.png" tvg-id="RadiowaCzworka.pl" tvg-chno="1879" tvg-country="PL" group-title="13 音乐",Radiowa Czworka (1080p)
 https://stream14.polskieradio.pl/pr4_video/video_pr4.stream/playlist.m3u8
-#EXTINF:-1 tvg-chno="1880" tvg-name="TVBS NEWS" group-title="14 YouTube",TVBS NEWS
-https://www.youtube.com/@TVBSNEWS01/live
-#EXTINF:-1 tvg-chno="1881" tvg-name="东森新闻 EBC" group-title="14 YouTube",东森新闻 EBC
-https://www.youtube.com/@newsebc/live
-#EXTINF:-1 tvg-chno="1882" tvg-name="东森财经新闻" group-title="14 YouTube",东森财经新闻
-https://www.youtube.com/@57ETFN/live
-#EXTINF:-1 tvg-chno="1883" tvg-name="民视新闻 FTV" group-title="14 YouTube",民视新闻 FTV
-https://www.youtube.com/@FTV_News/live
-#EXTINF:-1 tvg-chno="1884" tvg-name="镜新闻 mnews" group-title="14 YouTube",镜新闻 mnews
-https://www.youtube.com/@mnews-tw/live
-#EXTINF:-1 tvg-chno="1885" tvg-name="凤凰卫视 Phoenix TV" group-title="14 YouTube",凤凰卫视 Phoenix TV
-https://www.youtube.com/@phoenixtvglobal/live
-#EXTINF:-1 tvg-chno="1886" tvg-name="TBS NEWS DIG" group-title="14 YouTube",TBS NEWS DIG
-https://www.youtube.com/@tbsnewsdig/live
-#EXTINF:-1 tvg-chno="1887" tvg-name="ANNnewsCH 朝日新闻" group-title="14 YouTube",ANNnewsCH 朝日新闻
-https://www.youtube.com/@ANNnewsCH/live
-#EXTINF:-1 tvg-chno="1888" tvg-name="YTN 24小时新闻" group-title="14 YouTube",YTN 24小时新闻
-https://www.youtube.com/@ytnnews24/live
-#EXTINF:-1 tvg-chno="1889" tvg-name="연합뉴스TV 韩联社" group-title="14 YouTube",연합뉴스TV 韩联社
-https://www.youtube.com/channel/UCTHCOPwqNfZ0uiKOvFyhGwg/live
-#EXTINF:-1 tvg-chno="1890" tvg-name="Sky News 英国" group-title="14 YouTube",Sky News 英国
-https://www.youtube.com/@SkyNews/live
