@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="screenGlow" cx="0.5" cy="0.45" r="0.65">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="78%" stop-color="#EEF4FF"/>
+      <stop offset="100%" stop-color="#DCE6F8"/>
+    </radialGradient>
+  </defs>
+  <!-- Outer App Squircle -->
+  <rect x="0" y="0" width="512" height="512" rx="114" fill="#0E1015"/>
+  <!-- Matte Obsidian TV Bezel -->
+  <rect x="92" y="108" width="328" height="296" rx="76" fill="#0E1015" stroke="#262B38" stroke-width="6"/>
+  <!-- Luminous Ice-White Screen Face -->
+  <rect x="128" y="140" width="256" height="202" rx="52" fill="url(#screenGlow)"/>
+  <!-- Two Vertical Pill Eyes -->
+  <rect x="192" y="204" width="34" height="72" rx="17" fill="#0E1015"/>
+  <rect x="286" y="204" width="34" height="72" rx="17" fill="#0E1015"/>
+  <!-- Signature Electric Cobalt Horizon Line -->
+  <rect x="196" y="366" width="120" height="10" rx="5" fill="#2563EB"/>
+</svg>

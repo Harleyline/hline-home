@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -34 389.35 112" width="389" height="112">
+  <rect x="0.00" y="0" width="13.40" height="68.00" fill="#FAFAFA"/>
+  <rect x="64.60" y="0" width="13.40" height="68.00" fill="#FAFAFA"/>
+  <rect x="12.90" y="26.62" width="52.20" height="13.40" fill="#FAFAFA"/>
+  <path d="M 95.20 0 L 95.20 39.30 A 22.00 22.00 0 0 0 117.20 61.30 L 192.05 61.30" fill="none" stroke="#FAFAFA" stroke-width="13.40" stroke-linecap="butt" stroke-linejoin="round"/>
+  <rect x="178.65" y="0" width="13.40" height="44.10" fill="#FAFAFA"/>
+  <polygon points="202.55,0 221.85,0 269.15,51.65 269.15,0 282.55,0 282.55,68.00 263.25,68.00 215.95,16.35 215.95,68.00 202.55,68.00" fill="#FAFAFA"/>
+  <rect x="293.05" y="0" width="13.40" height="68.00" fill="#FAFAFA"/>
+  <rect x="305.95" y="26.62" width="42.14" height="13.40" fill="#FAFAFA"/>
+  <rect x="305.95" y="54.60" width="51.10" height="13.40" fill="#FAFAFA"/>
+  <path d="M 293.05 6.70 L 346.55 6.70 A 22.00 22.00 0 0 0 366.65 -6.35" fill="none" stroke="#FAFAFA" stroke-width="13.40" stroke-linecap="butt"/>
+  <text x="348.05" y="-11.50" text-anchor="end" font-family="Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="16.5" font-weight="600" letter-spacing="4.2" fill="#B8BECB">ONE</text>
+</svg>

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <clipPath id="home_sq">
+      <rect x="0" y="0" width="512" height="512" rx="114"/>
+    </clipPath>
+    <linearGradient id="home_band" x1="0.0" y1="0.0" x2="1.0" y2="1.0">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <filter id="home_ribbon_sh" x="-10%" y="-25%" width="120%" height="135%">
+      <feDropShadow dx="0" dy="-7" stdDeviation="10" flood-color="#000000" flood-opacity="0.46"/>
+    </filter>
+    <linearGradient id="home_lip" x1="0.0" y1="0.0" x2="1.0" y2="0.0">
+      <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.41"/>
+      <stop offset="50%" stop-color="#93C5FD" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#93C5FD" stop-opacity="0.41"/>
+    </linearGradient>
+  </defs>
+
+  <g clip-path="url(#home_sq)">
+    <!-- 1. Main Full Card Background -->
+    <rect x="0" y="0" width="512" height="512" fill="#08090D"/>
+
+    <!-- 2. Bold Centered 45° Screen Buddy -->
+    <g transform="translate(94, 72) scale(3.24)">
+      
+      <defs>
+        <linearGradient id="home_tv_body" x1="0.10" y1="0.05" x2="0.88" y2="0.95">
+          <stop offset="0%" stop-color="#2E64E8"/>
+          <stop offset="32%" stop-color="#1D47C4"/>
+          <stop offset="72%" stop-color="#122E8C"/>
+          <stop offset="100%" stop-color="#0A1B59"/>
+        </linearGradient>
+        <linearGradient id="home_tv_top" x1="0.15" y1="0.0" x2="0.85" y2="1.0">
+          <stop offset="0%" stop-color="#6DA2FF" stop-opacity="0.58"/>
+          <stop offset="52%" stop-color="#2B5EE0" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="#143296" stop-opacity="0.0"/>
+        </linearGradient>
+        <linearGradient id="home_tv_side" x1="0.0" y1="0.1" x2="1.0" y2="0.9">
+          <stop offset="0%" stop-color="#1B42B8" stop-opacity="0.55"/>
+          <stop offset="100%" stop-color="#07123E" stop-opacity="0.85"/>
+        </linearGradient>
+        <linearGradient id="home_tv_bezel" x1="0.0" y1="0.0" x2="1.0" y2="1.0">
+          <stop offset="0%" stop-color="#10287A"/>
+          <stop offset="100%" stop-color="#081547"/>
+        </linearGradient>
+        <linearGradient id="home_tv_screen" x1="0.0" y1="0.0" x2="1.0" y2="1.0">
+          <stop offset="0%" stop-color="#FFFFFF"/>
+          <stop offset="72%" stop-color="#EDF4FF"/>
+          <stop offset="100%" stop-color="#D7E6FF"/>
+        </linearGradient>
+        <linearGradient id="home_tv_rim" x1="0.0" y1="0.0" x2="1.0" y2="1.0">
+          <stop offset="0%" stop-color="#7EB0FF" stop-opacity="0.55"/>
+          <stop offset="50%" stop-color="#2E64E8" stop-opacity="0.20"/>
+          <stop offset="100%" stop-color="#6096F8" stop-opacity="0.45"/>
+        </linearGradient>
+      </defs>
+      <path d="M 38.0 5.5 C 45.5 1.5, 55.0 1.8, 62.5 5.8 L 86.0 18.8 C 93.8 23.2, 97.5 30.8, 97.5 40.0 L 97.5 67.5 C 97.5 76.5, 93.2 84.2, 85.2 88.8 L 61.5 102.2 C 54.0 106.4, 45.0 106.2, 37.5 101.8 L 14.2 88.2 C 6.5 83.6, 2.5 75.8, 2.5 66.8 L 2.5 39.8 C 2.5 30.5, 6.8 22.8, 14.8 18.2 Z" fill="url(#home_tv_body)" stroke="url(#home_tv_rim)" stroke-width="1.4"/>
+      <path d="M 40.0 8.8 C 46.2 5.4, 53.8 5.6, 60.0 9.0 L 82.0 21.2 C 86.5 23.8, 86.5 28.8, 82.0 31.4 L 57.5 45.2 C 51.5 48.6, 44.5 48.4, 38.5 45.0 L 16.5 32.4 C 12.0 29.8, 12.0 24.8, 16.5 22.2 Z" fill="url(#home_tv_top)"/>
+      <path d="M 5.5 39.5 C 5.5 34.0, 9.2 31.2, 14.2 34.0 L 37.0 47.0 C 41.2 49.4, 43.8 54.0, 43.8 59.0 L 43.8 93.0 C 43.8 98.2, 39.8 100.8, 35.0 98.0 L 14.5 86.0 C 8.5 82.5, 5.5 76.0, 5.5 68.5 Z" fill="url(#home_tv_side)"/>
+      <g transform="translate(50.5, 49.2) skewY(-28.5) scale(0.84, 1.0)">
+        <rect x="0" y="0" width="51" height="54" rx="13.5" fill="url(#home_tv_bezel)" stroke="#4D86F7" stroke-opacity="0.35" stroke-width="1.3"/>
+        <rect x="5.5" y="5.5" width="40" height="36.5" rx="9.0" fill="url(#home_tv_screen)"/>
+        <rect x="15.0" y="16.2" width="6.2" height="15.0" rx="3.1" fill="#0C1434"/>
+        <rect x="29.8" y="16.2" width="6.2" height="15.0" rx="3.1" fill="#0C1434"/>
+        <rect x="15.5" y="46.2" width="20.0" height="2.6" rx="1.3" fill="#93C5FD"/>
+      </g>
+    
+    </g>
+
+    <!-- 3. Slim Lower Foreground Curved Bottom Ribbon -->
+    <path d="M 0 370 Q 256 416 512 370 L 512 512 L 0 512 Z"
+          fill="url(#home_band)" filter="url(#home_ribbon_sh)"/>
+
+    <!-- 4. Crisp Thick Page-Edge Lip Highlight -->
+    <path d="M 0 371 Q 256 417 512 371"
+          fill="none" stroke="url(#home_lip)" stroke-width="5.0" stroke-linecap="round"/>
+
+    <!-- 5. BIG, BOLD Editorial Bottom Typography (86px ExtraBold, bottom edge boldly bleeding ~4px into the bottom rim!) -->
+    <text x="256" y="498" text-anchor="middle"
+          font-family="Avenir Next, Helvetica Neue, Arial, sans-serif"
+          font-size="86" font-weight="800" letter-spacing="7"
+          fill="#FFFFFF">HOME</text>
+  </g>
+
+  <!-- Crisp outer border -->
+  <rect x="1.5" y="1.5" width="509" height="509" rx="112.5" fill="none" stroke="#1F2937" stroke-width="3"/>
+
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 0 108 108" width="512" height="512">
+  <defs>
+    <mask id="ic_white_cut">
+      <!-- Everything white in mask is visible (filled with fg); black is punched out transparent! -->
+      <rect x="-10" y="-10" width="120" height="130" fill="#FFFFFF"/>
+      <!-- Punch out isometric screen face + chin line cleanly to background -->
+      <g transform="translate(50.5, 49.2) skewY(-28.5) scale(0.84, 1.0)">
+        <rect x="5.2" y="5.2" width="40.6" height="37.2" rx="9.2" fill="#000000"/>
+        <!-- Re-add the two crisp vertical pill eyes INSIDE the screen cutout! -->
+        <rect x="15.0" y="16.2" width="6.4" height="15.2" rx="3.2" fill="#FFFFFF"/>
+        <rect x="29.6" y="16.2" width="6.4" height="15.2" rx="3.2" fill="#FFFFFF"/>
+        <!-- Punch out signature chin horizon line -->
+        <rect x="15.0" y="46.2" width="21.0" height="2.9" rx="1.45" fill="#000000"/>
+      </g>
+    </mask>
+  </defs>
+  <path d="M 38.0 5.5 C 45.5 1.5, 55.0 1.8, 62.5 5.8 L 86.0 18.8 C 93.8 23.2, 97.5 30.8, 97.5 40.0 L 97.5 67.5 C 97.5 76.5, 93.2 84.2, 85.2 88.8 L 61.5 102.2 C 54.0 106.4, 45.0 106.2, 37.5 101.8 L 14.2 88.2 C 6.5 83.6, 2.5 75.8, 2.5 66.8 L 2.5 39.8 C 2.5 30.5, 6.8 22.8, 14.8 18.2 Z" fill="#FFFFFF" mask="url(#ic_white_cut)"/>
+</svg>

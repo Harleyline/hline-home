@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 415.84 136.12" width="1663" height="544">
+  <g transform="translate(20.00, 20.00) scale(0.8900)">
+  <defs>
+    <mask id="lk_black_one_cut">
+      <!-- Everything white in mask is visible (filled with fg); black is punched out transparent! -->
+      <rect x="-10" y="-10" width="120" height="130" fill="#FFFFFF"/>
+      <!-- Punch out isometric screen face + chin line cleanly to background -->
+      <g transform="translate(50.5, 49.2) skewY(-28.5) scale(0.84, 1.0)">
+        <rect x="5.2" y="5.2" width="40.6" height="37.2" rx="9.2" fill="#000000"/>
+        <!-- Re-add the two crisp vertical pill eyes INSIDE the screen cutout! -->
+        <rect x="15.0" y="16.2" width="6.4" height="15.2" rx="3.2" fill="#FFFFFF"/>
+        <rect x="29.6" y="16.2" width="6.4" height="15.2" rx="3.2" fill="#FFFFFF"/>
+        <!-- Punch out signature chin horizon line -->
+        <rect x="15.0" y="46.2" width="21.0" height="2.9" rx="1.45" fill="#000000"/>
+      </g>
+    </mask>
+  </defs>
+  <path d="M 38.0 5.5 C 45.5 1.5, 55.0 1.8, 62.5 5.8 L 86.0 18.8 C 93.8 23.2, 97.5 30.8, 97.5 40.0 L 97.5 67.5 C 97.5 76.5, 93.2 84.2, 85.2 88.8 L 61.5 102.2 C 54.0 106.4, 45.0 106.2, 37.5 101.8 L 14.2 88.2 C 6.5 83.6, 2.5 75.8, 2.5 66.8 L 2.5 39.8 C 2.5 30.5, 6.8 22.8, 14.8 18.2 Z" fill="#000000" mask="url(#lk_black_one_cut)"/>
+  </g>
+  <g transform="translate(133.00, 47.12) scale(0.7040)">
+  <rect x="0.00" y="0" width="13.40" height="68.00" fill="#000000"/>
+  <rect x="64.60" y="0" width="13.40" height="68.00" fill="#000000"/>
+  <rect x="12.90" y="26.62" width="52.20" height="13.40" fill="#000000"/>
+  <path d="M 95.20 0 L 95.20 39.30 A 22.00 22.00 0 0 0 117.20 61.30 L 192.05 61.30" fill="none" stroke="#000000" stroke-width="13.40" stroke-linecap="butt" stroke-linejoin="round"/>
+  <rect x="178.65" y="0" width="13.40" height="44.10" fill="#000000"/>
+  <polygon points="202.55,0 221.85,0 269.15,51.65 269.15,0 282.55,0 282.55,68.00 263.25,68.00 215.95,16.35 215.95,68.00 202.55,68.00" fill="#000000"/>
+  <rect x="293.05" y="0" width="13.40" height="68.00" fill="#000000"/>
+  <rect x="305.95" y="26.62" width="42.14" height="13.40" fill="#000000"/>
+  <rect x="305.95" y="54.60" width="51.10" height="13.40" fill="#000000"/>
+  <path d="M 293.05 6.70 L 346.55 6.70 A 22.00 22.00 0 0 0 366.65 -6.35" fill="none" stroke="#000000" stroke-width="13.40" stroke-linecap="butt"/>
+  <text x="348.05" y="-11.50" text-anchor="end" font-family="Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="16.5" font-weight="600" letter-spacing="4.2" fill="#000000">ONE</text>
+  </g>
+</svg>

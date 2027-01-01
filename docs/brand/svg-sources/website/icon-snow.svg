@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2.2 -6 95.6 114" width="512" height="512">
+  <defs>
+    <linearGradient id="ic_body" x1="0.10" y1="0.05" x2="0.88" y2="0.95">
+      <stop offset="0%" stop-color="#2E64E8"/>
+      <stop offset="32%" stop-color="#1D47C4"/>
+      <stop offset="72%" stop-color="#122E8C"/>
+      <stop offset="100%" stop-color="#0A1B59"/>
+    </linearGradient>
+    <linearGradient id="ic_top" x1="0.15" y1="0.0" x2="0.85" y2="1.0">
+      <stop offset="0%" stop-color="#6DA2FF" stop-opacity="0.58"/>
+      <stop offset="52%" stop-color="#2B5EE0" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#143296" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="ic_side" x1="0.0" y1="0.1" x2="1.0" y2="0.9">
+      <stop offset="0%" stop-color="#1B42B8" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#07123E" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="ic_bezel" x1="0.0" y1="0.0" x2="1.0" y2="1.0">
+      <stop offset="0%" stop-color="#10287A"/>
+      <stop offset="100%" stop-color="#081547"/>
+    </linearGradient>
+    <linearGradient id="ic_screen" x1="0.0" y1="0.0" x2="1.0" y2="1.0">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="72%" stop-color="#EDF4FF"/>
+      <stop offset="100%" stop-color="#D7E6FF"/>
+    </linearGradient>
+    <linearGradient id="ic_rim" x1="0.0" y1="0.0" x2="1.0" y2="1.0">
+      <stop offset="0%" stop-color="#7EB0FF" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#2E64E8" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#6096F8" stop-opacity="0.45"/>
+    </linearGradient>
+    <!-- 顶面乱序立体积雪渐变 -->
+    <linearGradient id="snow_cap" x1="0.2" y1="0.0" x2="0.8" y2="1.0">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="68%" stop-color="#ECF6FF"/>
+      <stop offset="100%" stop-color="#C9E2FA"/>
+    </linearGradient>
+  </defs>
+  <g>
+    <!-- 1. 克莱因蓝 3D 立方体机身 -->
+    <path d="M 38.0 5.5 C 45.5 1.5, 55.0 1.8, 62.5 5.8 L 86.0 18.8 C 93.8 23.2, 97.5 30.8, 97.5 40.0 L 97.5 67.5 C 97.5 76.5, 93.2 84.2, 85.2 88.8 L 61.5 102.2 C 54.0 106.4, 45.0 106.2, 37.5 101.8 L 14.2 88.2 C 6.5 83.6, 2.5 75.8, 2.5 66.8 L 2.5 39.8 C 2.5 30.5, 6.8 22.8, 14.8 18.2 Z" fill="url(#ic_body)" stroke="url(#ic_rim)" stroke-width="1.4"/>
+    <!-- 2. 顶面微光 -->
+    <path d="M 40.0 8.8 C 46.2 5.4, 53.8 5.6, 60.0 9.0 L 82.0 21.2 C 86.5 23.8, 86.5 28.8, 82.0 31.4 L 57.5 45.2 C 51.5 48.6, 44.5 48.4, 38.5 45.0 L 16.5 32.4 C 12.0 29.8, 12.0 24.8, 16.5 22.2 Z" fill="url(#ic_top)"/>
+    <!-- 3. 左侧暗面 -->
+    <path d="M 5.5 39.5 C 5.5 34.0, 9.2 31.2, 14.2 34.0 L 37.0 47.0 C 41.2 49.4, 43.8 54.0, 43.8 59.0 L 43.8 93.0 C 43.8 98.2, 39.8 100.8, 35.0 98.0 L 14.5 86.0 C 8.5 82.5, 5.5 76.0, 5.5 68.5 Z" fill="url(#ic_side)"/>
+    <!-- 4. 右侧等轴测 OLED 屏幕与小眼睛 -->
+    <g transform="translate(50.5, 49.2) skewY(-28.5) scale(0.84, 1.0)">
+      <rect x="0" y="0" width="51" height="54" rx="13.5" fill="url(#ic_bezel)" stroke="#4D86F7" stroke-opacity="0.35" stroke-width="1.3"/>
+      <rect x="5.5" y="5.5" width="40" height="36.5" rx="9.0" fill="url(#ic_screen)"/>
+      <rect x="15.0" y="16.2" width="6.2" height="15.0" rx="3.1" fill="#0C1434"/>
+      <rect x="29.8" y="16.2" width="6.2" height="15.0" rx="3.1" fill="#0C1434"/>
+      <rect x="15.5" y="46.2" width="20.0" height="2.6" rx="1.3" fill="#93C5FD"/>
+    </g>
+
+    <!-- 5. 头顶乱序错落积雪（左厚、中微凹、右肩自然垂檐 + 轻阴影） -->
+    <path d="M 10.5 24.5 C 14.0 16.5, 25.0 9.5, 36.5 4.2 C 44.0 0.8, 53.5 1.0, 61.5 5.2 C 69.0 9.0, 77.5 12.2, 83.2 18.2 C 86.0 21.2, 85.2 26.2, 80.5 27.6 C 75.5 29.0, 71.8 23.2, 66.0 26.2 C 61.0 28.8, 58.5 34.8, 52.8 34.5 C 47.0 34.2, 46.2 27.5, 39.8 28.2 C 33.5 28.8, 29.0 35.8, 22.8 34.0 C 17.5 32.5, 16.2 27.8, 12.0 27.8 C 9.5 27.8, 9.2 26.2, 10.5 24.5 Z"
+          fill="#091642" fill-opacity="0.34" transform="translate(0, 3.2)"/>
+    <path d="M 9.8 23.0 C 13.5 14.5, 24.8 7.5, 36.2 2.2 C 43.8 -1.4, 53.6 -1.0, 61.8 3.2 C 69.5 7.2, 78.2 10.6, 84.0 16.8 C 87.0 20.0, 86.0 25.2, 81.2 26.6 C 76.2 28.0, 72.2 22.0, 66.2 25.0 C 61.2 27.6, 58.8 33.8, 53.0 33.4 C 47.2 33.0, 46.2 26.2, 39.8 27.0 C 33.4 27.8, 29.2 34.8, 22.8 33.0 C 17.4 31.4, 16.2 26.6, 11.8 26.6 C 9.0 26.6, 8.6 25.2, 9.8 23.0 Z"
+          fill="url(#snow_cap)"/>
+    <!-- 右肩独立小雪块（增加乱序自然感） -->
+    <ellipse cx="90.5" cy="24.2" rx="4.2" ry="2.6" transform="rotate(24 90.5 24.2)" fill="#E6F3FF"/>
+    <!-- 顶面雪冠微高光 -->
+    <path d="M 28.0 11.5 C 38.0 5.5, 51.0 3.5, 62.0 8.2" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-opacity="0.9"/>
+  </g>
+</svg>
