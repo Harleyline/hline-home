@@ -159,6 +159,12 @@ Installed once, updated from the TV: when the control centre offers a new versio
 [Releases](https://github.com/Harleyline/hline-home/releases) page, and
 [CHANGELOG.md](CHANGELOG.md) has the details.
 
+## Support
+
+HLine Home is free, open source, and ad-free. If it makes your living room a little calmer, you can
+[buy me a coffee on Ko-fi](https://ko-fi.com/hlinetv). Completely optional — everything stays free
+for everyone.
+
 ## Credits and licence
 
 Thanks to everyone whose open work made this possible. Third-party assets and their licences are

@@ -149,6 +149,12 @@ adb install HLine-TV.apk
 [Releases](https://github.com/Harleyline/hline-home/releases) 页，改了什么见
 [CHANGELOG.md](../../../CHANGELOG.md)。
 
+## 支持项目
+
+HLine Home 免费、开源、无广告，由个人持续维护。如果它让你的客厅更清爽，欢迎在
+[Ko-fi 请我喝杯咖啡](https://ko-fi.com/hlinetv)，或前往官网 [hlinetv.com](https://hlinetv.com)
+页脚「支持项目」微信扫码赞赏。完全自愿，所有功能对所有人保持一致。
+
 ## 致谢与许可
 
 HLine Home 基于 MIT 许可的开源组件构建。第三方素材与许可见
